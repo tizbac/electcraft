@@ -5,7 +5,7 @@
 mod web {
     use eframe::egui;
     use electcraft_ui::{ElectApp, OpenedFile, Platform, SaveKind};
-    use std::cell::RefCell;
+    use std::cell::{Cell, RefCell};
     use std::collections::VecDeque;
     use std::path::Path;
     use std::rc::Rc;
@@ -15,12 +15,40 @@ mod web {
 
     pub struct WebPlatform {
         opened: Rc<RefCell<VecDeque<OpenedFile>>>,
+        dirty: Rc<Cell<bool>>,
     }
 
     impl WebPlatform {
         pub fn new() -> Self {
+            let dirty = Rc::new(Cell::new(false));
+            // Ask the browser to confirm before leaving/closing the tab when
+            // there are unsaved changes.
+            #[cfg(target_arch = "wasm32")]
+            if let Some(window) = web_sys::window() {
+                let flag = dirty.clone();
+                let on_before_unload = Closure::<dyn FnMut(web_sys::Event)>::new(
+                    move |event: web_sys::Event| {
+                        if flag.get() {
+                            event.prevent_default();
+                            let _ = js_sys::Reflect::set(
+                                event.as_ref(),
+                                &wasm_bindgen::JsValue::from_str("returnValue"),
+                                &wasm_bindgen::JsValue::from_str(
+                                    "Hai modifiche non salvate in ElectCraft.",
+                                ),
+                            );
+                        }
+                    },
+                );
+                let _ = window.add_event_listener_with_callback(
+                    "beforeunload",
+                    on_before_unload.as_ref().unchecked_ref(),
+                );
+                on_before_unload.forget();
+            }
             Self {
                 opened: Rc::new(RefCell::new(VecDeque::new())),
+                dirty,
             }
         }
     }
@@ -155,6 +183,10 @@ mod web {
 
         fn is_web(&self) -> bool {
             true
+        }
+
+        fn set_unsaved(&mut self, unsaved: bool) {
+            self.dirty.set(unsaved);
         }
     }
 

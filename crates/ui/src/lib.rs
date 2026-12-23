@@ -91,6 +91,10 @@ pub trait Platform {
     fn print_pdf(&mut self, job_name: &str, pdf: &[u8], copies: u32) -> Result<String, String>;
     fn set_window_title(&mut self, title: &str);
     fn is_web(&self) -> bool;
+    /// Notify the platform whether the document has unsaved changes (used by
+    /// the browser `beforeunload` guard; desktop handles window close via
+    /// egui viewport close requests).
+    fn set_unsaved(&mut self, _unsaved: bool) {}
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -165,6 +169,7 @@ pub(crate) enum DialogKind {
     ProjectSettings,
     Calc,
     Print,
+    ConfirmClose,
 }
 
 #[derive(Clone)]
@@ -341,6 +346,9 @@ pub struct ElectApp {
     pub(crate) path: Option<PathBuf>,
     pub(crate) file_name: String,
     pub(crate) dirty: bool,
+    /// Set just before a confirmed Close command so the close request is not
+    /// intercepted again by the unsaved-changes guard.
+    pub(crate) allow_close: bool,
     pub(crate) current_page: usize,
     pub(crate) backend: Box<dyn Platform>,
     pub(crate) host: Arc<craft_host::Host>,
@@ -414,6 +422,7 @@ impl ElectApp {
             path: None,
             file_name,
             dirty: false,
+            allow_close: false,
             current_page: 0,
             backend,
             host,
@@ -710,12 +719,12 @@ impl ElectApp {
         }
     }
 
-    pub(crate) fn save(&mut self, save_as: bool) {
+    pub(crate) fn save(&mut self, save_as: bool) -> bool {
         let data = match self.project.to_ecsch() {
             Ok(s) => s,
             Err(e) => {
                 self.error_message = Some(format!("Salvataggio .ecsch non riuscito: {e}"));
-                return;
+                return false;
             }
         };
         let bytes = data.as_bytes();
@@ -742,14 +751,33 @@ impl ElectApp {
                 self.path = Some(path.clone());
                 self.dirty = false;
                 self.status = format!("Salvato {}", path.display());
+                true
             }
-            Ok(None) => {
+            Ok(None) if self.backend.is_web() => {
                 self.dirty = false;
                 self.status = format!("Salvato {} (download)", self.file_name);
+                true
+            }
+            Ok(None) => {
+                // Native save dialog cancelled: keep the document unsaved.
+                self.status = "Salvataggio annullato".to_string();
+                false
             }
             Err(e) => {
                 self.error_message = Some(format!("Salvataggio non riuscito: {e}"));
+                false
             }
+        }
+    }
+
+    /// Route a quit request through the unsaved-changes guard.
+    pub(crate) fn request_quit(&mut self, ctx: &egui::Context) {
+        if self.dirty && !self.allow_close {
+            self.dialog = Some(DialogKind::ConfirmClose);
+            self.status = "Modifiche non salvate: salvare prima di chiudere?".to_string();
+        } else {
+            self.allow_close = true;
+            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
         }
     }
 
@@ -1062,8 +1090,12 @@ impl ElectApp {
                     self.status = "Nuovo progetto: aggiungi tavole e simboli".to_string();
                 }
                 Action::Open => self.backend.request_open(ctx),
-                Action::Save => self.save(false),
-                Action::SaveAs => self.save(true),
+                Action::Save => {
+                    let _ = self.save(false);
+                }
+                Action::SaveAs => {
+                    let _ = self.save(true);
+                }
                 Action::LoadSample(id) => self.load_sample(id),
                 Action::ExportSvgPage => {
                     if self.current_page < self.project.pages.len() {
@@ -1250,9 +1282,7 @@ impl ElectApp {
                         Tool::Text => "Testo: clicca sulla tavola per inserire una nota".to_string(),
                     };
                 }
-                Action::Quit => {
-                    ctx.send_viewport_cmd(egui::ViewportCommand::Close);
-                }
+                Action::Quit => self.request_quit(ctx),
             }
         }
     }
@@ -1642,6 +1672,7 @@ impl ElectApp {
             self.last_title = title.clone();
             ctx.send_viewport_cmd(egui::ViewportCommand::Title(title.clone()));
             self.backend.set_window_title(&title);
+            self.backend.set_unsaved(self.dirty);
         }
     }
 
@@ -3087,6 +3118,23 @@ impl eframe::App for ElectApp {
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
+        // Closing the window (X button / Alt+F4 / window manager): intercept
+        // when the document has unsaved changes unless the user already
+        // confirmed (or saved) the close. This check must run in the UI pass,
+        // where egui delivers the viewport close request.
+        if ctx.input(|i| i.viewport().close_requested()) {
+            if self.allow_close {
+                // Consume the programmatic/confirmed close so a later edit
+                // cannot bypass the guard.
+                self.allow_close = false;
+            } else if self.dirty {
+                ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+                if self.dialog != Some(DialogKind::ConfirmClose) {
+                    self.dialog = Some(DialogKind::ConfirmClose);
+                    self.status = "Modifiche non salvate: salvare prima di chiudere?".to_string();
+                }
+            }
+        }
         let mut actions: Vec<Action> = Vec::new();
         self.menu_bar(ui, &mut actions);
         self.toolbar(ui, &mut actions);

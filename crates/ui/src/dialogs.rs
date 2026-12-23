@@ -44,6 +44,85 @@ impl ElectApp {
             DialogKind::ProjectSettings => self.project_settings_dialog(ctx),
             DialogKind::Calc => self.calc_dialog(ctx),
             DialogKind::Print => self.print_dialog(ctx, actions),
+            DialogKind::ConfirmClose => self.confirm_close_dialog(ctx),
+        }
+    }
+
+    fn confirm_close_dialog(&mut self, ctx: &egui::Context) {
+        let file_name = self.file_name.clone();
+        let mut choice: Option<u8> = None; // 1 save, 2 discard, 3 cancel
+        egui::Window::new("Modifiche non salvate")
+            .collapsible(false)
+            .resizable(false)
+            .anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
+            .default_width(460.0)
+            .show(ctx, |ui| {
+                ui.label(
+                    RichText::new(format!(
+                        "Il progetto «{}» contiene modifiche non salvate.",
+                        file_name
+                    ))
+                    .strong(),
+                );
+                ui.add_space(4.0);
+                ui.label("Vuoi salvare prima di chiudere ElectCraft?");
+                ui.add_space(10.0);
+                ui.horizontal(|ui| {
+                    if ui
+                        .button(RichText::new("Salva").strong())
+                        .on_hover_text("Salva il progetto e chiude ElectCraft")
+                        .clicked()
+                    {
+                        choice = Some(1);
+                    }
+                    if ui
+                        .button("Non salvare")
+                        .on_hover_text("Chiude ElectCraft senza salvare le modifiche")
+                        .clicked()
+                    {
+                        choice = Some(2);
+                    }
+                    if ui
+                        .button("Annulla")
+                        .on_hover_text("Torna all'editor senza chiudere (Esc)")
+                        .clicked()
+                    {
+                        choice = Some(3);
+                    }
+                });
+                if ui.input(|i| i.key_pressed(egui::Key::Escape)) {
+                    choice = Some(3);
+                }
+            });
+        match choice {
+            Some(1) => {
+                let saved = self.save(false);
+                if saved {
+                    self.dialog = None;
+                    self.allow_close = true;
+                    self.status = "Progetto salvato, chiusura in corso".to_string();
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                } else {
+                    // Save-as cancelled or error: keep the editor open.
+                    self.dialog = None;
+                    if self.error_message.is_none() {
+                        self.status = "Salvataggio annullato: chiusura annullata".to_string();
+                    }
+                }
+            }
+            Some(2) => {
+                self.dirty = false;
+                self.allow_close = true;
+                self.dialog = None;
+                self.status = "Chiusura senza salvataggio".to_string();
+                ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+            }
+            Some(3) => {
+                self.dialog = None;
+                self.allow_close = false;
+                self.status = "Chiusura annullata".to_string();
+            }
+            _ => {}
         }
     }
 
