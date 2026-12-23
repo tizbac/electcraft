@@ -10,7 +10,7 @@ Estensione: `.ecsch` · MIME: `application/x-electcraft-ecsch+json` · tipo file
 {
   "format": "ecsch",
   "version": 1,
-  "generator": "ElectCraft 0.1.0",
+  "generator": "ElectCraft 0.2.0",
   "project": {
     "title": "Impianto elettrico appartamento",
     "client": "Famiglia Rossi",

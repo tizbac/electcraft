@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=ElectCraft
+GenericName=Electrical Schematic Editor
+Comment=Editor di schemi elettrici unifilari e multifilari
+Comment[en]=Single-line and multi-line electrical schematic editor
+Exec=electcraft %F
+Icon=electcraft
+Terminal=false
+Categories=Graphics;Science;
+StartupNotify=true

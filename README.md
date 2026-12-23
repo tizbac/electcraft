@@ -39,6 +39,16 @@
 
 ![Tabella caratteristiche nel cartiglio](docs/screenshots/tabella_caratteristiche.png)
 
+## Download e pacchetti di release
+
+Ogni release GitHub pubblica (oltre al bundle web `electcraft-web-<ver>.zip`) i seguenti pacchetti, con `SHA256SUMS.txt`:
+
+- **Windows**: installer `electcraft-<ver>-windows-x86_64-setup.exe` (installazione per utente, scorciatoie, associazione `.ecsch`, disinstallatore) e versione portable `electcraft-<ver>-windows-x86_64-portable.zip`.
+- **Linux**: pacchetti `electcraft_<ver>_amd64.deb`, `electcraft-<ver>-1.x86_64.rpm` e archivio portable `electcraft-<ver>-linux-x86_64-portable.tar.gz`. Includono GUI `electcraft`, CLI `electcraft-cli`, voce di menu `.desktop`, icona ed esempi.
+- **Web**: `electcraft-web-<ver>.zip`.
+
+I pacchetti vengono generati dalla workflow GitHub Actions `.github/workflows/release.yml` su tag `v*` (e testabili con `workflow_dispatch`). In locale: `scripts/package-linux.sh` e `scripts/package-windows.ps1`.
+
 ## Compilazione ed esecuzione
 
 Requisiti: **Rust ≥ 1.95** (edizione 2024), Linux con X11/Wayland (desktop). Le dipendenze StoryTold craft sono prese da GitHub (`https://github.com/storytold/craft-libs`) con revisione fissata `4be7bed28a06e3b2725c44e2ba59058a7bb6044c`; restano le `[patch.crates-io]` per i fork `storytold/egui` e `storytold/winit` e per `skrifa` (vendorizzato in `craft-libs`). Il `Cargo.lock` è committato per build riproducibili.
@@ -74,7 +84,7 @@ Vedi la specifica completa in [docs/formato_ecsch.md](docs/formato_ecsch.md). In
 {
   "format": "ecsch",
   "version": 1,
-  "generator": "ElectCraft 0.1.0",
+  "generator": "ElectCraft 0.2.0",
   "project": {
     "title": "Impianto elettrico appartamento",
     "pages": [
