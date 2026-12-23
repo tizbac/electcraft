@@ -61,6 +61,7 @@ fn registry_has_unique_stable_ids_and_covers_all_categories() {
         "differenziale_2p",
         "differenziale_4p",
         "fusibile_1p",
+        "fusibile_fotovoltaico",
         "sezionatore_3p",
         "contattore_3p",
         "rele_termico",

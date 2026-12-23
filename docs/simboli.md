@@ -1,6 +1,6 @@
 # Libreria simboli ElectCraft
 
-Catalogo completo dei **230 simboli** disponibili in ElectCraft. Ogni simbolo ha un **id stabile e univoco** (chiave usata nei file `.ecsch`): gli id non vengono mai rinominati o riutilizzati, così i progetti continuano ad aprirsi quando la libreria cresce. I riferimenti CEI sono indicativi del tipo di segno grafico (CEI 3-14, 3-15, 3-16, 3-18, 3-19, 3-20, 3-23, 3-33, 3-39, CEI 64-8, CEI 0-16, CEI 0-21, CEI 82-25, IEC 61643, IEC 60364-7-712, IEC TS 62548).
+Catalogo completo dei **231 simboli** disponibili in ElectCraft. Ogni simbolo ha un **id stabile e univoco** (chiave usata nei file `.ecsch`): gli id non vengono mai rinominati o riutilizzati, così i progetti continuano ad aprirsi quando la libreria cresce. I riferimenti CEI sono indicativi del tipo di segno grafico (CEI 3-14, 3-15, 3-16, 3-18, 3-19, 3-20, 3-23, 3-33, 3-39, CEI 64-8, CEI 0-16, CEI 0-21, CEI 82-25, IEC 61643, IEC 60364-7-712, IEC TS 62548).
 
 Genera questo elenco con `electcraft-cli symbols --json` oppure esporta il catalogo grafico con `electcraft-cli export-library -o catalogo.svg`. Nel programma tutte le categorie sono nella palette **Simboli CEI** a sinistra, con ricerca e anteprima.
 
@@ -8,7 +8,7 @@ Genera questo elenco con `electcraft-cli symbols --json` oppure esporta il catal
 
 - [Rete e distribuzione](#rete-e-distribuzione) (34)
 - [Protezioni e interruttori](#protezioni-e-interruttori) (51)
-- [Fotovoltaico e accumulo](#fotovoltaico-e-accumulo) (19)
+- [Fotovoltaico e accumulo](#fotovoltaico-e-accumulo) (20)
 - [Utilizzatori e carichi](#utilizzatori-e-carichi) (39)
 - [Comandi civili](#comandi-civili) (23)
 - [Impianti e strutture](#impianti-e-strutture) (16)
@@ -123,6 +123,7 @@ Genera questo elenco con `electcraft-cli symbols --json` oppure esporta il catal
 | `contatore_produzione` | Contatore di produzione (M2) | `M2` | CEI 0-21 · ARERA 361/2023 | contatore produzione m2 fotovoltaico |
 | `contatore_scambio` | Contatore di scambio (M1) | `M1` | CEI 0-21 | contatore scambio m1 rete enel |
 | `diodo` | Diodo | `V` | CEI 3-16 | diodo blocco bypass |
+| `fusibile_fotovoltaico` | Fusibile fotovoltaico (gPV) | `F` | CEI 82-25 · IEC 60269-6 | fusibile gpv fotovoltaico stringa dc 1000v 1500v |
 | `interruttore_dc` | Interruttore automatico DC | `Q` | CEI 82-25 · IEC 60947-2 | interruttore automatico dc magnetotermico fotovoltaico |
 | `inverter_batteria` | Inverter batteria (AC coupled) | `INV` | CEI 0-21 | inverter batteria ac coupled retrofit accumulo |
 | `inverter_fv_monofase` | Inverter fotovoltaico monofase | `INV` | CEI 0-21 · CEI 82-25 | inverter fotovoltaico monofase 1~ pv |

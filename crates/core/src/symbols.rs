@@ -409,9 +409,7 @@ struct BreakerCfg {
     mccb: bool,
     acb: bool,
     dc: bool,
-    motor: bool,
     contactor: bool,
-    emergency: bool,
 }
 
 impl BreakerCfg {
@@ -421,9 +419,7 @@ impl BreakerCfg {
         mccb: false,
         acb: false,
         dc: false,
-        motor: false,
         contactor: false,
-        emergency: false,
     };
     const RCBO: Self = Self {
         rcd: true,
@@ -447,7 +443,7 @@ impl BreakerCfg {
         ..Self::MCB
     };
     const MOTOR: Self = Self {
-        motor: true,
+        mccb: true,
         ..Self::MCB
     };
     const CONTACTOR: Self = Self {
@@ -457,6 +453,49 @@ impl BreakerCfg {
     };
 }
 
+fn draw_black_diamond(out: &mut Vec<Prim>, cx: f32, cy: f32, half: f32) {
+    out.push(filled_polygon(vec![
+        [cx, cy - half],
+        [cx + half, cy],
+        [cx, cy + half],
+        [cx - half, cy],
+    ]));
+}
+
+fn draw_pole_ticks(out: &mut Vec<Prim>, poles: usize, h: f32) {
+    for i in 0..poles.min(4) {
+        let y = -h * 0.5 + 1.6 + i as f32 * 1.55;
+        out.push(line([-1.8, y + 1.0], [1.8, y - 1.0]));
+    }
+}
+
+fn draw_thermal_path(out: &mut Vec<Prim>, x: f32, top: f32, bottom: f32, step_w: f32) {
+    let hh = (bottom - top).max(1.0);
+    let y1 = top + hh * 0.22;
+    let y2 = top + hh * 0.72;
+    out.push(line([x, top], [x, y1]));
+    out.push(line([x, y1], [x + step_w, y1]));
+    out.push(line([x + step_w, y1], [x + step_w, y2]));
+    out.push(line([x + step_w, y2], [x, y2]));
+    out.push(line([x, y2], [x, bottom]));
+}
+
+fn draw_magnetic_path(out: &mut Vec<Prim>, x: f32, top: f32, bottom: f32) {
+    let mid = (top + bottom) * 0.5;
+    let r = ((bottom - top) * 0.42).clamp(1.4, 2.6);
+    out.push(line([x, top], [x, mid - r]));
+    out.push(arc(x, mid, r, -90.0, 90.0));
+    out.push(line([x, mid + r], [x, bottom]));
+}
+
+/// Circuit breakers, residual current devices, contactors and motor starters.
+///
+/// In unifilare a single device is drawn with the standard CEI / EN 60617
+/// arrangement: switch contact with the cross on the fixed contact, the
+/// oblique blade with the filled actuator square, and the release block
+/// (thermal bimetallic step, magnetic coil bump, `IΔ` for residual current).
+/// In multifilare every pole is drawn separately and shares the same boxed
+/// release block.
 fn draw_breaker(ctx: &DrawCtx, poles: usize, cfg: BreakerCfg) -> Vec<Prim> {
     let w = ctx.w;
     let h = ctx.h;
@@ -469,79 +508,145 @@ fn draw_breaker(ctx: &DrawCtx, poles: usize, cfg: BreakerCfg) -> Vec<Prim> {
         vec![0.0]
     };
     let mut out = Vec::new();
-    let top_c = -h * 0.5 + 8.0;
-    let bot_c = h * 0.5 - 8.5;
-    let blade_dx = (w * 0.34).clamp(3.6, 5.2);
 
+    if cfg.contactor {
+        // Contactor: contact with the open actuator arc, no trip marks.
+        let top_y = -h * 0.5;
+        let top_c = top_y + 8.0;
+        let bot_c = h * 0.5 - 8.5;
+        let blade_dx = (w * 0.30).clamp(3.4, 4.8);
+        for &x in &xs {
+            out.push(lead_top(x, h, top_c));
+            out.push(dot(x, top_c, 0.8));
+            out.push(line([x, top_c], [x + blade_dx, bot_c - 0.6]));
+            out.push(dot(x, bot_c, 0.8));
+            out.push(lead_bottom(x, h, bot_c));
+            out.push(arc(x, top_c, 2.3, 20.0, 160.0));
+        }
+        if !multi && poles > 1 {
+            draw_pole_ticks(&mut out, poles, h);
+        }
+        if multi {
+            let y = top_c + (bot_c - top_c) * 0.55;
+            out.push(dashed([xs[0], y], [xs[xs.len() - 1], y]));
+        }
+        return out;
+    }
+
+    let top_y = -h * 0.5;
+    let contact_y = top_y + 6.6;
+    let blade_end_y = contact_y + 9.0;
+    let box_top = blade_end_y + 0.7;
+    let box_bottom = h * 0.5 - 1.1;
+    let cells: usize = if cfg.rcd && cfg.auto {
+        3
+    } else if cfg.rcd {
+        2
+    } else {
+        2
+    };
+    let box_left = if multi {
+        (xs[0] - 4.2).max(-w * 0.5 + 1.2)
+    } else {
+        -4.4
+    };
+    let box_right = if multi {
+        (xs[xs.len() - 1] + 4.2).min(w * 0.5 - 1.2)
+    } else {
+        4.4
+    };
+    let cell_h = (box_bottom - box_top) / cells as f32;
+
+    // Switch contact, X mark and blade with filled square, one per pole.
     for &x in &xs {
-        out.push(lead_top(x, h, top_c));
-        out.push(dot(x, top_c, 0.85));
-        out.push(line([x, top_c], [x + blade_dx, bot_c - 0.6]));
-        out.push(dot(x, bot_c, 0.85));
-        out.push(lead_bottom(x, h, bot_c));
-        if cfg.auto {
-            // automatic release mark (×)
-            let cx = x - 2.3;
-            let cy = (top_c + bot_c) * 0.5;
-            let s = 1.15;
-            out.push(line([cx - s, cy - s], [cx + s, cy + s]));
-            out.push(line([cx - s, cy + s], [cx + s, cy - s]));
+        out.push(lead_top(x, h, contact_y));
+        let s = 1.8;
+        out.push(line([x - s, contact_y - s], [x + s, contact_y + s]));
+        out.push(line([x - s, contact_y + s], [x + s, contact_y - s]));
+        out.push(line([x - 3.6, contact_y + 4.8], [x, blade_end_y]));
+        draw_black_diamond(&mut out, x - 3.1, contact_y + 4.1, 2.35);
+        out.push(line([x, blade_end_y], [x, box_top]));
+    }
+
+    // Box of the release block.
+    out.push(rect(box_left, box_top, box_right, box_bottom));
+    if cfg.mccb || cfg.acb {
+        out.push(rect(
+            box_left - 0.9,
+            box_top - 0.9,
+            box_right + 0.9,
+            box_bottom + 0.9,
+        ));
+    }
+    for i in 1..cells {
+        let y = box_top + cell_h * i as f32;
+        out.push(line([box_left, y], [box_right, y]));
+    }
+
+    if cfg.rcd && cfg.auto {
+        // RCBO / MTD: thermal cell, magnetic cell, IΔ cell.
+        for &x in &xs {
+            draw_thermal_path(&mut out, x, box_top, box_top + cell_h, 2.3);
+            draw_magnetic_path(&mut out, x, box_top + cell_h, box_top + 2.0 * cell_h);
         }
-        if cfg.motor {
-            // motor-protection release: small square with M-like notch
-            let cx = x - 2.6;
-            let cy = (top_c + bot_c) * 0.5 + 2.6;
-            out.push(rect(cx - 1.3, cy - 1.3, cx + 1.3, cy + 1.3));
+        let y0 = box_top + 2.0 * cell_h;
+        out.push(line([xs[0], y0], [xs[0], y0 + cell_h * 0.28]));
+        out.push(line([xs[xs.len() - 1], y0], [xs[xs.len() - 1], y0 + cell_h * 0.28]));
+        out.push(text_c(
+            0.0,
+            y0 + cell_h * 0.58,
+            "Id",
+            (cell_h * 0.52).clamp(1.7, 2.5),
+        ));
+    } else if cfg.rcd {
+        // Residual current device only: toroidal transformer cell + IΔ cell.
+        let mid_top = box_top + cell_h * 0.5;
+        let rx = ((box_right - box_left) * 0.36).max(3.2);
+        let ry = (cell_h * 0.34).max(1.8);
+        out.push(ellipse(0.0, mid_top, rx, ry));
+        for &x in &xs {
+            out.push(line([x, box_top], [x, mid_top - ry]));
+            out.push(line([x, mid_top + ry], [x, box_top + cell_h]));
         }
-        if cfg.emergency {
-            // mushroom-head mark
-            out.push(line([x - 3.0, top_c + 2.2], [x + 3.0, top_c + 2.2]));
-            out.push(line([x, top_c], [x, top_c + 2.2]));
-        }
-        if cfg.dc {
-            out.push(text_c(x + 3.0, top_c + 1.8, "+", 2.2));
-            out.push(text_c(x - 2.6, bot_c - 1.8, "−", 2.2));
-        }
-        if cfg.contactor {
-            // actuator semicircle at the moving contact
-            out.push(arc(x, top_c, 2.2, 200.0, 340.0));
-        }
-        if cfg.acb {
-            out.push(rect(x - 3.6, top_c - 2.8, x + 5.4, bot_c + 2.4));
-        } else if cfg.mccb {
-            out.push(rect(x - 3.2, top_c - 2.0, x + 5.0, bot_c + 1.8));
+        out.push(line([xs[0], box_top + cell_h], [xs[0], box_top + cell_h * 1.25]));
+        out.push(line([xs[xs.len() - 1], box_top + cell_h], [xs[xs.len() - 1], box_top + cell_h * 1.25]));
+        out.push(text_c(
+            0.0,
+            box_top + cell_h * 1.58,
+            "Id",
+            (cell_h * 0.50).clamp(1.7, 2.5),
+        ));
+    } else {
+        // Magnetotermico / scatolato / aperto: thermal + magnetic release.
+        for &x in &xs {
+            draw_thermal_path(&mut out, x, box_top, box_top + cell_h, 2.3);
+            draw_magnetic_path(&mut out, x, box_top + cell_h, box_bottom);
         }
     }
 
-    // Single-line multi-pole tick marks
+    // Bottom leads from the release box to the bottom pins.
+    for &x in &xs {
+        out.push(line([x, box_bottom], [x, h * 0.5]));
+    }
+
     if !multi && poles > 1 {
-        let ticks = poles.min(4);
-        for i in 0..ticks {
-            let y = -h * 0.5 + 2.2 + i as f32 * 1.7;
-            out.push(line([-1.8, y + 1.0], [1.8, y - 1.0]));
-        }
+        draw_pole_ticks(&mut out, poles, h);
     }
-
-    if cfg.rcd {
-        let rx = if multi {
-            w * 0.48
-        } else {
-            (w * 0.38).max(6.0)
-        };
-        let ry = (bot_c - top_c) * 0.5 + 3.4;
-        out.push(ellipse(0.0, 0.0, rx.max(6.0), ry.max(7.0)));
-        // test circuit button T
-        let tx = rx.max(6.0) * 0.62;
-        let ty = ry.max(7.0) + 0.5;
-        out.push(line([tx, ty - 2.4], [tx, ty]));
-        out.push(circle(tx, ty + 1.3, 1.35));
-        out.push(text_c(tx, ty + 1.35, "T", 1.6));
-    }
-
-    if cfg.contactor && multi {
-        // mechanical link between poles
-        let y = top_c + (bot_c - top_c) * 0.55;
-        out.push(dashed([xs[0], y], [xs[xs.len() - 1], y]));
+    if cfg.dc {
+        out.push(text(
+            (box_right + 1.6).min(w * 0.5 - 0.6),
+            contact_y + 3.0,
+            "+",
+            2.1,
+            TextAlign::Start,
+        ));
+        out.push(text(
+            (box_left - 1.6).max(-w * 0.5 + 0.6),
+            box_bottom - 2.4,
+            "−",
+            2.1,
+            TextAlign::End,
+        ));
     }
     out
 }
@@ -597,29 +702,98 @@ fn draw_isolator(ctx: &DrawCtx, poles: usize, under_load: bool, emergency: bool)
         vec![0.0]
     };
     let mut out = Vec::new();
-    let top_c = -h * 0.5 + 8.0;
-    let bot_c = h * 0.5 - 8.5;
-    let blade_dx = (w * 0.34).clamp(3.6, 5.2);
+    let bar_y = -h * 0.5 + 7.2;
+    let blade_end = bar_y + 8.4;
     for &x in &xs {
-        out.push(lead_top(x, h, top_c));
-        out.push(dot(x, top_c, 0.85));
-        out.push(line([x, top_c], [x + blade_dx, bot_c - 0.6]));
-        out.push(dot(x, bot_c, 0.85));
-        out.push(lead_bottom(x, h, bot_c));
-        // isolating distance bar at the fixed contact
-        out.push(line([x - 2.2, bot_c], [x + 2.2, bot_c]));
+        out.push(line([x, -h * 0.5], [x, bar_y]));
+        // fixed contact bar (T)
+        out.push(line([x - 3.0, bar_y], [x + 3.0, bar_y]));
+        // oblique moving blade, open in the rest position
+        out.push(line([x - 3.2, bar_y + 4.4], [x, blade_end]));
+        out.push(line([x, blade_end], [x, h * 0.5]));
         if under_load {
-            out.push(arc(x, top_c, 2.3, 20.0, 160.0));
+            // arc interruption mark
+            out.push(arc(x, bar_y + 0.8, 2.4, 20.0, 160.0));
         }
         if emergency {
-            out.push(rect(x - 2.8, top_c - 2.4, x + 2.8, top_c - 0.4));
+            out.push(fill_rect(x - 3.0, -h * 0.5 + 1.4, x + 3.0, -h * 0.5 + 2.8));
         }
     }
     if !multi && poles > 1 {
-        for i in 0..poles.min(4) {
-            let y = -h * 0.5 + 2.2 + i as f32 * 1.7;
-            out.push(line([-1.8, y + 1.0], [1.8, y - 1.0]));
-        }
+        draw_pole_ticks(&mut out, poles, h);
+    }
+    out
+}
+
+fn draw_fused_switch(ctx: &DrawCtx, poles: usize) -> Vec<Prim> {
+    let w = ctx.w;
+    let h = ctx.h;
+    let multi = ctx.mode == DrawMode::MultiLine;
+    let xs: Vec<f32> = if multi {
+        (0..poles)
+            .map(|i| -w * 0.5 + w * (i as f32 + 0.5) / poles as f32)
+            .collect()
+    } else {
+        vec![0.0]
+    };
+    let mut out = Vec::new();
+    let bar_y = -h * 0.5 + 5.5;
+    let blade_end = bar_y + 7.4;
+    let fuse_top = blade_end + 0.6;
+    let fuse_bot = (fuse_top + 9.0).min(h * 0.5 - 3.0);
+    let fw = if multi {
+        (w / poles as f32 * 0.34).clamp(1.8, 3.4)
+    } else {
+        3.0
+    };
+    for &x in &xs {
+        out.push(line([x, -h * 0.5], [x, bar_y]));
+        out.push(line([x - 2.8, bar_y], [x + 2.8, bar_y]));
+        out.push(line([x - 3.0, bar_y + 4.0], [x, blade_end]));
+        out.push(line([x, blade_end], [x, fuse_top]));
+        out.push(rect(x - fw, fuse_top, x + fw, fuse_bot));
+        out.push(line([x, fuse_top], [x, fuse_bot]));
+        out.push(line([x, fuse_bot], [x, h * 0.5]));
+    }
+    if !multi && poles > 1 {
+        draw_pole_ticks(&mut out, poles, h);
+    }
+    out
+}
+
+fn draw_thermal_relay(ctx: &DrawCtx, poles: usize) -> Vec<Prim> {
+    let w = ctx.w;
+    let h = ctx.h;
+    let multi = ctx.mode == DrawMode::MultiLine;
+    let xs: Vec<f32> = if multi {
+        (0..poles)
+            .map(|i| -w * 0.5 + w * (i as f32 + 0.5) / poles as f32)
+            .collect()
+    } else {
+        vec![0.0]
+    };
+    let mut out = Vec::new();
+    let box_top = -h * 0.5 + 4.2;
+    let box_bottom = h * 0.5 - 4.2;
+    let box_left = if multi {
+        (xs[0] - 4.0).max(-w * 0.5 + 1.0)
+    } else {
+        -5.0
+    };
+    let box_right = if multi {
+        (xs[xs.len() - 1] + 4.0).min(w * 0.5 - 1.0)
+    } else {
+        5.0
+    };
+    out.push(rect(box_left, box_top, box_right, box_bottom));
+    let step = if multi { 2.2 } else { 2.4 };
+    for &x in &xs {
+        out.push(line([x, -h * 0.5], [x, box_top]));
+        draw_thermal_path(&mut out, x, box_top, box_bottom, step);
+        out.push(line([x, box_bottom], [x, h * 0.5]));
+    }
+    if !multi && poles > 1 {
+        draw_pole_ticks(&mut out, poles, h);
     }
     out
 }
@@ -627,26 +801,89 @@ fn draw_isolator(ctx: &DrawCtx, poles: usize, under_load: bool, emergency: bool)
 fn draw_spd(ctx: &DrawCtx, label: &str) -> Vec<Prim> {
     let w = ctx.w;
     let h = ctx.h;
-    let bw = (w * 0.36).clamp(5.0, 8.0);
-    let bh = h * 0.30;
+    // CEI / EN 60617 surge protective device: rectangle with a downward
+    // oblique arrow. The bottom terminal is the PE/earth connection.
+    let bw = (w * 0.34).clamp(4.6, 7.2);
+    let bh = (h * 0.44).clamp(11.0, 17.0);
+    let cy = -0.4;
+    let top = cy - bh * 0.5;
+    let bot = cy + bh * 0.5;
     let mut out = vec![
-        line([0.0, -h * 0.5], [0.0, -bh]),
-        rect(-bw, -bh, bw, bh),
-        line([0.0, bh], [0.0, h * 0.5]),
-        // varistor / surge mark
-        line([-bw * 0.65, -bh * 0.35], [bw * 0.65, bh * 0.10]),
-        line([-bw * 0.65, -bh * 0.35], [-bw * 0.65 - 0.9, -bh * 0.35 - 0.9]),
-        line([-bw * 0.65, -bh * 0.35], [-bw * 0.65 + 0.8, -bh * 0.35 - 0.4]),
-        line([-bw * 0.65, bh * 0.30], [bw * 0.65, bh * 0.30]),
-        text_c(0.0, bh + 2.5, label, 1.75),
+        line([0.0, -h * 0.5], [0.0, top]),
+        rect(-bw, top, bw, bot),
+        line([0.0, bot], [0.0, h * 0.5]),
     ];
-    // earth branch on the right
-    let ex = bw + 4.0;
-    out.push(line([bw * 0.3, bh], [ex, bh]));
-    out.push(line([ex, bh], [ex, bh + 2.6]));
-    out.push(line([ex - 2.4, bh + 2.6], [ex + 2.4, bh + 2.6]));
-    out.push(line([ex - 1.6, bh + 4.0], [ex + 1.6, bh + 4.0]));
-    out.push(line([ex - 0.8, bh + 5.4], [ex + 0.8, bh + 5.4]));
+    // Oblique arrow pointing down-left inside the rectangle.
+    let ax0 = bw * 0.52;
+    let ay0 = top + bh * 0.18;
+    let ax1 = -bw * 0.46;
+    let ay1 = bot - bh * 0.18;
+    out.push(line([ax0, ay0], [ax1, ay1]));
+    let dx = ax1 - ax0;
+    let dy = ay1 - ay0;
+    let len = (dx * dx + dy * dy).sqrt().max(0.1);
+    let ux = dx / len;
+    let uy = dy / len;
+    let head = (bw * 0.62).clamp(2.0, 3.0);
+    // arrowhead barbs rotated from the direction
+    let (nx, ny) = (-uy, ux);
+    out.push(line(
+        [ax1 - ux * head + nx * head * 0.55, ay1 - uy * head + ny * head * 0.55],
+        [ax1, ay1],
+    ));
+    out.push(line(
+        [ax1 - ux * head - nx * head * 0.55, ay1 - uy * head - ny * head * 0.55],
+        [ax1, ay1],
+    ));
+    // second inner bar at the bottom (varistor / discharge path)
+    out.push(line(
+        [-bw * 0.35, bot - bh * 0.10],
+        [bw * 0.35, bot - bh * 0.10],
+    ));
+    if !label.is_empty() {
+        out.push(text_c(0.0, bot + 2.2, label, 1.55));
+    }
+    out
+}
+
+fn draw_spd_with_fuse(ctx: &DrawCtx, label: &str) -> Vec<Prim> {
+    let w = ctx.w;
+    let h = ctx.h;
+    let bw = (w * 0.30).clamp(4.0, 6.2);
+    let top = -h * 0.5;
+    let fuse_top = top + 2.4;
+    let fuse_bottom = fuse_top + 6.4;
+    let box_top = fuse_bottom + 0.8;
+    let box_bottom = (h * 0.5 - 12.0).max(box_top + 8.0);
+    let mut out = vec![
+        line([0.0, top], [0.0, fuse_top]),
+        rect(-2.2, fuse_top, 2.2, fuse_bottom),
+        line([0.0, fuse_top], [0.0, fuse_bottom]),
+        line([0.0, fuse_bottom], [0.0, box_top]),
+        rect(-bw, box_top, bw, box_bottom),
+        line([0.0, box_bottom], [0.0, h * 0.5]),
+    ];
+    let ax0 = bw * 0.52;
+    let ay0 = box_top + (box_bottom - box_top) * 0.18;
+    let ax1 = -bw * 0.46;
+    let ay1 = box_bottom - (box_bottom - box_top) * 0.18;
+    out.push(line([ax0, ay0], [ax1, ay1]));
+    let dx = ax1 - ax0;
+    let dy = ay1 - ay0;
+    let len = (dx * dx + dy * dy).sqrt().max(0.1);
+    let (ux, uy) = (dx / len, dy / len);
+    let (nx, ny) = (-uy, ux);
+    let head = (bw * 0.62).clamp(1.8, 2.8);
+    out.push(line(
+        [ax1 - ux * head + nx * head * 0.55, ay1 - uy * head + ny * head * 0.55],
+        [ax1, ay1],
+    ));
+    out.push(line(
+        [ax1 - ux * head - nx * head * 0.55, ay1 - uy * head - ny * head * 0.55],
+        [ax1, ay1],
+    ));
+    out.push(text_c(0.0, box_bottom + 2.2, "SPD", 1.55));
+    let _ = label;
     out
 }
 
@@ -796,7 +1033,7 @@ fn draw_pole_switch(
             out.push(line([x + 2.4, bot_c - 2.0], [x + 2.4, bot_c + 0.6]));
         }
         if contactor {
-            out.push(arc(x, top_c, 2.1, 200.0, 340.0));
+            out.push(arc(x, top_c, 2.2, 20.0, 160.0));
         }
     }
     if !multi && poles > 1 {
@@ -898,7 +1135,6 @@ fn draw_coil(ctx: &DrawCtx, label: &str) -> Vec<Prim> {
     let mut out = vec![
         line([0.0, -h * 0.5], [0.0, -bh]),
         rect(-bw, -bh, bw, bh),
-        line([-bw, -bh], [bw, bh]),
         line([0.0, bh], [0.0, h * 0.5]),
     ];
     if !label.is_empty() {
@@ -1338,15 +1574,31 @@ fn draw_cabina(ctx: &DrawCtx) -> Vec<Prim> {
 }
 
 fn draw_mt_breaker(ctx: &DrawCtx) -> Vec<Prim> {
-    // Three-pole switch with an interrupting chamber and "MT" mark.
-    let mut out = draw_breaker(ctx, 3, BreakerCfg::MCB);
-    out.push(text_c(0.0, 0.0, "MT", 1.8));
+    // Medium-voltage circuit breaker: switch contact inside the interrupting
+    // chamber box, no integrated thermal-magnetic release (external relays).
+    let w = ctx.w;
+    let h = ctx.h;
+    let top_y = -h * 0.5;
+    let contact_y = top_y + 8.6;
+    let blade_end = contact_y + 8.8;
+    let mut out = Vec::new();
+    out.push(line([0.0, top_y], [0.0, contact_y]));
+    let s = 1.9;
+    out.push(line([-s, contact_y - s], [s, contact_y + s]));
+    out.push(line([-s, contact_y + s], [s, contact_y - s]));
+    out.push(line([-3.8, contact_y + 4.8], [0.0, blade_end]));
+    draw_black_diamond(&mut out, -3.3, contact_y + 4.1, 2.4);
+    out.push(rect(-5.4, top_y + 4.0, 5.4, blade_end + 3.4));
+    out.push(line([0.0, blade_end], [0.0, h * 0.5]));
+    out.push(text_c(0.0, blade_end + 6.2, "MT", 2.0));
+    let _ = w;
     out
 }
 
 fn draw_mt_isolator(ctx: &DrawCtx) -> Vec<Prim> {
+    let w = ctx.w;
     let mut out = draw_isolator(ctx, 3, false, false);
-    out.push(text_c(0.0, 0.0, "MT", 1.8));
+    out.push(text(w * 0.5 - 3.0, 0.0, "MT", 1.7, TextAlign::End));
     out
 }
 
@@ -2476,6 +2728,20 @@ fn build_symbols() -> Vec<SymbolDef> {
         )
         .multi_poles(16.0, 30.0, 1),
     );
+    v.push(
+        std(
+            "fusibile_fotovoltaico",
+            "Fusibile fotovoltaico (gPV)",
+            Photovoltaic,
+            "CEI 82-25 · IEC 60269-6",
+            "fusibile gpv fotovoltaico stringa dc 1000v 1500v",
+            "F",
+            16.0,
+            30.0,
+            |c| draw_fuse(c, 1, false, true),
+        )
+        .multi_poles(16.0, 30.0, 1),
+    );
     v.push(std(
         "sezionatore_1p",
         "Sezionatore 1P",
@@ -2567,21 +2833,7 @@ fn build_symbols() -> Vec<SymbolDef> {
             "Q",
             26.0,
             32.0,
-            |c| {
-                let mut out = draw_isolator(c, 3, false, false);
-                out.extend(draw_fuse(
-                    &DrawCtx {
-                        w: c.w,
-                        h: c.h,
-                        mode: c.mode,
-                        element: c.element,
-                    },
-                    3,
-                    false,
-                    false,
-                ));
-                out
-            },
+            |c| draw_fused_switch(c, 3),
         )
         .multi_poles(26.0, 32.0, 3),
     );
@@ -2648,25 +2900,7 @@ fn build_symbols() -> Vec<SymbolDef> {
             "F",
             24.0,
             30.0,
-            |c| {
-                let mut out = draw_breaker(
-                    c,
-                    3,
-                    BreakerCfg {
-                        auto: false,
-                        rcd: false,
-                        mccb: false,
-                        acb: false,
-                        dc: false,
-                        motor: false,
-                        contactor: false,
-                        emergency: false,
-                    },
-                );
-                out.push(line([-5.0, 0.0], [5.0, 0.0]));
-                out.push(text_c(0.0, 4.0, "I>", 1.8));
-                out
-            },
+            |c| draw_thermal_relay(c, 3),
         )
         .multi_poles(24.0, 30.0, 3),
     );
@@ -2786,11 +3020,7 @@ fn build_symbols() -> Vec<SymbolDef> {
         "SPD",
         34.0,
         34.0,
-        |c| {
-            let mut out = draw_spd(c, "SPD");
-            out.push(rect(-c.w * 0.42, -c.h * 0.30, -c.w * 0.26, c.h * 0.30));
-            out
-        },
+        |c| draw_spd_with_fuse(c, "SPD"),
     ));
     v.push(std(
         "bobina_sgancio",
