@@ -117,9 +117,34 @@ impl Tool {
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum Selection {
     None,
-    Element(Id),
+    Elements(Vec<Id>),
     Wire(Id),
     Text(Id),
+}
+
+impl Selection {
+    pub(crate) fn from_element(id: Id) -> Self {
+        Selection::Elements(vec![id])
+    }
+
+    pub(crate) fn element_ids(&self) -> &[Id] {
+        match self {
+            Selection::Elements(ids) => ids.as_slice(),
+            _ => &[],
+        }
+    }
+
+    pub(crate) fn contains_element(&self, id: Id) -> bool {
+        self.element_ids().contains(&id)
+    }
+
+    pub(crate) fn is_none(&self) -> bool {
+        match self {
+            Selection::None => true,
+            Selection::Elements(ids) => ids.is_empty(),
+            _ => false,
+        }
+    }
 }
 
 #[derive(Clone)]
@@ -201,12 +226,25 @@ pub(crate) struct DragState {
     pub world_start: Pt,
     pub orig_x: f32,
     pub orig_y: f32,
+    /// All dragged elements with their starting positions (multi-selection drag).
+    pub elements: Vec<(Id, f32, f32)>,
     pub orig_label_center: Option<Pt>,
     pub description: &'static str,
     pub before: Project,
     pub page: usize,
     pub selection: Selection,
     pub moved: bool,
+}
+
+#[derive(Clone)]
+pub(crate) struct MarqueeState {
+    pub start_screen: egui::Pos2,
+    pub start_world: Pt,
+    pub current_screen: egui::Pos2,
+    pub current_world: Pt,
+    pub base: Vec<Id>,
+    pub moved: bool,
+    pub page: usize,
 }
 
 #[derive(Clone, Debug)]
@@ -328,12 +366,13 @@ pub struct ElectApp {
     pub(crate) place_rotation: f32,
     pub(crate) wire_draft: Option<WireDraft>,
     pub(crate) drag: Option<DragState>,
+    pub(crate) marquee: Option<MarqueeState>,
     pub(crate) hover_snap: Option<Snap>,
     pub(crate) last_pointer_world: Option<Pt>,
     pub(crate) drag_guide_x: Option<f32>,
     pub(crate) drag_guide_y: Option<f32>,
     pub(crate) cell_edit: Option<CellEditState>,
-    pub(crate) clipboard: Option<Element>,
+    pub(crate) clipboard: Vec<Element>,
     pub(crate) dialog: Option<DialogKind>,
     pub(crate) calc: CalcState,
     pub(crate) print_state: PrintState,
@@ -400,12 +439,13 @@ impl ElectApp {
             place_rotation: 0.0,
             wire_draft: None,
             drag: None,
+            marquee: None,
             hover_snap: None,
             last_pointer_world: None,
             drag_guide_x: None,
             drag_guide_y: None,
             cell_edit: None,
-            clipboard: None,
+            clipboard: Vec::new(),
             dialog: None,
             calc,
             print_state: PrintState::default(),
@@ -472,6 +512,7 @@ impl ElectApp {
             self.selection = Selection::None;
             self.wire_draft = None;
             self.drag = None;
+            self.marquee = None;
             self.view.needs_fit = true;
             self.last_edit_coalesce = None;
             if let Some(page) = self.page() {
@@ -546,16 +587,39 @@ impl ElectApp {
     }
 
     pub(crate) fn validate_selection(&mut self) {
-        let ok = match (&self.selection, self.page()) {
-            (Selection::None, _) => true,
-            (Selection::Element(id), Some(p)) => p.elements.iter().any(|e| e.id == *id),
-            (Selection::Wire(id), Some(p)) => p.wires.iter().any(|w| w.id == *id),
-            (Selection::Text(id), Some(p)) => p.texts.iter().any(|t| t.id == *id),
-            _ => false,
+        let page = self.page();
+        self.selection = match &self.selection {
+            Selection::None => Selection::None,
+            Selection::Elements(ids) => {
+                let valid: Vec<Id> = page
+                    .map(|p| {
+                        ids.iter()
+                            .copied()
+                            .filter(|id| p.elements.iter().any(|e| e.id == *id))
+                            .collect()
+                    })
+                    .unwrap_or_default();
+                if valid.is_empty() {
+                    Selection::None
+                } else {
+                    Selection::Elements(valid)
+                }
+            }
+            Selection::Wire(id) => {
+                if page.map(|p| p.wires.iter().any(|w| w.id == *id)).unwrap_or(false) {
+                    Selection::Wire(*id)
+                } else {
+                    Selection::None
+                }
+            }
+            Selection::Text(id) => {
+                if page.map(|p| p.texts.iter().any(|t| t.id == *id)).unwrap_or(false) {
+                    Selection::Text(*id)
+                } else {
+                    Selection::None
+                }
+            }
         };
-        if !ok {
-            self.selection = Selection::None;
-        }
     }
 
     pub(crate) fn load_opened(&mut self, file: OpenedFile) {
@@ -577,6 +641,7 @@ impl ElectApp {
                 self.redo.clear();
                 self.wire_draft = None;
                 self.drag = None;
+                self.marquee = None;
                 self.tool = Tool::Select;
                 self.dirty = false;
                 self.view.needs_fit = true;
@@ -611,6 +676,7 @@ impl ElectApp {
         self.redo.clear();
         self.wire_draft = None;
         self.drag = None;
+        self.marquee = None;
         self.tool = Tool::Select;
         self.dirty = false;
         self.view.needs_fit = true;
@@ -814,98 +880,165 @@ impl ElectApp {
 
     pub(crate) fn delete_selection(&mut self) {
         let selection = self.selection.clone();
-        if selection == Selection::None {
+        if selection.is_none() {
             return;
         }
         self.begin_undo("Elimina selezione");
         let pi = self.current_page;
+        let mut removed = 0usize;
         if let Some(page) = self.project.page_mut(pi) {
             match selection {
-                Selection::Element(id) => {
-                    page.elements.retain(|e| e.id != id);
+                Selection::Elements(ids) => {
+                    removed = ids.len();
+                    page.elements.retain(|e| !ids.contains(&e.id));
                     page.wires.retain(|w| {
-                        w.from.pin_element() != Some(id) && w.to.pin_element() != Some(id)
+                        let from = w.from.pin_element();
+                        let to = w.to.pin_element();
+                        !from.map(|id| ids.contains(&id)).unwrap_or(false)
+                            && !to.map(|id| ids.contains(&id)).unwrap_or(false)
                     });
                 }
-                Selection::Wire(id) => page.wires.retain(|w| w.id != id),
-                Selection::Text(id) => page.texts.retain(|t| t.id != id),
+                Selection::Wire(id) => {
+                    removed = 1;
+                    page.wires.retain(|w| w.id != id);
+                }
+                Selection::Text(id) => {
+                    removed = 1;
+                    page.texts.retain(|t| t.id != id);
+                }
                 Selection::None => {}
             }
         }
         self.selection = Selection::None;
         self.dirty = true;
-        self.status = "Elemento eliminato".to_string();
+        self.status = if removed > 1 {
+            format!("{removed} elementi eliminati")
+        } else {
+            "Elemento eliminato".to_string()
+        };
     }
 
     pub(crate) fn duplicate_selection(&mut self) {
-        let Selection::Element(id) = self.selection.clone() else {
+        let ids = self.selection.element_ids().to_vec();
+        if ids.is_empty() {
             return;
-        };
-        let Some(el) = self
-            .page()
-            .and_then(|p| p.elements.iter().find(|e| e.id == id))
+        }
+        let Some(page) = self.page() else { return };
+        let mut selected: Vec<Element> = page
+            .elements
+            .iter()
+            .filter(|e| ids.contains(&e.id))
             .cloned()
-        else {
+            .collect();
+        if selected.is_empty() {
             return;
-        };
+        }
         self.begin_undo("Duplica elemento");
-        let mut new_el = el;
-        new_el.x += 20.0;
-        new_el.y += 20.0;
-        new_el.id = 0;
-        new_el.tag = self.project.next_tag(&new_el.symbol);
         let pi = self.current_page;
-        if let Some(new_id) = self.project.add_element(pi, new_el) {
-            self.selection = Selection::Element(new_id);
+        let mut new_ids = Vec::new();
+        for el in selected.iter_mut() {
+            el.x += 20.0;
+            el.y += 20.0;
+            el.id = 0;
+            el.tag = self.project.next_tag(&el.symbol);
+            if let Some(new_id) = self.project.add_element(pi, el.clone()) {
+                new_ids.push(new_id);
+            }
+        }
+        if !new_ids.is_empty() {
+            let n = new_ids.len();
+            self.selection = Selection::Elements(new_ids);
             self.dirty = true;
-            self.status = "Elemento duplicato".to_string();
+            self.status = if n > 1 {
+                format!("{n} elementi duplicati")
+            } else {
+                "Elemento duplicato".to_string()
+            };
         }
     }
 
     pub(crate) fn copy_selection(&mut self) {
-        if let Selection::Element(id) = self.selection.clone() {
-            if let Some(el) = self
-                .page()
-                .and_then(|p| p.elements.iter().find(|e| e.id == id))
-                .cloned()
-            {
-                self.clipboard = Some(el);
-                self.status = "Elemento copiato negli appunti".to_string();
-            }
-        } else {
+        let ids = self.selection.element_ids().to_vec();
+        if ids.is_empty() {
             self.status = "Seleziona un elemento da copiare".to_string();
+            return;
         }
+        let Some(page) = self.page() else { return };
+        let selected: Vec<Element> = page
+            .elements
+            .iter()
+            .filter(|e| ids.contains(&e.id))
+            .cloned()
+            .collect();
+        if selected.is_empty() {
+            self.status = "Seleziona un elemento da copiare".to_string();
+            return;
+        }
+        let n = selected.len();
+        self.clipboard = selected;
+        self.status = if n > 1 {
+            format!("{n} elementi copiati negli appunti")
+        } else {
+            "Elemento copiato negli appunti".to_string()
+        };
     }
 
     pub(crate) fn paste_clipboard(&mut self) {
-        let Some(mut el) = self.clipboard.clone() else {
+        if self.clipboard.is_empty() {
             self.status = "Appunti vuoti".to_string();
             return;
-        };
+        }
         self.begin_undo("Incolla elemento");
-        el.x += 25.0;
-        el.y += 25.0;
-        el.id = 0;
-        el.tag = self.project.next_tag(&el.symbol);
         let pi = self.current_page;
-        if let Some(new_id) = self.project.add_element(pi, el) {
-            self.selection = Selection::Element(new_id);
+        let mut new_ids = Vec::new();
+        for original in self.clipboard.clone() {
+            let mut el = original;
+            el.x += 25.0;
+            el.y += 25.0;
+            el.id = 0;
+            el.tag = self.project.next_tag(&el.symbol);
+            if let Some(new_id) = self.project.add_element(pi, el) {
+                new_ids.push(new_id);
+            }
+        }
+        if !new_ids.is_empty() {
+            let n = new_ids.len();
+            self.selection = Selection::Elements(new_ids);
             self.dirty = true;
-            self.status = "Elemento incollato".to_string();
+            self.status = if n > 1 {
+                format!("{n} elementi incollati")
+            } else {
+                "Elemento incollato".to_string()
+            };
         }
     }
 
     pub(crate) fn rotate_selection(&mut self) {
-        self.begin_undo("Ruota elemento");
-        let Selection::Element(id) = self.selection.clone() else {
+        let ids = self.selection.element_ids().to_vec();
+        if ids.is_empty() {
             return;
-        };
+        }
+        self.begin_undo("Ruota elemento");
+        let mut count = 0usize;
+        let mut first_tag = String::new();
         if let Some(page) = self.project.page_mut(self.current_page) {
-            if let Some(el) = page.elements.iter_mut().find(|e| e.id == id) {
-                el.rotation = (el.rotation + 90.0) % 360.0;
-                self.dirty = true;
-                self.status = format!("{} ruotato di 90°", el.tag);
+            for el in page.elements.iter_mut() {
+                if ids.contains(&el.id) {
+                    el.rotation = (el.rotation + 90.0) % 360.0;
+                    if first_tag.is_empty() {
+                        first_tag = el.tag.clone();
+                    }
+                    count += 1;
+                }
             }
+        }
+        if count > 0 {
+            self.dirty = true;
+            self.status = if count > 1 {
+                format!("{count} elementi ruotati di 90°")
+            } else {
+                format!("{first_tag} ruotato di 90°")
+            };
         }
     }
 
@@ -922,6 +1055,7 @@ impl ElectApp {
                     self.redo.clear();
                     self.wire_draft = None;
                     self.drag = None;
+                    self.marquee = None;
                     self.tool = Tool::Select;
                     self.dirty = false;
                     self.view.needs_fit = true;
@@ -1216,6 +1350,8 @@ impl ElectApp {
                     actions.push(Action::SetTool(Tool::Select));
                 } else {
                     self.selection = Selection::None;
+                    self.marquee = None;
+                    self.status = "Nessun elemento selezionato".to_string();
                 }
             }
             if pressed(Key::PageDown) {
@@ -1242,16 +1378,33 @@ impl ElectApp {
                 dy += nudge;
             }
             if dx != 0.0 || dy != 0.0 {
-                if let Selection::Element(id) = self.selection.clone() {
+                let ids = self.selection.element_ids().to_vec();
+                if !ids.is_empty() {
                     let time = ctx.input(|i| i.time);
-                    self.coalesce_undo(&format!("nudge-{id}"), time);
+                    self.coalesce_undo(&format!("nudge-{}", ids[0]), time);
+                    let mut count = 0usize;
                     if let Some(page) = self.project.page_mut(self.current_page) {
-                        if let Some(el) = page.elements.iter_mut().find(|e| e.id == id) {
-                            el.x += dx;
-                            el.y += dy;
-                            self.dirty = true;
-                            self.status = format!("{} spostato a ({:.1}, {:.1}) mm", el.tag, el.x, el.y);
+                        for el in page.elements.iter_mut() {
+                            if ids.contains(&el.id) {
+                                el.x += dx;
+                                el.y += dy;
+                                count += 1;
+                            }
                         }
+                    }
+                    if count > 0 {
+                        self.dirty = true;
+                        self.status = if count > 1 {
+                            format!("{count} elementi spostati di ({dx:+.0}, {dy:+.0}) mm")
+                        } else if let Some(page) = self.page() {
+                            if let Some(el) = page.elements.iter().find(|e| e.id == ids[0]) {
+                                format!("{} spostato a ({:.1}, {:.1}) mm", el.tag, el.x, el.y)
+                            } else {
+                                "Elemento spostato".to_string()
+                            }
+                        } else {
+                            "Elemento spostato".to_string()
+                        };
                     }
                 }
             }
@@ -1810,10 +1963,10 @@ impl ElectApp {
                     if icons::icon_button(ui, Icon::Redo, "Ripeti", "Ripeti (Ctrl+Y)", false, can_redo, &p) {
                         actions.push(Action::Redo);
                     }
-                    if icons::icon_button(ui, Icon::Rotate, "Ruota", "Ruota di 90° l'elemento selezionato o il simbolo in inserimento (R)", false, match self.tool { Tool::Place(_) => true, _ => matches!(self.selection, Selection::Element(_)) }, &p) {
+                    if icons::icon_button(ui, Icon::Rotate, "Ruota", "Ruota di 90° l'elemento selezionato o il simbolo in inserimento (R)", false, match self.tool { Tool::Place(_) => true, _ => !self.selection.element_ids().is_empty() }, &p) {
                         actions.push(Action::Rotate);
                     }
-                    if icons::icon_button(ui, Icon::Delete, "Elimina", "Elimina la selezione (Canc)", false, !matches!(self.selection, Selection::None), &p) {
+                    if icons::icon_button(ui, Icon::Delete, "Elimina", "Elimina la selezione (Canc)", false, !self.selection.is_none(), &p) {
                         actions.push(Action::Delete);
                     }
                     ui.separator();
@@ -2301,7 +2454,8 @@ impl ElectApp {
                         // Selection
                         ui.label(RichText::new("Selezione").strong());
                         match self.selection.clone() {
-                            Selection::Element(id) => {
+                            Selection::Elements(ids) if ids.len() == 1 => {
+                                let id = ids[0];
                                 if let Some(el) = self
                                     .page()
                                     .and_then(|page| page.elements.iter().find(|e| e.id == id))
@@ -2573,6 +2727,53 @@ impl ElectApp {
                                     });
                                 }
                             }
+                            Selection::Elements(ids) => {
+                                let selected: Vec<&Element> = self
+                                    .page()
+                                    .map(|page| {
+                                        page.elements
+                                            .iter()
+                                            .filter(|e| ids.contains(&e.id))
+                                            .collect()
+                                    })
+                                    .unwrap_or_default();
+                                ui.label(RichText::new(format!("{} elementi selezionati", selected.len())).strong());
+                                ui.label(
+                                    RichText::new("Trascina uno degli elementi selezionati per spostarli insieme mantenendo le distanze; Ctrl+clic aggiunge o toglie elementi; trascina sul vuoto per una selezione rettangolare.")
+                                        .small()
+                                        .color(p.muted),
+                                );
+                                egui::ScrollArea::vertical()
+                                    .max_height(160.0)
+                                    .id_salt("multi_selection_list")
+                                    .show(ui, |ui| {
+                                        for el in &selected {
+                                            let name = symbols::symbol(&el.symbol)
+                                                .map(|d| d.name)
+                                                .unwrap_or(el.symbol.as_str());
+                                            ui.label(
+                                                RichText::new(format!(
+                                                    "{} · {}",
+                                                    if el.tag.trim().is_empty() { "senza sigla" } else { el.tag.trim() },
+                                                    name
+                                                ))
+                                                .small(),
+                                            );
+                                        }
+                                    });
+                                ui.add_space(4.0);
+                                ui.horizontal(|ui| {
+                                    if ui.button("Duplica").on_hover_text("Duplica gli elementi selezionati").clicked() {
+                                        actions.push(Action::Duplicate);
+                                    }
+                                    if ui.button("Ruota 90°").on_hover_text("Ruota gli elementi selezionati").clicked() {
+                                        actions.push(Action::Rotate);
+                                    }
+                                    if ui.button("Elimina").on_hover_text("Elimina gli elementi selezionati").clicked() {
+                                        actions.push(Action::Delete);
+                                    }
+                                });
+                            }
                             Selection::Wire(id) => {
                                 if let Some(wire) = self
                                     .page()
@@ -2741,7 +2942,7 @@ impl ElectApp {
                             Selection::None => {
                                 ui.label(
                                     RichText::new(
-                                        "Nessun elemento selezionato.\n\n• Clicca un simbolo nella palette e poi sulla tavola per inserirlo.\n• Con lo strumento Cavo clicca un pin o un punto: lo snap aggancia pin, estremità e griglia; Shift+clic aggiunge un waypoint.\n• Trascina un elemento per spostarlo: i cavi collegati ai pin lo seguono.\n• Trascina l'etichetta di un componente (es. C16 2P) per spostarla da sola; in Proprietà puoi ripristinare la posizione automatica di lato.\n• Seleziona un cavo per cambiarne tipo, conduttori e sezione.",
+                                        "Nessun elemento selezionato.\n\n• Clicca un simbolo nella palette e poi sulla tavola per inserirlo.\n• Trascina sul vuoto per selezionare con un rettangolo; Ctrl+clic aggiunge o toglie elementi dalla selezione.\n• Trascina un elemento (o uno dei selezionati) per spostare l'intero gruppo: i cavi collegati ai pin seguono automaticamente.\n• Trascina l'etichetta di un componente (es. C16 2P) per spostarla da sola; in Proprietà puoi ripristinare la posizione automatica di lato.\n• Con lo strumento Cavo clicca un pin o un punto: lo snap aggancia pin, estremità e griglia; Shift+clic aggiunge un waypoint.",
                                     )
                                     .small()
                                     .color(p.muted),

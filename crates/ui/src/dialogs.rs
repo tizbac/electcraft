@@ -93,17 +93,19 @@ impl ElectApp {
     fn shortcuts_dialog(&mut self, ctx: &egui::Context) {
         let mut open = true;
         let mut close = false;
-        let rows: [(&str, &str); 25] = [
+        let rows: [(&str, &str); 27] = [
             ("Ctrl+N", "Nuovo progetto"),
             ("Ctrl+O", "Apri progetto .ecsch"),
             ("Ctrl+S / Ctrl+Shift+S", "Salva / Salva con nome"),
             ("Ctrl+P", "Stampa"),
             ("Ctrl+Z / Ctrl+Y", "Annulla / Ripeti"),
-            ("Ctrl+C / Ctrl+V", "Copia / Incolla elemento"),
-            ("Ctrl+D", "Duplica elemento"),
+            ("Ctrl+C / Ctrl+V", "Copia / Incolla elementi selezionati"),
+            ("Ctrl+D", "Duplica elementi selezionati"),
             ("Canc / Backspace", "Elimina selezione"),
-            ("R", "Ruota elemento o simbolo in inserimento di 90°"),
+            ("R", "Ruota elementi selezionati o simbolo in inserimento di 90°"),
             ("V", "Strumento Seleziona"),
+            ("Trascina sul vuoto", "Selezione rettangolare di più elementi"),
+            ("Ctrl+clic", "Aggiunge o toglie un elemento dalla selezione"),
             ("W", "Strumento Cavo (snap ai pin)"),
             ("T", "Strumento Testo"),
             ("Shift+clic (cavo)", "Aggiunge un waypoint intermediario"),

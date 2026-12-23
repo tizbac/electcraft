@@ -117,7 +117,7 @@ Altri esempi unifilari CEI 0-21 e CEI 0-16 sono disponibili nelle fonti citate i
 ## Uso dell'editor
 
 - **Palette simboli** (sinistra): ricerca testuale, filtro per categoria, anteprime; clic su un simbolo e poi sulla tavola per inserirlo (`R` ruota il simbolo in inserimento, `Esc` annulla, `Shift` mantiene lo strumento attivo).
-- **Seleziona** (`V`): clic su simbolo, cavo, testo o etichetta; trascina un simbolo per spostarlo (snap 5 mm; i cavi collegati ai pin lo seguono); trascina un'**etichetta** per spostarla indipendentemente; frecce per spostare di 1 mm (Shift 5 mm). In Proprietà: sigla, descrizione, note, rotazione, posizione, scala, dati tecnici (mappa campo/valore), duplica/elimina, ripristino posizione etichetta.
+- **Seleziona** (`V`): clic su simbolo, cavo, testo o etichetta; **Ctrl+clic** aggiunge/toglie elementi dalla selezione; **trascina sul vuoto** per disegnare un rettangolo di selezione (Ctrl+trascina aggiunge alla selezione esistente); trascina uno degli elementi selezionati per spostare **tutto il gruppo** mantenendo le distanze (snap 5 mm e guide di allineamento; i cavi collegati ai pin seguono automaticamente); trascina un'**etichetta** per spostarla indipendentemente; frecce per spostare di 1 mm (Shift 5 mm). Con più elementi selezionati, Proprietà mostra l'elenco e i pulsanti Duplica / Ruota 90° / Elimina; funzionano anche Copia/Incolla e Canc su tutta la selezione. In Proprietà (selezione singola): sigla, descrizione, note, rotazione, posizione, scala, dati tecnici (mappa campo/valore), duplica/elimina, ripristino posizione etichetta.
 - **Tabella caratteristiche**: in Proprietà tavola (o menu Visualizza) si attiva *Tabella caratteristiche nel cartiglio*; le celle si modificano direttamente sulla tavola con un clic (Invio conferma, Esc annulla). Da Proprietà elemento, sezione *Caratteristiche circuito (cartiglio)*, si compilano gli stessi campi con etichette in italiano; i valori mancanti sono indicati con `---`, mentre Schema funzionale e Voltmetro/Amperometro restano vuoti se non compilati.
 - **Cavo** (`W`): primo clic su pin/punto, secondo clic per chiudere; `Shift+clic` aggiunge waypoint, `Enter` termina sull'ultimo waypoint, `Esc` annulla. Snap a pin (con nome), estremità cavi e griglia; instradamento ortogonale attivo/disattivo (`O`).
 - **Testo** (`T`): clic per inserire una nota, poi modifica testo/dimensione/grassetto/posizione in Proprietà.
@@ -138,7 +138,9 @@ Altri esempi unifilari CEI 0-21 e CEI 0-16 sono disponibili nelle fonti citate i
 | `Ctrl+C` / `Ctrl+V` / `Ctrl+D` | Copia / Incolla / Duplica elemento |
 | `Canc` / `Backspace` | Elimina selezione |
 | `V` / `W` / `T` | Seleziona / Cavo / Testo |
-| `R` | Ruota di 90° elemento o simbolo in inserimento |
+| `Ctrl+clic` | Aggiunge o toglie un elemento dalla selezione |
+| Trascina sul vuoto | Selezione rettangolare di più elementi (Ctrl+trascina: aggiunge) |
+| `R` | Ruota di 90° elementi selezionati o simbolo in inserimento |
 | `Shift+clic` (cavo) | Aggiunge un waypoint |
 | `Enter` / `Esc` | Termina il cavo / annulla o torna a Seleziona |
 | Frecce (Shift) | Sposta elemento di 1 mm (5 mm) |

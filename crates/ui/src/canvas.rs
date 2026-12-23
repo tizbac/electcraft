@@ -14,8 +14,8 @@ use electcraft_core::symbols;
 
 use crate::paint;
 use crate::{
-    Action, CellEditState, DragKind, DragState, ElectApp, Selection, Snap, SnapKind, Tool,
-    WireDraft,
+    Action, CellEditState, DragKind, DragState, ElectApp, MarqueeState, Selection, Snap, SnapKind,
+    Tool, WireDraft,
 };
 
 /// Nearest point on segment a-b to p, clamped to the segment.
@@ -131,6 +131,14 @@ fn element_contains(el: &Element, pt: Pt) -> bool {
     pt[0] >= x0 - margin && pt[0] <= x1 + margin && pt[1] >= y0 - margin && pt[1] <= y1 + margin
 }
 
+fn element_intersects_rect(el: &Element, rect: [f32; 4]) -> bool {
+    let Some(def) = symbols::symbol(&el.symbol) else {
+        return false;
+    };
+    let b = element_bounds(el, def.width, def.height);
+    b[2] >= rect[0] && b[0] <= rect[2] && b[3] >= rect[1] && b[1] <= rect[3]
+}
+
 fn text_contains(note: &TextNote, pt: Pt) -> bool {
     let lines: Vec<&str> = note.text.lines().collect();
     let max_chars = lines.iter().map(|l| l.chars().count()).max().unwrap_or(1) as f32;
@@ -150,7 +158,7 @@ impl ElectApp {
         };
         for el in page.elements.iter().rev() {
             if element_contains(el, world) {
-                return Selection::Element(el.id);
+                return Selection::from_element(el.id);
             }
         }
         let wire_threshold = 5.0 / self.view.scale;
@@ -301,7 +309,7 @@ impl ElectApp {
         let tag = self.project.next_tag(def.id);
         el.tag = tag.clone();
         if let Some(id) = self.project.add_element(pi, el) {
-            self.selection = Selection::Element(id);
+            self.selection = Selection::from_element(id);
             self.dirty = true;
             self.status = format!(
                 "Posizionato {} · {} — modifica descrizione e dati tecnici nel pannello Proprietà",
@@ -379,6 +387,31 @@ impl ElectApp {
                 let points = draft.points.clone();
                 self.finish_wire(draft.from, to, points);
             }
+        }
+    }
+
+    fn toggle_element_selection(&mut self, id: Id) {
+        let mut ids = match &self.selection {
+            Selection::Elements(ids) => ids.clone(),
+            _ => Vec::new(),
+        };
+        if let Some(pos) = ids.iter().position(|x| *x == id) {
+            ids.remove(pos);
+        } else {
+            ids.push(id);
+        }
+        self.drag = None;
+        if ids.is_empty() {
+            self.selection = Selection::None;
+            self.status = "Nessun elemento selezionato".to_string();
+        } else {
+            let n = ids.len();
+            self.selection = Selection::Elements(ids);
+            self.status = if n == 1 {
+                "1 elemento selezionato".to_string()
+            } else {
+                format!("{n} elementi selezionati")
+            };
         }
     }
 
@@ -507,14 +540,11 @@ impl ElectApp {
         let show_all_pins = matches!(self.tool, Tool::Wire | Tool::Place(_));
         let accent = self.palette.accent;
         let pin_fill = Color32::from_rgb(248, 251, 255);
-        if show_all_pins || matches!(self.selection, Selection::Element(_)) {
+        let selected_ids: Vec<Id> = self.selection.element_ids().to_vec();
+        if show_all_pins || !selected_ids.is_empty() {
             for el in &page.elements {
-                if !show_all_pins {
-                    if let Selection::Element(sel) = self.selection {
-                        if sel != el.id {
-                            continue;
-                        }
-                    }
+                if !show_all_pins && !selected_ids.contains(&el.id) {
+                    continue;
                 }
                 for (i, p) in element_pins_world(&page, el).into_iter().enumerate() {
                     let sp = to_screen(origin, scale, p);
@@ -662,7 +692,7 @@ impl ElectApp {
                 if matches!(self.tool, Tool::Select) {
                     if let Some(cell) = table_layout.as_ref().and_then(|l| l.cell_at(world)).cloned() {
                         if let Some(el) = page.elements.iter().find(|e| e.id == cell.element_id).cloned() {
-                            self.selection = Selection::Element(el.id);
+                            self.selection = Selection::from_element(el.id);
                             self.drag = None;
                             self.cell_edit = Some(CellEditState {
                                 element_id: el.id,
@@ -683,97 +713,225 @@ impl ElectApp {
                     }
                 }
                 if !table_consumed {
-                match self.tool.clone() {
-                    Tool::Select => {
-                        // Description labels are independently draggable and take
-                        // priority over the symbol body they belong to.
-                        let mut label_hit: Option<(Id, Pt)> = None;
-                        for el in page.elements.iter().rev() {
-                            if let Some(layout) = label_layouts.get(&el.id) {
-                                let r = layout.rect;
-                                if world[0] >= r[0] - 0.8
-                                    && world[0] <= r[2] + 0.8
-                                    && world[1] >= r[1] - 0.8
-                                    && world[1] <= r[3] + 0.8
-                                {
-                                    label_hit = Some((el.id, layout.center));
-                                    break;
+                    match self.tool.clone() {
+                        Tool::Select => {
+                            let ctrl = ui.input(|i| i.modifiers.ctrl || i.modifiers.command);
+                            // Description labels are independently draggable and take
+                            // priority over the symbol body they belong to.
+                            let mut label_hit: Option<(Id, Pt)> = None;
+                            for el in page.elements.iter().rev() {
+                                if let Some(layout) = label_layouts.get(&el.id) {
+                                    let r = layout.rect;
+                                    if world[0] >= r[0] - 0.8
+                                        && world[0] <= r[2] + 0.8
+                                        && world[1] >= r[1] - 0.8
+                                        && world[1] <= r[3] + 0.8
+                                    {
+                                        label_hit = Some((el.id, layout.center));
+                                        break;
+                                    }
+                                }
+                            }
+                            if let Some((id, center)) = label_hit {
+                                if ctrl {
+                                    self.toggle_element_selection(id);
+                                } else {
+                                    if !self.selection.contains_element(id) {
+                                        self.selection = Selection::from_element(id);
+                                    }
+                                    if let Some(el) = page.elements.iter().find(|e| e.id == id) {
+                                        let selection = self.selection.clone();
+                                        self.drag = Some(DragState {
+                                            element_id: id,
+                                            kind: DragKind::Label,
+                                            pointer_start: hover_pos.unwrap_or(rect.center()),
+                                            world_start: world,
+                                            orig_x: el.x,
+                                            orig_y: el.y,
+                                            elements: Vec::new(),
+                                            orig_label_center: Some(center),
+                                            description: "Sposta etichetta",
+                                            before: self.project.clone(),
+                                            page: self.current_page,
+                                            selection,
+                                            moved: false,
+                                        });
+                                    }
+                                }
+                            } else {
+                                let hit = self.hit_test(world);
+                                match hit {
+                                    Selection::Elements(ids) if !ids.is_empty() => {
+                                        let id = ids[0];
+                                        if ctrl {
+                                            self.toggle_element_selection(id);
+                                        } else {
+                                            if !self.selection.contains_element(id) {
+                                                self.selection = Selection::from_element(id);
+                                            }
+                                            let selected_ids: Vec<Id> =
+                                                self.selection.element_ids().to_vec();
+                                            let origins: Vec<(Id, f32, f32)> = page
+                                                .elements
+                                                .iter()
+                                                .filter(|e| selected_ids.contains(&e.id))
+                                                .map(|e| (e.id, e.x, e.y))
+                                                .collect();
+                                            if let Some(el) =
+                                                page.elements.iter().find(|e| e.id == id)
+                                            {
+                                                let n = origins.len();
+                                                let selection = self.selection.clone();
+                                                self.drag = Some(DragState {
+                                                    element_id: id,
+                                                    kind: DragKind::Element,
+                                                    pointer_start: hover_pos
+                                                        .unwrap_or(rect.center()),
+                                                    world_start: world,
+                                                    orig_x: el.x,
+                                                    orig_y: el.y,
+                                                    elements: origins,
+                                                    orig_label_center: None,
+                                                    description: if n > 1 {
+                                                        "Sposta elementi"
+                                                    } else {
+                                                        "Sposta elemento"
+                                                    },
+                                                    before: self.project.clone(),
+                                                    page: self.current_page,
+                                                    selection,
+                                                    moved: false,
+                                                });
+                                            }
+                                        }
+                                    }
+                                    Selection::Wire(id) => {
+                                        if !ctrl {
+                                            self.selection = Selection::Wire(id);
+                                        }
+                                        self.drag = None;
+                                    }
+                                    Selection::Text(id) => {
+                                        if !ctrl {
+                                            self.selection = Selection::Text(id);
+                                        }
+                                        self.drag = None;
+                                    }
+                                    _ => {
+                                        // Press on empty sheet: start a rectangular
+                                        // selection marquee (Ctrl+drag adds to the
+                                        // current selection).
+                                        let base = if ctrl {
+                                            self.selection.element_ids().to_vec()
+                                        } else {
+                                            Vec::new()
+                                        };
+                                        if !ctrl {
+                                            self.selection = Selection::None;
+                                        }
+                                        let sp = hover_pos.unwrap_or(rect.center());
+                                        self.marquee = Some(MarqueeState {
+                                            start_screen: sp,
+                                            start_world: world,
+                                            current_screen: sp,
+                                            current_world: world,
+                                            base,
+                                            moved: false,
+                                            page: self.current_page,
+                                        });
+                                        self.drag = None;
+                                        self.status = if ctrl {
+                                            "Selezione rettangolare: aggiunge gli elementi alla selezione".to_string()
+                                        } else {
+                                            "Selezione rettangolare: trascina per selezionare più elementi".to_string()
+                                        };
+                                    }
                                 }
                             }
                         }
-                        if let Some((id, center)) = label_hit {
-                            if let Some(el) = page.elements.iter().find(|e| e.id == id) {
-                                self.selection = Selection::Element(id);
-                                self.drag = Some(DragState {
-                                    element_id: id,
-                                    kind: DragKind::Label,
-                                    pointer_start: hover_pos.unwrap_or(rect.center()),
-                                    world_start: world,
-                                    orig_x: el.x,
-                                    orig_y: el.y,
-                                    orig_label_center: Some(center),
-                                    description: "Sposta etichetta",
-                                    before: self.project.clone(),
-                                    page: self.current_page,
-                                    selection: Selection::Element(id),
-                                    moved: false,
-                                });
-                            }
-                        } else {
-                            let hit = self.hit_test(world);
-                            self.selection = hit.clone();
-                            if let Selection::Element(id) = hit {
-                                if let Some(el) = page.elements.iter().find(|e| e.id == id) {
-                                    self.drag = Some(DragState {
-                                        element_id: id,
-                                        kind: DragKind::Element,
-                                        pointer_start: hover_pos.unwrap_or(rect.center()),
-                                        world_start: world,
-                                        orig_x: el.x,
-                                        orig_y: el.y,
-                                        orig_label_center: None,
-                                        description: "Sposta elemento",
-                                        before: self.project.clone(),
-                                        page: self.current_page,
-                                        selection: Selection::Element(id),
-                                        moved: false,
-                                    });
-                                }
+                        Tool::Place(_) => self.place_at(world, shift),
+                        Tool::Wire => {
+                            self.handle_wire_click(world, shift, double_clicked || clicked && false)
+                        }
+                        Tool::Text => {
+                            let point = if self.snap_enabled {
+                                snap_grid(world, 5.0)
+                            } else {
+                                world
+                            };
+                            self.begin_undo("Aggiungi testo");
+                            let note = TextNote {
+                                id: 0,
+                                x: point[0],
+                                y: point[1],
+                                text: "Nota".to_string(),
+                                size: 2.6,
+                                bold: false,
+                            };
+                            let pi = self.current_page;
+                            if let Some(id) = self.project.add_text(pi, note) {
+                                self.selection = Selection::Text(id);
+                                self.dirty = true;
+                                self.tool = Tool::Select;
+                                self.status =
+                                    "Testo inserito: modifica il contenuto nel pannello Proprietà"
+                                        .to_string();
                             }
                         }
                     }
-                    Tool::Place(_) => self.place_at(world, shift),
-                    Tool::Wire => self.handle_wire_click(world, shift, double_clicked || clicked && false),
-                    Tool::Text => {
-                        let point = if self.snap_enabled {
-                            snap_grid(world, 5.0)
-                        } else {
-                            world
-                        };
-                        self.begin_undo("Aggiungi testo");
-                        let note = TextNote {
-                            id: 0,
-                            x: point[0],
-                            y: point[1],
-                            text: "Nota".to_string(),
-                            size: 2.6,
-                            bold: false,
-                        };
-                        let pi = self.current_page;
-                        if let Some(id) = self.project.add_text(pi, note) {
-                            self.selection = Selection::Text(id);
-                            self.dirty = true;
-                            self.tool = Tool::Select;
-                            self.status = "Testo inserito: modifica il contenuto nel pannello Proprietà".to_string();
-                        }
-                    }
-                }
                 }
             }
         }
 
-        // Dragging an element: live move with grid snap, undo snapshot on release.
         let primary_down = ui.input(|i| i.pointer.button_down(egui::PointerButton::Primary));
+
+        // Rectangular selection marquee: update while dragging, apply on release.
+        if let Some(mut mq) = self.marquee.take() {
+            if panning {
+                // Cancelled by panning.
+            } else if primary_down {
+                if let (Some(hp), Some(world)) = (hover_pos, pointer_world) {
+                    mq.current_screen = hp;
+                    mq.current_world = world;
+                    if (hp - mq.start_screen).length() > 3.0 {
+                        mq.moved = true;
+                    }
+                }
+                self.marquee = Some(mq);
+            } else {
+                if mq.moved && mq.page == self.current_page {
+                    let rx0 = mq.start_world[0].min(mq.current_world[0]);
+                    let rx1 = mq.start_world[0].max(mq.current_world[0]);
+                    let ry0 = mq.start_world[1].min(mq.current_world[1]);
+                    let ry1 = mq.start_world[1].max(mq.current_world[1]);
+                    let mut ids = mq.base.clone();
+                    if let Some(page) = self.page() {
+                        let rect = [rx0, ry0, rx1, ry1];
+                        for el in &page.elements {
+                            // Crossing selection: an element is selected when
+                            // its bounding box intersects the drawn rectangle.
+                            if element_intersects_rect(el, rect) && !ids.contains(&el.id) {
+                                ids.push(el.id);
+                            }
+                        }
+                    }
+                    if ids.is_empty() {
+                        self.selection = Selection::None;
+                        self.status = "Nessun elemento nella selezione rettangolare".to_string();
+                    } else {
+                        let n = ids.len();
+                        self.selection = Selection::Elements(ids);
+                        self.status = if n == 1 {
+                            "1 elemento selezionato".to_string()
+                        } else {
+                            format!("{n} elementi selezionati")
+                        };
+                    }
+                }
+            }
+        }
+
+        // Dragging selected elements (live move with grid snap, undo snapshot on release).
         if let Some(mut drag) = self.drag.take() {
             if primary_down && !panning {
                 if let Some(world) = pointer_world {
@@ -790,7 +948,11 @@ impl ElectApp {
                                     cx = (cx / 0.5).round() * 0.5;
                                     cy = (cy / 0.5).round() * 0.5;
                                     if let Some(page) = self.project.page_mut(drag.page) {
-                                        if let Some(el) = page.elements.iter_mut().find(|e| e.id == drag.element_id) {
+                                        if let Some(el) = page
+                                            .elements
+                                            .iter_mut()
+                                            .find(|e| e.id == drag.element_id)
+                                        {
                                             el.label_offset = Some([cx - el.x, cy - el.y]);
                                             self.dirty = true;
                                             self.status = format!(
@@ -802,6 +964,11 @@ impl ElectApp {
                                 }
                             }
                             DragKind::Element => {
+                                if drag.elements.is_empty() {
+                                    drag.elements.push((drag.element_id, drag.orig_x, drag.orig_y));
+                                }
+                                let dragged_ids: Vec<Id> =
+                                    drag.elements.iter().map(|(id, _, _)| *id).collect();
                                 let mut nx = drag.orig_x + (world[0] - drag.world_start[0]);
                                 let mut ny = drag.orig_y + (world[1] - drag.world_start[1]);
                                 let mut guide_x = None;
@@ -809,21 +976,26 @@ impl ElectApp {
                                 if self.snap_enabled {
                                     nx = (nx / 5.0).round() * 5.0;
                                     ny = (ny / 5.0).round() * 5.0;
-                                    // Alignment snap to other symbols: keeps rows and
-                                    // columns straight even if a symbol sits off-grid.
+                                    // Alignment snap to non-dragged symbols: keeps
+                                    // rows and columns straight even when moving a
+                                    // whole group of elements.
                                     let mut best_dx: Option<(f32, f32)> = None;
                                     let mut best_dy: Option<(f32, f32)> = None;
                                     if let Some(page) = self.page() {
                                         for other in &page.elements {
-                                            if other.id == drag.element_id {
+                                            if dragged_ids.contains(&other.id) {
                                                 continue;
                                             }
                                             let dx = (nx - other.x).abs();
-                                            if dx <= 2.0 && best_dx.map(|b| dx < b.0).unwrap_or(true) {
+                                            if dx <= 2.0
+                                                && best_dx.map(|b| dx < b.0).unwrap_or(true)
+                                            {
                                                 best_dx = Some((dx, other.x));
                                             }
                                             let dy = (ny - other.y).abs();
-                                            if dy <= 2.0 && best_dy.map(|b| dy < b.0).unwrap_or(true) {
+                                            if dy <= 2.0
+                                                && best_dy.map(|b| dy < b.0).unwrap_or(true)
+                                            {
                                                 best_dy = Some((dy, other.y));
                                             }
                                         }
@@ -839,21 +1011,37 @@ impl ElectApp {
                                 }
                                 self.drag_guide_x = guide_x;
                                 self.drag_guide_y = guide_y;
+                                let dx = nx - drag.orig_x;
+                                let dy = ny - drag.orig_y;
                                 if let Some(page) = self.project.page_mut(drag.page) {
-                                    if let Some(el) = page.elements.iter_mut().find(|e| e.id == drag.element_id) {
-                                        el.x = nx;
-                                        el.y = ny;
+                                    let mut moved_count = 0usize;
+                                    for (id, ox, oy) in &drag.elements {
+                                        if let Some(el) = page.elements.iter_mut().find(|e| e.id == *id) {
+                                            el.x = ox + dx;
+                                            el.y = oy + dy;
+                                            moved_count += 1;
+                                        }
+                                    }
+                                    if moved_count > 0 {
                                         self.dirty = true;
                                         let align = if guide_x.is_some() || guide_y.is_some() {
                                             " · allineato"
                                         } else {
                                             ""
                                         };
-                                        self.status = format!(
-                                            "{} spostato a x {:.1}, y {:.1} mm{}{} ",
-                                            el.tag, el.x, el.y, align,
-                                            ""
-                                        );
+                                        if moved_count > 1 {
+                                            self.status = format!(
+                                                "{} elementi spostati · Δx {:.1}, Δy {:.1} mm · griglia 5 mm{}",
+                                                moved_count, dx, dy, align
+                                            );
+                                        } else if let Some(el) =
+                                            page.elements.iter().find(|e| e.id == drag.element_id)
+                                        {
+                                            self.status = format!(
+                                                "{} spostato a x {:.1}, y {:.1} mm{}",
+                                                el.tag, el.x, el.y, align
+                                            );
+                                        }
                                     }
                                 }
                             }
@@ -946,37 +1134,59 @@ impl ElectApp {
             }
         }
 
+        // Rectangular selection marquee.
+        if let Some(mq) = &self.marquee {
+            let minx = mq.start_screen.x.min(mq.current_screen.x);
+            let maxx = mq.start_screen.x.max(mq.current_screen.x);
+            let miny = mq.start_screen.y.min(mq.current_screen.y);
+            let maxy = mq.start_screen.y.max(mq.current_screen.y);
+            let r = Rect::from_min_max(pos2(minx, miny), pos2(maxx, maxy));
+            painter.rect_filled(r, 0.0, accent.gamma_multiply(0.12));
+            painter.rect_stroke(r, 0.0, Stroke::new(1.3, accent), StrokeKind::Inside);
+        }
+
         // Selection overlay.
         match self.selection.clone() {
-            Selection::Element(id) => {
-                if let Some(el) = page.elements.iter().find(|e| e.id == id) {
-                    if let Some(def) = symbols::symbol(&el.symbol) {
-                        let b = element_bounds(el, def.width, def.height);
-                        let sr = rect_to_screen(origin, scale, b).expand(3.0);
-                        painter.rect_stroke(
-                            sr,
-                            2.0,
-                            Stroke::new(1.6, accent),
-                            StrokeKind::Outside,
-                        );
-                        for corner in [
-                            sr.left_top(),
-                            sr.right_top(),
-                            sr.right_bottom(),
-                            sr.left_bottom(),
-                        ] {
-                            painter.rect_filled(
-                                Rect::from_center_size(corner, vec2(6.0, 6.0)),
-                                1.0,
-                                accent,
+            Selection::Elements(ids) => {
+                let multiple = ids.len() > 1;
+                for id in &ids {
+                    if let Some(el) = page.elements.iter().find(|e| e.id == *id) {
+                        if let Some(def) = symbols::symbol(&el.symbol) {
+                            let b = element_bounds(el, def.width, def.height);
+                            let sr = rect_to_screen(origin, scale, b).expand(3.0);
+                            let stroke_width = if multiple { 1.3 } else { 1.6 };
+                            painter.rect_stroke(
+                                sr,
+                                2.0,
+                                Stroke::new(stroke_width, accent),
+                                StrokeKind::Outside,
                             );
-                        }
-                        if let Some(layout) = label_layouts.get(&el.id) {
-                            let lr = rect_to_screen(origin, scale, layout.rect);
-                            let stroke = Stroke::new(1.1, accent.gamma_multiply(0.75));
-                            let c = [lr.left_top(), lr.right_top(), lr.right_bottom(), lr.left_bottom()];
-                            for i in 0..4 {
-                                dashed_line(&painter, c[i], c[(i + 1) % 4], stroke, 4.0, 3.0);
+                            if !multiple {
+                                for corner in [
+                                    sr.left_top(),
+                                    sr.right_top(),
+                                    sr.right_bottom(),
+                                    sr.left_bottom(),
+                                ] {
+                                    painter.rect_filled(
+                                        Rect::from_center_size(corner, vec2(6.0, 6.0)),
+                                        1.0,
+                                        accent,
+                                    );
+                                }
+                                if let Some(layout) = label_layouts.get(&el.id) {
+                                    let lr = rect_to_screen(origin, scale, layout.rect);
+                                    let stroke = Stroke::new(1.1, accent.gamma_multiply(0.75));
+                                    let c = [
+                                        lr.left_top(),
+                                        lr.right_top(),
+                                        lr.right_bottom(),
+                                        lr.left_bottom(),
+                                    ];
+                                    for i in 0..4 {
+                                        dashed_line(&painter, c[i], c[(i + 1) % 4], stroke, 4.0, 3.0);
+                                    }
+                                }
                             }
                         }
                     }
@@ -1144,5 +1354,20 @@ mod tests {
         // Clamping at the end of the segment.
         let q = snap_on_segment([315.0, 151.0], a, b, 5.0, true).unwrap();
         assert!((q[0] - 300.0).abs() < 1e-4);
+    }
+
+    #[test]
+    fn marquee_rectangle_selects_only_intersecting_elements() {
+        let q1 = Element::new(0, "mtd_2p", 100.0, 100.0);
+        let q2 = Element::new(0, "mtd_2p", 160.0, 100.0);
+        let q3 = Element::new(0, "mtd_2p", 300.0, 300.0);
+        // Rectangle around q1 and q2, well away from q3.
+        let rect = [70.0, 80.0, 190.0, 120.0];
+        assert!(element_intersects_rect(&q1, rect));
+        assert!(element_intersects_rect(&q2, rect));
+        assert!(!element_intersects_rect(&q3, rect));
+        // A rectangle that only grazes the edge of q1 still crosses it.
+        let edge = [88.0, 100.0, 90.0, 101.0];
+        assert!(element_intersects_rect(&q1, edge));
     }
 }
