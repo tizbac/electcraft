@@ -834,92 +834,67 @@ fn draw_thermal_relay(ctx: &DrawCtx, poles: usize) -> Vec<Prim> {
     out
 }
 
-fn draw_spd(ctx: &DrawCtx, label: &str) -> Vec<Prim> {
+fn draw_spd(ctx: &DrawCtx, _label: &str) -> Vec<Prim> {
     let w = ctx.w;
     let h = ctx.h;
-    // CEI / EN 60617 surge protective device: rectangle with a downward
-    // oblique arrow. The bottom terminal is the PE/earth connection.
-    let bw = (w * 0.34).clamp(4.6, 7.2);
-    let bh = (h * 0.44).clamp(11.0, 17.0);
-    let cy = -0.4;
-    let top = cy - bh * 0.5;
-    let bot = cy + bh * 0.5;
+    // CEI / EN 60617 surge protective device: rectangle containing a
+    // downward-pointing triangle (arrow head) and a horizontal bar, with the
+    // protective earth symbol directly below the rectangle.
+    let bw = (w * 0.30).clamp(3.8, 5.2);
+    let top = -h * 0.5;
+    let rect_top = top + h * 0.20;
+    let rect_bot = rect_top + h * 0.50;
+    let tri_top = rect_top + 2.0;
+    let tri_tip = rect_top + (rect_bot - rect_top) * 0.60;
+    let bar_y = rect_bot - 2.2;
+    let earth1 = (rect_bot + 2.6).min(h * 0.5 - 3.4);
+    let earth2 = earth1 + 1.9;
+    let earth3 = earth2 + 1.9;
     let mut out = vec![
-        line([0.0, -h * 0.5], [0.0, top]),
-        rect(-bw, top, bw, bot),
-        line([0.0, bot], [0.0, h * 0.5]),
+        line([0.0, top], [0.0, rect_top]),
+        rect(-bw, rect_top, bw, rect_bot),
+        line([0.0, rect_top], [0.0, tri_top]),
+        polygon(vec![[-1.9, tri_top], [1.9, tri_top], [0.0, tri_tip]]),
+        line([-bw * 0.82, bar_y], [bw * 0.82, bar_y]),
+        line([0.0, rect_bot], [0.0, earth1]),
+        line([-bw * 1.15, earth1], [bw * 1.15, earth1]),
+        line([-bw * 0.75, earth2], [bw * 0.75, earth2]),
+        line([-bw * 0.38, earth3], [bw * 0.38, earth3]),
+        line([0.0, earth3], [0.0, h * 0.5]),
     ];
-    // Oblique arrow pointing down-left inside the rectangle.
-    let ax0 = bw * 0.52;
-    let ay0 = top + bh * 0.18;
-    let ax1 = -bw * 0.46;
-    let ay1 = bot - bh * 0.18;
-    out.push(line([ax0, ay0], [ax1, ay1]));
-    let dx = ax1 - ax0;
-    let dy = ay1 - ay0;
-    let len = (dx * dx + dy * dy).sqrt().max(0.1);
-    let ux = dx / len;
-    let uy = dy / len;
-    let head = (bw * 0.62).clamp(2.0, 3.0);
-    // arrowhead barbs rotated from the direction
-    let (nx, ny) = (-uy, ux);
-    out.push(line(
-        [ax1 - ux * head + nx * head * 0.55, ay1 - uy * head + ny * head * 0.55],
-        [ax1, ay1],
-    ));
-    out.push(line(
-        [ax1 - ux * head - nx * head * 0.55, ay1 - uy * head - ny * head * 0.55],
-        [ax1, ay1],
-    ));
-    // second inner bar at the bottom (varistor / discharge path)
-    out.push(line(
-        [-bw * 0.35, bot - bh * 0.10],
-        [bw * 0.35, bot - bh * 0.10],
-    ));
-    if !label.is_empty() {
-        out.push(text_c(0.0, bot + 2.2, label, 1.55));
-    }
     out
 }
 
-fn draw_spd_with_fuse(ctx: &DrawCtx, label: &str) -> Vec<Prim> {
+fn draw_spd_with_fuse(ctx: &DrawCtx, _label: &str) -> Vec<Prim> {
     let w = ctx.w;
     let h = ctx.h;
-    let bw = (w * 0.30).clamp(4.0, 6.2);
+    let bw = (w * 0.28).clamp(3.8, 5.0);
     let top = -h * 0.5;
-    let fuse_top = top + 2.4;
-    let fuse_bottom = fuse_top + 6.4;
-    let box_top = fuse_bottom + 0.8;
-    let box_bottom = (h * 0.5 - 12.0).max(box_top + 8.0);
+    let fuse_top = top + 1.5;
+    let fuse_bot = fuse_top + 5.5;
+    let rect_top = fuse_bot + 0.8;
+    let rect_bot = rect_top + h * 0.36;
+    let tri_top = rect_top + 1.5;
+    let tri_tip = rect_top + (rect_bot - rect_top) * 0.62;
+    let bar_y = rect_bot - 1.7;
+    let earth1 = (rect_bot + 2.2).min(h * 0.5 - 3.0);
+    let earth2 = earth1 + 1.7;
+    let earth3 = earth2 + 1.7;
     let mut out = vec![
         line([0.0, top], [0.0, fuse_top]),
-        rect(-2.2, fuse_top, 2.2, fuse_bottom),
-        line([0.0, fuse_top], [0.0, fuse_bottom]),
-        line([0.0, fuse_bottom], [0.0, box_top]),
-        rect(-bw, box_top, bw, box_bottom),
-        line([0.0, box_bottom], [0.0, h * 0.5]),
+        rect(-2.0, fuse_top, 2.0, fuse_bot),
+        line([0.0, fuse_top], [0.0, fuse_bot]),
+        line([0.0, fuse_bot], [0.0, rect_top]),
+        rect(-bw, rect_top, bw, rect_bot),
+        line([0.0, rect_top], [0.0, tri_top]),
+        polygon(vec![[-1.7, tri_top], [1.7, tri_top], [0.0, tri_tip]]),
+        line([-bw * 0.82, bar_y], [bw * 0.82, bar_y]),
+        line([0.0, rect_bot], [0.0, earth1]),
+        line([-bw * 1.15, earth1], [bw * 1.15, earth1]),
+        line([-bw * 0.75, earth2], [bw * 0.75, earth2]),
+        line([-bw * 0.38, earth3], [bw * 0.38, earth3]),
+        line([0.0, earth3], [0.0, h * 0.5]),
     ];
-    let ax0 = bw * 0.52;
-    let ay0 = box_top + (box_bottom - box_top) * 0.18;
-    let ax1 = -bw * 0.46;
-    let ay1 = box_bottom - (box_bottom - box_top) * 0.18;
-    out.push(line([ax0, ay0], [ax1, ay1]));
-    let dx = ax1 - ax0;
-    let dy = ay1 - ay0;
-    let len = (dx * dx + dy * dy).sqrt().max(0.1);
-    let (ux, uy) = (dx / len, dy / len);
-    let (nx, ny) = (-uy, ux);
-    let head = (bw * 0.62).clamp(1.8, 2.8);
-    out.push(line(
-        [ax1 - ux * head + nx * head * 0.55, ay1 - uy * head + ny * head * 0.55],
-        [ax1, ay1],
-    ));
-    out.push(line(
-        [ax1 - ux * head - nx * head * 0.55, ay1 - uy * head - ny * head * 0.55],
-        [ax1, ay1],
-    ));
-    out.push(text_c(0.0, box_bottom + 2.2, "SPD", 1.55));
-    let _ = label;
     out
 }
 
@@ -3471,7 +3446,7 @@ fn build_symbols() -> Vec<SymbolDef> {
         "spd tipo 1 scaricatore sovratensione fulmini",
         "F",
         26.0,
-        32.0,
+        28.0,
         |c| draw_spd(c, "T1"),
     ));
     v.push(std(
@@ -3482,7 +3457,7 @@ fn build_symbols() -> Vec<SymbolDef> {
         "spd tipo 2 scaricatore sovratensione",
         "F",
         26.0,
-        32.0,
+        28.0,
         |c| draw_spd(c, "T2"),
     ));
     v.push(std(
@@ -3493,7 +3468,7 @@ fn build_symbols() -> Vec<SymbolDef> {
         "spd tipo 1+2 combinato scaricatore",
         "F",
         26.0,
-        32.0,
+        28.0,
         |c| draw_spd(c, "T1+2"),
     ));
     v.push(std(
@@ -3504,7 +3479,7 @@ fn build_symbols() -> Vec<SymbolDef> {
         "spd tipo 3 scaricatore",
         "F",
         26.0,
-        32.0,
+        28.0,
         |c| draw_spd(c, "T3"),
     ));
     v.push(std(
@@ -3515,7 +3490,7 @@ fn build_symbols() -> Vec<SymbolDef> {
         "spd dc fotovoltaico scaricatore stringa",
         "SPD",
         26.0,
-        32.0,
+        28.0,
         |c| draw_spd(c, "DC"),
     ));
     v.push(std(
@@ -3525,8 +3500,8 @@ fn build_symbols() -> Vec<SymbolDef> {
         "CEI 64-8/443",
         "spd fusibile gruppo scaricatore",
         "SPD",
-        34.0,
-        34.0,
+        32.0,
+        28.0,
         |c| draw_spd_with_fuse(c, "SPD"),
     ));
     v.push(std(
