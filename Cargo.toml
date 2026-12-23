@@ -1,0 +1,74 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/core",
+    "crates/ui",
+    "crates/cli",
+    "apps/electcraft",
+    "apps/electcraft-web",
+]
+default-members = [
+    "crates/core",
+    "crates/ui",
+    "crates/cli",
+    "apps/electcraft",
+    "apps/electcraft-web",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+repository = "https://github.com/tizbac/electcraft"
+
+[workspace.dependencies]
+electcraft-core = { path = "crates/core" }
+electcraft-ui = { path = "crates/ui" }
+
+# StoryTold craft libraries from GitHub (storytold/craft-libs), all pinned to
+# the same immutable revision so every build is reproducible.
+craft-theme = { git = "https://github.com/storytold/craft-libs", rev = "4be7bed28a06e3b2725c44e2ba59058a7bb6044c" }
+craft-host = { git = "https://github.com/storytold/craft-libs", rev = "4be7bed28a06e3b2725c44e2ba59058a7bb6044c" }
+
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+thiserror = "2"
+clap = { version = "4", features = ["derive"] }
+log = "0.4"
+web-time = "1.1"
+egui = { version = "0.37", default-features = false }
+eframe = { version = "0.37", default-features = false, features = ["default_fonts", "wgpu", "accesskit", "x11", "wayland", "clipboard"] }
+rfd = "0.17"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[profile.dev]
+opt-level = 1
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 16
+debug = 0
+
+# The framework patches required by storytold/craft-libs (its egui/winit forks and vendored skrifa).
+[patch.crates-io]
+ecolor = { git = "https://github.com/storytold/egui.git", rev = "3825167ffcd80f99c1c72993f084d7cd86c50ba9" }
+emath = { git = "https://github.com/storytold/egui.git", rev = "3825167ffcd80f99c1c72993f084d7cd86c50ba9" }
+epaint = { git = "https://github.com/storytold/egui.git", rev = "3825167ffcd80f99c1c72993f084d7cd86c50ba9" }
+epaint_default_fonts = { git = "https://github.com/storytold/egui.git", rev = "3825167ffcd80f99c1c72993f084d7cd86c50ba9" }
+egui = { git = "https://github.com/storytold/egui.git", rev = "3825167ffcd80f99c1c72993f084d7cd86c50ba9" }
+egui-winit = { git = "https://github.com/storytold/egui.git", rev = "3825167ffcd80f99c1c72993f084d7cd86c50ba9" }
+egui-wgpu = { git = "https://github.com/storytold/egui.git", rev = "3825167ffcd80f99c1c72993f084d7cd86c50ba9" }
+egui_glow = { git = "https://github.com/storytold/egui.git", rev = "3825167ffcd80f99c1c72993f084d7cd86c50ba9" }
+egui_kittest = { git = "https://github.com/storytold/egui.git", rev = "3825167ffcd80f99c1c72993f084d7cd86c50ba9" }
+eframe = { git = "https://github.com/storytold/egui.git", rev = "3825167ffcd80f99c1c72993f084d7cd86c50ba9" }
+winit = { git = "https://github.com/storytold/winit.git", rev = "60d49bec0ab21a0f085dd0f89587771d42fdeda4" }
+skrifa = { path = "/tmp/opencode/craft-libs/vendor/skrifa" }

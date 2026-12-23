@@ -1,0 +1,26 @@
+[package]
+name = "electcraft"
+description = "ElectCraft: electrical installation and panel schematic editor built with the StoryTold craft libraries"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "electcraft"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+electcraft-core = { workspace = true }
+electcraft-ui = { workspace = true }
+craft-theme = { workspace = true }
+craft-host = { workspace = true }
+egui = { workspace = true, features = ["default_fonts"] }
+eframe = { workspace = true }
+log = { workspace = true }
+web-time = { workspace = true }
+rfd = { workspace = true }

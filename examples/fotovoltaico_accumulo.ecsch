@@ -1,0 +1,1579 @@
+{
+  "format": "ecsch",
+  "version": 1,
+  "generator": "ElectCraft 0.1.0",
+  "project": {
+    "title": "Impianto fotovoltaico con accumulo",
+    "client": "Utente Esempio",
+    "designer": "Studio Tecnico ElectCraft (esempio)",
+    "location": "Tetto residenziale, Italia",
+    "date": "2026-12-23",
+    "revision": "A",
+    "description": "Esempi CEI 0-21 / CEI 82-25: FV residenziale con inverter ibrido e batteria, retrofit AC-coupled, impianto trifase con cabina MT/BT, legenda e distinta.",
+    "pages": [
+      {
+        "id": 1,
+        "title": "Unifilare FV residenziale con accumulo",
+        "kind": "fotovoltaico",
+        "paper": "a2",
+        "landscape": true,
+        "revision": "A",
+        "description": "Stringa PV 4 kWp -> quadro DC/sezionatore -> inverter ibrido 6 kW -> accumulo LFP 10 kWh; lato AC: MTD tipo B, SPD tipo 2, SPI/DDI CEI 0-21, M2 produzione, M1 scambio, rete e quadro generale utenza.",
+        "elements": [
+          {
+            "id": 2,
+            "symbol": "stringa_fotovoltaica",
+            "x": 80.0,
+            "y": 45.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "PV1",
+            "label": "10 moduli 400 W · 4 kWp",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 3,
+            "symbol": "sezionatore_dc",
+            "x": 80.0,
+            "y": 110.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "QS1",
+            "label": "Sezionatore DC 1000 V 32 A",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 4,
+            "symbol": "spd_dc",
+            "x": 35.0,
+            "y": 110.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "SPD1",
+            "label": "SPD DC T2 1000 V",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 5,
+            "symbol": "collegamento_terra",
+            "x": 35.0,
+            "y": 160.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "PE1",
+            "label": "",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 6,
+            "symbol": "inverter_ibrido",
+            "x": 80.0,
+            "y": 200.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "INV1",
+            "label": "Inverter ibrido 6 kW 1~ · 2 MPPT",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 7,
+            "symbol": "banco_batterie",
+            "x": 200.0,
+            "y": 240.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "BAT1",
+            "label": "Accumulo LFP 10 kWh · 48 V",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 13,
+            "symbol": "mtd_2p",
+            "x": 140.0,
+            "y": 290.0,
+            "rotation": 90.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "Q401",
+            "label": "MTD 2P C32 30 mA tipo B",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 14,
+            "symbol": "spi_cei021",
+            "x": 190.0,
+            "y": 290.0,
+            "rotation": 90.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "SPI401",
+            "label": "SPI/DDI CEI 0-21",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 15,
+            "symbol": "contatore_produzione",
+            "x": 245.0,
+            "y": 290.0,
+            "rotation": 90.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "M401",
+            "label": "M2 · Produzione",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 16,
+            "symbol": "contatore_scambio",
+            "x": 320.0,
+            "y": 290.0,
+            "rotation": 90.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "M402",
+            "label": "M1 · Scambio",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 17,
+            "symbol": "rete_bt",
+            "x": 400.0,
+            "y": 290.0,
+            "rotation": 90.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "G401",
+            "label": "Rete BT 230 V",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 23,
+            "symbol": "spd_tipo2",
+            "x": 165.0,
+            "y": 340.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "SPD2",
+            "label": "SPD AC T2 275 V",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 24,
+            "symbol": "collegamento_terra",
+            "x": 165.0,
+            "y": 375.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "PE2",
+            "label": "",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 27,
+            "symbol": "mtd_2p",
+            "x": 282.0,
+            "y": 330.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "Q402",
+            "label": "DG · MTD 2P C32 30 mA tipo A",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 28,
+            "symbol": "quadro_principale",
+            "x": 282.0,
+            "y": 385.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "QG401",
+            "label": "Quadro generale utenza",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          }
+        ],
+        "wires": [
+          {
+            "id": 8,
+            "from": {
+              "type": "pin",
+              "element": 2,
+              "pin": 0
+            },
+            "to": {
+              "type": "pin",
+              "element": 3,
+              "pin": 0
+            },
+            "waypoints": [
+              [
+                78.0,
+                96.0
+              ]
+            ],
+            "kind": "dc_plus",
+            "conductors": 2,
+            "sections": "2x6",
+            "label": "DC",
+            "phases": []
+          },
+          {
+            "id": 9,
+            "from": {
+              "type": "pin",
+              "element": 4,
+              "pin": 0
+            },
+            "to": {
+              "type": "pin",
+              "element": 2,
+              "pin": 0
+            },
+            "waypoints": [
+              [
+                35.0,
+                78.0
+              ],
+              [
+                78.0,
+                78.0
+              ],
+              [
+                78.0,
+                61.0
+              ]
+            ],
+            "kind": "dc_plus",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 10,
+            "from": {
+              "type": "pin",
+              "element": 4,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 5,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "pe",
+            "conductors": 1,
+            "sections": "",
+            "label": "PE",
+            "phases": []
+          },
+          {
+            "id": 11,
+            "from": {
+              "type": "pin",
+              "element": 3,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 6,
+              "pin": 0
+            },
+            "waypoints": [
+              [
+                80.0,
+                150.0
+              ],
+              [
+                74.0,
+                150.0
+              ]
+            ],
+            "kind": "dc_plus",
+            "conductors": 2,
+            "sections": "2x6",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 12,
+            "from": {
+              "type": "pin",
+              "element": 6,
+              "pin": 3
+            },
+            "to": {
+              "type": "pin",
+              "element": 7,
+              "pin": 0
+            },
+            "waypoints": [
+              [
+                98.0,
+                221.0
+              ],
+              [
+                200.0,
+                221.0
+              ]
+            ],
+            "kind": "dc_plus",
+            "conductors": 2,
+            "sections": "2x35",
+            "label": "Batteria",
+            "phases": []
+          },
+          {
+            "id": 18,
+            "from": {
+              "type": "pin",
+              "element": 6,
+              "pin": 2
+            },
+            "to": {
+              "type": "pin",
+              "element": 13,
+              "pin": 1
+            },
+            "waypoints": [
+              [
+                80.0,
+                290.0
+              ],
+              [
+                123.0,
+                290.0
+              ]
+            ],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "3G6",
+            "label": "AC 230 V",
+            "phases": []
+          },
+          {
+            "id": 19,
+            "from": {
+              "type": "pin",
+              "element": 13,
+              "pin": 0
+            },
+            "to": {
+              "type": "pin",
+              "element": 14,
+              "pin": 1
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 20,
+            "from": {
+              "type": "pin",
+              "element": 14,
+              "pin": 0
+            },
+            "to": {
+              "type": "pin",
+              "element": 15,
+              "pin": 1
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 21,
+            "from": {
+              "type": "pin",
+              "element": 15,
+              "pin": 0
+            },
+            "to": {
+              "type": "pin",
+              "element": 16,
+              "pin": 1
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 22,
+            "from": {
+              "type": "pin",
+              "element": 16,
+              "pin": 0
+            },
+            "to": {
+              "type": "pin",
+              "element": 17,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 25,
+            "from": {
+              "type": "pin",
+              "element": 23,
+              "pin": 0
+            },
+            "to": {
+              "type": "point",
+              "x": 165.0,
+              "y": 290.0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 26,
+            "from": {
+              "type": "pin",
+              "element": 23,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 24,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "pe",
+            "conductors": 1,
+            "sections": "",
+            "label": "PE",
+            "phases": []
+          },
+          {
+            "id": 29,
+            "from": {
+              "type": "point",
+              "x": 282.0,
+              "y": 290.0
+            },
+            "to": {
+              "type": "pin",
+              "element": 27,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "Utenza",
+            "phases": []
+          },
+          {
+            "id": 30,
+            "from": {
+              "type": "pin",
+              "element": 27,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 28,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          }
+        ],
+        "texts": [
+          {
+            "id": 31,
+            "x": 30.0,
+            "y": 395.0,
+            "text": "Note CEI 0-21 / CEI 82-25",
+            "size": 2.6,
+            "bold": true
+          },
+          {
+            "id": 32,
+            "x": 30.0,
+            "y": 400.5,
+            "text": "SPI e DDI possono essere integrate nell'inverter fino a 11,08 kW complessivi (accumulo incluso) e non oltre 3 inverter; sopra vanno esterne. Sopra 20 kW il DDI ha dispositivo di backup.",
+            "size": 2.0,
+            "bold": false
+          },
+          {
+            "id": 33,
+            "x": 30.0,
+            "y": 405.0,
+            "text": "Differenziale lato AC: tipo B se l'inverter transformerless non dichiara compatibilità tipo A; SPD DC e AC sempre previsti. Sezionatore DC (anche integrato).",
+            "size": 2.0,
+            "bold": false
+          }
+        ]
+      },
+      {
+        "id": 34,
+        "title": "Unifilare FV AC-coupled e batteria",
+        "kind": "fotovoltaico",
+        "paper": "a2",
+        "landscape": true,
+        "revision": "A",
+        "description": "Inverter FV esistente + inverter batteria separato (AC coupled): due sorgenti in parallelo sul quadro utenza, contatori M2/M1 e protezioni dedicate.",
+        "elements": [
+          {
+            "id": 35,
+            "symbol": "stringa_fotovoltaica",
+            "x": 60.0,
+            "y": 45.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "PV2",
+            "label": "Stringa esistente 4 kWp",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 36,
+            "symbol": "inverter_fv_monofase",
+            "x": 60.0,
+            "y": 110.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "INV2",
+            "label": "Inverter FV esistente 4 kW 1~",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 38,
+            "symbol": "mtd_2p",
+            "x": 100.0,
+            "y": 170.0,
+            "rotation": 90.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "Q501",
+            "label": "MTD 2P C20 30 mA tipo A",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 40,
+            "symbol": "inverter_batteria",
+            "x": 150.0,
+            "y": 225.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "INV3",
+            "label": "Inverter batteria 3 kW",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 41,
+            "symbol": "banco_batterie",
+            "x": 150.0,
+            "y": 275.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "BAT2",
+            "label": "Accumulo 5 kWh",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 44,
+            "symbol": "mtd_2p",
+            "x": 185.0,
+            "y": 170.0,
+            "rotation": 90.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "Q503",
+            "label": "MTD 2P C20 30 mA tipo A",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 46,
+            "symbol": "spd_tipo2",
+            "x": 210.0,
+            "y": 225.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "SPD501",
+            "label": "SPD AC T2",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 47,
+            "symbol": "collegamento_terra",
+            "x": 210.0,
+            "y": 262.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "PE501",
+            "label": "",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 50,
+            "symbol": "contatore_produzione",
+            "x": 245.0,
+            "y": 170.0,
+            "rotation": 90.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "M501",
+            "label": "M2 · Produzione",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 51,
+            "symbol": "contatore_scambio",
+            "x": 300.0,
+            "y": 170.0,
+            "rotation": 90.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "M502",
+            "label": "M1 · Scambio",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 52,
+            "symbol": "rete_bt",
+            "x": 365.0,
+            "y": 170.0,
+            "rotation": 90.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "G501",
+            "label": "Rete BT 230 V",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 56,
+            "symbol": "mtd_2p",
+            "x": 272.0,
+            "y": 225.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "Q504",
+            "label": "DG · MTD 2P C32 30 mA tipo A",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 57,
+            "symbol": "quadro_principale",
+            "x": 272.0,
+            "y": 275.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "QG501",
+            "label": "Quadro generale utenza",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          }
+        ],
+        "wires": [
+          {
+            "id": 37,
+            "from": {
+              "type": "pin",
+              "element": 35,
+              "pin": 0
+            },
+            "to": {
+              "type": "pin",
+              "element": 36,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "dc_plus",
+            "conductors": 2,
+            "sections": "2x6",
+            "label": "DC",
+            "phases": []
+          },
+          {
+            "id": 39,
+            "from": {
+              "type": "pin",
+              "element": 36,
+              "pin": 2
+            },
+            "to": {
+              "type": "pin",
+              "element": 38,
+              "pin": 1
+            },
+            "waypoints": [
+              [
+                60.0,
+                170.0
+              ],
+              [
+                83.0,
+                170.0
+              ]
+            ],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "3G4",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 42,
+            "from": {
+              "type": "pin",
+              "element": 40,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 41,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "dc_plus",
+            "conductors": 2,
+            "sections": "2x25",
+            "label": "DC batteria",
+            "phases": []
+          },
+          {
+            "id": 43,
+            "from": {
+              "type": "pin",
+              "element": 40,
+              "pin": 0
+            },
+            "to": {
+              "type": "point",
+              "x": 150.0,
+              "y": 170.0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "3G4",
+            "label": "AC batteria",
+            "phases": []
+          },
+          {
+            "id": 45,
+            "from": {
+              "type": "pin",
+              "element": 38,
+              "pin": 0
+            },
+            "to": {
+              "type": "pin",
+              "element": 44,
+              "pin": 1
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 48,
+            "from": {
+              "type": "pin",
+              "element": 46,
+              "pin": 0
+            },
+            "to": {
+              "type": "point",
+              "x": 210.0,
+              "y": 170.0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 49,
+            "from": {
+              "type": "pin",
+              "element": 46,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 47,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "pe",
+            "conductors": 1,
+            "sections": "",
+            "label": "PE",
+            "phases": []
+          },
+          {
+            "id": 53,
+            "from": {
+              "type": "pin",
+              "element": 44,
+              "pin": 0
+            },
+            "to": {
+              "type": "pin",
+              "element": 50,
+              "pin": 1
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 54,
+            "from": {
+              "type": "pin",
+              "element": 50,
+              "pin": 0
+            },
+            "to": {
+              "type": "pin",
+              "element": 51,
+              "pin": 1
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 55,
+            "from": {
+              "type": "pin",
+              "element": 51,
+              "pin": 0
+            },
+            "to": {
+              "type": "pin",
+              "element": 52,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 58,
+            "from": {
+              "type": "point",
+              "x": 272.0,
+              "y": 170.0
+            },
+            "to": {
+              "type": "pin",
+              "element": 56,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "Utenza",
+            "phases": []
+          },
+          {
+            "id": 59,
+            "from": {
+              "type": "pin",
+              "element": 56,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 57,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          }
+        ],
+        "texts": [
+          {
+            "id": 60,
+            "x": 30.0,
+            "y": 320.0,
+            "text": "Retrofit AC-coupled: l'inverter batteria è una seconda sorgente AC; servono protezioni dedicate, sezionamenti e contatori secondo CEI 0-21.",
+            "size": 2.05,
+            "bold": false
+          }
+        ]
+      },
+      {
+        "id": 61,
+        "title": "Unifilare FV trifase con cabina MT/BT",
+        "kind": "fotovoltaico",
+        "paper": "a2",
+        "landscape": true,
+        "revision": "A",
+        "description": "Campo FV 100 kWp con due stringhe da 50 kWp, quadro DC, inverter trifase 100 kW, MTD, SPI/DDI, M2/M1, trasformatore 0.4/20 kV 125 kVA e cabina MT.",
+        "elements": [
+          {
+            "id": 62,
+            "symbol": "stringa_fotovoltaica",
+            "x": 55.0,
+            "y": 45.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "PV3",
+            "label": "Stringa Ovest 50 kWp",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 63,
+            "symbol": "stringa_fotovoltaica",
+            "x": 105.0,
+            "y": 45.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "PV4",
+            "label": "Stringa Est 50 kWp",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 64,
+            "symbol": "quadro_dc",
+            "x": 80.0,
+            "y": 112.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "QDC3",
+            "label": "Quadro DC · 2 stringhe",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 65,
+            "symbol": "spd_dc",
+            "x": 35.0,
+            "y": 112.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "SPD3",
+            "label": "SPD DC",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 66,
+            "symbol": "collegamento_terra",
+            "x": 35.0,
+            "y": 160.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "PE3",
+            "label": "",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 67,
+            "symbol": "inverter_fv_trifase",
+            "x": 80.0,
+            "y": 180.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "INV4",
+            "label": "Inverter 100 kW · 400 V 3~",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 73,
+            "symbol": "mccb_4p",
+            "x": 150.0,
+            "y": 260.0,
+            "rotation": 90.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "Q601",
+            "label": "MCCB 4P 200 A · 36 kA",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 74,
+            "symbol": "spi_cei021",
+            "x": 205.0,
+            "y": 260.0,
+            "rotation": 90.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "SPI601",
+            "label": "SPI/DDI CEI 0-21",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 75,
+            "symbol": "contatore_produzione",
+            "x": 260.0,
+            "y": 260.0,
+            "rotation": 90.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "M601",
+            "label": "M2 · Produzione",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 76,
+            "symbol": "contatore_scambio",
+            "x": 320.0,
+            "y": 260.0,
+            "rotation": 90.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "M602",
+            "label": "M1 · Scambio",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 77,
+            "symbol": "trasformatore",
+            "x": 405.0,
+            "y": 260.0,
+            "rotation": 90.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "T601",
+            "label": "Trafo 0.4/20 kV · 125 kVA · uk 6%",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 78,
+            "symbol": "interruttore_mt",
+            "x": 485.0,
+            "y": 260.0,
+            "rotation": 90.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "Q602",
+            "label": "Interruttore MT 20 kV",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 79,
+            "symbol": "rete_mt",
+            "x": 555.0,
+            "y": 260.0,
+            "rotation": 90.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "G601",
+            "label": "Rete MT 20 kV",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 87,
+            "symbol": "spd_tipo2",
+            "x": 178.0,
+            "y": 315.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "SPD601",
+            "label": "SPD AC T2 440 V",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 88,
+            "symbol": "collegamento_terra",
+            "x": 178.0,
+            "y": 350.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "PE601",
+            "label": "",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          }
+        ],
+        "wires": [
+          {
+            "id": 68,
+            "from": {
+              "type": "pin",
+              "element": 62,
+              "pin": 0
+            },
+            "to": {
+              "type": "pin",
+              "element": 64,
+              "pin": 0
+            },
+            "waypoints": [
+              [
+                52.0,
+                95.0
+              ],
+              [
+                70.0,
+                95.0
+              ]
+            ],
+            "kind": "dc_plus",
+            "conductors": 2,
+            "sections": "2x10",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 69,
+            "from": {
+              "type": "pin",
+              "element": 63,
+              "pin": 0
+            },
+            "to": {
+              "type": "pin",
+              "element": 64,
+              "pin": 0
+            },
+            "waypoints": [
+              [
+                102.0,
+                95.0
+              ],
+              [
+                90.0,
+                95.0
+              ]
+            ],
+            "kind": "dc_plus",
+            "conductors": 2,
+            "sections": "2x10",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 70,
+            "from": {
+              "type": "pin",
+              "element": 65,
+              "pin": 0
+            },
+            "to": {
+              "type": "point",
+              "x": 35.0,
+              "y": 95.0
+            },
+            "waypoints": [],
+            "kind": "dc_plus",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 71,
+            "from": {
+              "type": "pin",
+              "element": 65,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 66,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "pe",
+            "conductors": 1,
+            "sections": "",
+            "label": "PE",
+            "phases": []
+          },
+          {
+            "id": 72,
+            "from": {
+              "type": "pin",
+              "element": 64,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 67,
+              "pin": 0
+            },
+            "waypoints": [
+              [
+                80.0,
+                145.0
+              ],
+              [
+                74.2,
+                145.0
+              ]
+            ],
+            "kind": "dc_plus",
+            "conductors": 2,
+            "sections": "2x16",
+            "label": "DC",
+            "phases": []
+          },
+          {
+            "id": 80,
+            "from": {
+              "type": "pin",
+              "element": 67,
+              "pin": 2
+            },
+            "to": {
+              "type": "pin",
+              "element": 73,
+              "pin": 1
+            },
+            "waypoints": [
+              [
+                80.0,
+                260.0
+              ],
+              [
+                133.0,
+                260.0
+              ]
+            ],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "4x50",
+            "label": "AC 400 V",
+            "phases": []
+          },
+          {
+            "id": 81,
+            "from": {
+              "type": "pin",
+              "element": 73,
+              "pin": 0
+            },
+            "to": {
+              "type": "pin",
+              "element": 74,
+              "pin": 1
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 82,
+            "from": {
+              "type": "pin",
+              "element": 74,
+              "pin": 0
+            },
+            "to": {
+              "type": "pin",
+              "element": 75,
+              "pin": 1
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 83,
+            "from": {
+              "type": "pin",
+              "element": 75,
+              "pin": 0
+            },
+            "to": {
+              "type": "pin",
+              "element": 76,
+              "pin": 1
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 84,
+            "from": {
+              "type": "pin",
+              "element": 76,
+              "pin": 0
+            },
+            "to": {
+              "type": "pin",
+              "element": 77,
+              "pin": 1
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 85,
+            "from": {
+              "type": "pin",
+              "element": 77,
+              "pin": 0
+            },
+            "to": {
+              "type": "pin",
+              "element": 78,
+              "pin": 1
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "MT 20 kV",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 86,
+            "from": {
+              "type": "pin",
+              "element": 78,
+              "pin": 0
+            },
+            "to": {
+              "type": "pin",
+              "element": 79,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 89,
+            "from": {
+              "type": "pin",
+              "element": 87,
+              "pin": 0
+            },
+            "to": {
+              "type": "point",
+              "x": 178.0,
+              "y": 260.0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 90,
+            "from": {
+              "type": "pin",
+              "element": 87,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 88,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "pe",
+            "conductors": 1,
+            "sections": "",
+            "label": "PE",
+            "phases": []
+          }
+        ],
+        "texts": [
+          {
+            "id": 91,
+            "x": 30.0,
+            "y": 385.0,
+            "text": "Impianto trifase in MT (CEI 0-16): cabina di trasformazione 0.4/20 kV, protezioni MT e SPI/DDI secondo CEI 0-21; Icc a monte del trafo da verificare.",
+            "size": 2.05,
+            "bold": false
+          }
+        ]
+      },
+      {
+        "id": 92,
+        "title": "Legenda simboli",
+        "kind": "legenda",
+        "paper": "a2",
+        "landscape": true,
+        "revision": "A",
+        "description": "Legenda generata automaticamente dai simboli utilizzati nelle tavole del progetto",
+        "elements": [],
+        "wires": [],
+        "texts": []
+      },
+      {
+        "id": 93,
+        "title": "Distinta componenti",
+        "kind": "distinta",
+        "paper": "a2",
+        "landscape": true,
+        "revision": "A",
+        "description": "Distinta componenti generata automaticamente dalle tavole del progetto",
+        "elements": [],
+        "wires": [],
+        "texts": []
+      }
+    ],
+    "next_id": 94,
+    "notes": ""
+  }
+}

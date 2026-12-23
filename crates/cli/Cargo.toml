@@ -1,0 +1,20 @@
+[package]
+name = "electcraft-cli"
+description = "Command line tools for ElectCraft projects (.ecsch), SVG/PDF/DXF export and calculations"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "electcraft-cli"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+electcraft-core = { workspace = true }
+clap = { workspace = true }
+serde_json = { workspace = true }

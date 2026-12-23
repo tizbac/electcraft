@@ -1,0 +1,3435 @@
+{
+  "format": "ecsch",
+  "version": 1,
+  "generator": "ElectCraft 0.1.0",
+  "project": {
+    "title": "Cabina MT/BT e quadro generale industriale",
+    "client": "Industria Esempio S.r.l.",
+    "designer": "Ingegneria Elettrica ElectCraft (esempio)",
+    "location": "Zona Industriale Nord",
+    "date": "2026-12-23",
+    "revision": "B",
+    "description": "Esempio industriale multi-tavola: cabina 20/0.4 kV, quadro generale, avvio diretto e inversione di marcia, schema funzionale PLC, legenda e distinta.",
+    "pages": [
+      {
+        "id": 1,
+        "title": "Unifilare cabina MT/BT e quadro generale",
+        "kind": "cabina_mt_bt",
+        "paper": "a1",
+        "landscape": true,
+        "revision": "A",
+        "description": "Cabina MT 20 kV / BT 400 V con trasformatore 630 kVA uk 6%, ACB 2000 A, sbarra principale e 10 partenze. Esempio didattico (CEI 0-16, CEI 64-8).",
+        "elements": [
+          {
+            "id": 2,
+            "symbol": "rete_mt",
+            "x": 120.0,
+            "y": 35.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "G1",
+            "label": "Rete MT 20 kV · 50 Hz",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 3,
+            "symbol": "sezionatore_mt",
+            "x": 120.0,
+            "y": 85.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "QS1",
+            "label": "Sezionatore MT 20 kV 630 A",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 4,
+            "symbol": "interruttore_mt",
+            "x": 120.0,
+            "y": 130.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "Q1",
+            "label": "Interruttore MT 20 kV 630 A · 25 kA",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 5,
+            "symbol": "trasformatore_ta",
+            "x": 120.0,
+            "y": 175.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "TA1",
+            "label": "TA 100/5 A · misura",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 6,
+            "symbol": "trasformatore_tv",
+            "x": 120.0,
+            "y": 215.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "TV1",
+            "label": "TV 20/0.1 kV",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 7,
+            "symbol": "trasformatore",
+            "x": 120.0,
+            "y": 262.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "T1",
+            "label": "630 kVA · 20/0.4 kV · uk 6% · DYn11",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 8,
+            "symbol": "acb_3p",
+            "x": 120.0,
+            "y": 320.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "Q0",
+            "label": "ACB 2000 A · Icu 50 kA · relettronico LSI",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 9,
+            "symbol": "sbarra_bt",
+            "x": 420.0,
+            "y": 410.0,
+            "rotation": 0.0,
+            "scale_x": 12.0,
+            "scale_y": 1.0,
+            "tag": "SB1",
+            "label": "",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 17,
+            "symbol": "spd_tipo12",
+            "x": 50.0,
+            "y": 460.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "F0",
+            "label": "SPD T1+2 · 25 kA",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 18,
+            "symbol": "barra_terra",
+            "x": 48.0,
+            "y": 510.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "PE1",
+            "label": "Barra equipotenziale",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 19,
+            "symbol": "dispersore_terra",
+            "x": 48.0,
+            "y": 555.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "PE2",
+            "label": "Dispersore di terra",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 23,
+            "symbol": "mccb_3p",
+            "x": 180.0,
+            "y": 455.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "Q11",
+            "label": "MCCB 3P 250 A · 36 kA",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 24,
+            "symbol": "quadro_elettrico",
+            "x": 180.0,
+            "y": 512.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "QP1",
+            "label": "Sottoquadro produzione",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 27,
+            "symbol": "mccb_3p",
+            "x": 240.0,
+            "y": 445.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "Q12",
+            "label": "MCCB 3P 160 A · 36 kA",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 28,
+            "symbol": "avviatore_motore",
+            "x": 240.0,
+            "y": 497.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "QM1",
+            "label": "Avviatore diretto 90 kW",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 29,
+            "symbol": "motore_trifase",
+            "x": 240.0,
+            "y": 552.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "M1",
+            "label": "Motore 90 kW · 400 V",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 33,
+            "symbol": "mccb_3p",
+            "x": 300.0,
+            "y": 445.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "Q13",
+            "label": "MCCB 3P 125 A · 36 kA",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 34,
+            "symbol": "vfd",
+            "x": 300.0,
+            "y": 497.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "U1",
+            "label": "VFD 45 kW · 400 V",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 35,
+            "symbol": "motore_trifase",
+            "x": 300.0,
+            "y": 552.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "M2",
+            "label": "Motore 45 kW · 400 V",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 39,
+            "symbol": "mccb_4p",
+            "x": 360.0,
+            "y": 455.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "Q14",
+            "label": "MCCB 4P 100 A · 36 kA",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 40,
+            "symbol": "quadro_elettrico",
+            "x": 360.0,
+            "y": 512.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "QL1",
+            "label": "Quadro luci e ausiliari",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 43,
+            "symbol": "mtd_4p",
+            "x": 420.0,
+            "y": 457.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "Q15",
+            "label": "MTD 4P 63 A 300 mA tipo A",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 44,
+            "symbol": "presa_interbloccata",
+            "x": 420.0,
+            "y": 517.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "P1",
+            "label": "Presa interbloccata 3P+N+T 63 A",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 47,
+            "symbol": "mccb_4p",
+            "x": 480.0,
+            "y": 445.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "Q16",
+            "label": "MCCB 4P 125 A · 36 kA",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 48,
+            "symbol": "ups",
+            "x": 480.0,
+            "y": 497.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "UPS1",
+            "label": "UPS 20 kVA · 15 min",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 49,
+            "symbol": "carico_backup",
+            "x": 480.0,
+            "y": 552.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "QB1",
+            "label": "Carichi critici",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 53,
+            "symbol": "mccb_3p",
+            "x": 540.0,
+            "y": 455.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "Q17",
+            "label": "MCCB 3P 160 A · 36 kA",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 54,
+            "symbol": "gruppo_rifasamento",
+            "x": 540.0,
+            "y": 512.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "C1",
+            "label": "Rifasamento 75 kvar",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 57,
+            "symbol": "mccb_3p",
+            "x": 600.0,
+            "y": 455.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "Q18",
+            "label": "MCCB 3P 160 A · 36 kA",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 58,
+            "symbol": "quadro_macchina",
+            "x": 600.0,
+            "y": 512.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "QM2",
+            "label": "Quadro macchina linea 3",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 61,
+            "symbol": "mccb_3p",
+            "x": 660.0,
+            "y": 455.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "Q19",
+            "label": "MCCB 3P 100 A · 36 kA",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 62,
+            "symbol": "presa_cee63",
+            "x": 660.0,
+            "y": 512.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "P2",
+            "label": "Presa CEE 63 A",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 65,
+            "symbol": "mccb_3p",
+            "x": 720.0,
+            "y": 455.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "Q20",
+            "label": "MCCB 3P 50 A · 36 kA",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 66,
+            "symbol": "quadro_elettrico",
+            "x": 720.0,
+            "y": 512.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "QS2",
+            "label": "Servizi ausiliari",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          }
+        ],
+        "wires": [
+          {
+            "id": 10,
+            "from": {
+              "type": "pin",
+              "element": 2,
+              "pin": 0
+            },
+            "to": {
+              "type": "pin",
+              "element": 3,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "3x(1x240)",
+            "label": "MT 20 kV",
+            "phases": []
+          },
+          {
+            "id": 11,
+            "from": {
+              "type": "pin",
+              "element": 3,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 4,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 12,
+            "from": {
+              "type": "pin",
+              "element": 4,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 5,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 13,
+            "from": {
+              "type": "pin",
+              "element": 5,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 6,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 14,
+            "from": {
+              "type": "pin",
+              "element": 6,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 7,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 15,
+            "from": {
+              "type": "pin",
+              "element": 7,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 8,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "3x(4x185)",
+            "label": "BT 400 V",
+            "phases": []
+          },
+          {
+            "id": 16,
+            "from": {
+              "type": "pin",
+              "element": 8,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 9,
+              "pin": 2
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 20,
+            "from": {
+              "type": "pin",
+              "element": 9,
+              "pin": 0
+            },
+            "to": {
+              "type": "pin",
+              "element": 17,
+              "pin": 0
+            },
+            "waypoints": [
+              [
+                48.0,
+                410.0
+              ],
+              [
+                48.0,
+                444.0
+              ]
+            ],
+            "kind": "pe",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 21,
+            "from": {
+              "type": "pin",
+              "element": 17,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 18,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "pe",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 22,
+            "from": {
+              "type": "pin",
+              "element": 18,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 19,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "pe",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 25,
+            "from": {
+              "type": "pin",
+              "element": 9,
+              "pin": 3
+            },
+            "to": {
+              "type": "pin",
+              "element": 23,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 26,
+            "from": {
+              "type": "pin",
+              "element": 23,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 24,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "3x(3x95)+95",
+            "label": "Linea QP1",
+            "phases": []
+          },
+          {
+            "id": 30,
+            "from": {
+              "type": "pin",
+              "element": 9,
+              "pin": 4
+            },
+            "to": {
+              "type": "pin",
+              "element": 27,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 31,
+            "from": {
+              "type": "pin",
+              "element": 27,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 28,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 32,
+            "from": {
+              "type": "pin",
+              "element": 28,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 29,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "3x50",
+            "label": "M1",
+            "phases": []
+          },
+          {
+            "id": 36,
+            "from": {
+              "type": "pin",
+              "element": 9,
+              "pin": 5
+            },
+            "to": {
+              "type": "pin",
+              "element": 33,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 37,
+            "from": {
+              "type": "pin",
+              "element": 33,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 34,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 38,
+            "from": {
+              "type": "pin",
+              "element": 34,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 35,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "3x35",
+            "label": "M2",
+            "phases": []
+          },
+          {
+            "id": 41,
+            "from": {
+              "type": "pin",
+              "element": 9,
+              "pin": 6
+            },
+            "to": {
+              "type": "pin",
+              "element": 39,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 42,
+            "from": {
+              "type": "pin",
+              "element": 39,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 40,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "5G35",
+            "label": "Linea QL1",
+            "phases": []
+          },
+          {
+            "id": 45,
+            "from": {
+              "type": "pin",
+              "element": 9,
+              "pin": 7
+            },
+            "to": {
+              "type": "pin",
+              "element": 43,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 46,
+            "from": {
+              "type": "pin",
+              "element": 43,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 44,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "5G16",
+            "label": "Presa P1",
+            "phases": []
+          },
+          {
+            "id": 50,
+            "from": {
+              "type": "pin",
+              "element": 9,
+              "pin": 8
+            },
+            "to": {
+              "type": "pin",
+              "element": 47,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 51,
+            "from": {
+              "type": "pin",
+              "element": 47,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 48,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "5G25",
+            "label": "UPS1",
+            "phases": []
+          },
+          {
+            "id": 52,
+            "from": {
+              "type": "pin",
+              "element": 48,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 49,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "Carichi critici",
+            "phases": []
+          },
+          {
+            "id": 55,
+            "from": {
+              "type": "pin",
+              "element": 9,
+              "pin": 9
+            },
+            "to": {
+              "type": "pin",
+              "element": 53,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 56,
+            "from": {
+              "type": "pin",
+              "element": 53,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 54,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "3x95",
+            "label": "Rifasamento",
+            "phases": []
+          },
+          {
+            "id": 59,
+            "from": {
+              "type": "pin",
+              "element": 9,
+              "pin": 10
+            },
+            "to": {
+              "type": "pin",
+              "element": 57,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 60,
+            "from": {
+              "type": "pin",
+              "element": 57,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 58,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "3x70",
+            "label": "Linea QM2",
+            "phases": []
+          },
+          {
+            "id": 63,
+            "from": {
+              "type": "pin",
+              "element": 9,
+              "pin": 11
+            },
+            "to": {
+              "type": "pin",
+              "element": 61,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 64,
+            "from": {
+              "type": "pin",
+              "element": 61,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 62,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "5G16",
+            "label": "Presa P2",
+            "phases": []
+          },
+          {
+            "id": 67,
+            "from": {
+              "type": "pin",
+              "element": 9,
+              "pin": 12
+            },
+            "to": {
+              "type": "pin",
+              "element": 65,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 68,
+            "from": {
+              "type": "pin",
+              "element": 65,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 66,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "5G10",
+            "label": "Servizi ausiliari",
+            "phases": []
+          }
+        ],
+        "texts": [
+          {
+            "id": 69,
+            "x": 190.0,
+            "y": 35.0,
+            "text": "Cabina di trasformazione MT/BT 20/0.4 kV — esempio didattico",
+            "size": 3.4,
+            "bold": true
+          },
+          {
+            "id": 70,
+            "x": 190.0,
+            "y": 43.0,
+            "text": "Trasformatore 630 kVA uk 6% pcu 1.2% -> Icc presunta ai morsetti BT ~ 15.2 kA (nominale); verificare Icu e coordinamento selettivo.",
+            "size": 2.25,
+            "bold": false
+          },
+          {
+            "id": 71,
+            "x": 190.0,
+            "y": 49.0,
+            "text": "Protezioni: Sezionatore + interruttore MT con TA/TV e relè 50/51-51N-67; ACB 2000 A LSI; MCCB/MTD per partenza; SPD tipo 1+2.",
+            "size": 2.25,
+            "bold": false
+          },
+          {
+            "id": 72,
+            "x": 190.0,
+            "y": 55.0,
+            "text": "Riferimenti: CEI 0-16 (connessione MT), CEI 64-8 (impianti BT), CEI 3-19/3-23 (simboli). Esempio da adattare al progetto reale.",
+            "size": 2.25,
+            "bold": false
+          }
+        ]
+      },
+      {
+        "id": 73,
+        "title": "Multifilare · avvio diretto motore",
+        "kind": "multifilare",
+        "paper": "a3",
+        "landscape": true,
+        "revision": "A",
+        "description": "Circuito di potenza trifase (L1-L2-L3) e circuito di comando 230 V con arresto, marcia, autoritenuta e consenso termico.",
+        "elements": [
+          {
+            "id": 74,
+            "symbol": "morsetto",
+            "x": 70.0,
+            "y": 28.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "L1",
+            "label": "",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 75,
+            "symbol": "morsetto",
+            "x": 100.0,
+            "y": 28.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "L2",
+            "label": "",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 76,
+            "symbol": "morsetto",
+            "x": 130.0,
+            "y": 28.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "L3",
+            "label": "",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 77,
+            "symbol": "magnetotermico_3p",
+            "x": 100.0,
+            "y": 95.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "Q101",
+            "label": "C40 3P · 10 kA",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 78,
+            "symbol": "contattore_3p",
+            "x": 100.0,
+            "y": 155.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "KM101",
+            "label": "Contattore 3P 40 A",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 79,
+            "symbol": "rele_termico",
+            "x": 100.0,
+            "y": 215.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "F101",
+            "label": "Relè termico 40 A · taratura 32 A",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 80,
+            "symbol": "motore_trifase",
+            "x": 100.0,
+            "y": 262.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "M101",
+            "label": "Motore 18.5 kW · 400 V",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 81,
+            "symbol": "collegamento_terra",
+            "x": 170.0,
+            "y": 262.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "PE101",
+            "label": "",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 95,
+            "symbol": "morsetto",
+            "x": 240.0,
+            "y": 30.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "XL101",
+            "label": "",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 96,
+            "symbol": "morsetto",
+            "x": 378.0,
+            "y": 30.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "XN101",
+            "label": "",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 97,
+            "symbol": "fusibile_1p",
+            "x": 240.0,
+            "y": 72.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "F102",
+            "label": "6 A gG",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 98,
+            "symbol": "pulsante_nc",
+            "x": 240.0,
+            "y": 112.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "SB101",
+            "label": "Arresto NC",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 99,
+            "symbol": "pulsante_na",
+            "x": 240.0,
+            "y": 148.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "SB102",
+            "label": "Marcia NA",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 100,
+            "symbol": "contatto_nc",
+            "x": 240.0,
+            "y": 184.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "F101",
+            "label": "95-96 · Consenso termico",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 101,
+            "symbol": "bobina_contattore",
+            "x": 240.0,
+            "y": 220.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "KM101",
+            "label": "Bobina 230 V AC",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 102,
+            "symbol": "contatto_na",
+            "x": 320.0,
+            "y": 148.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "KM101",
+            "label": "13-14 · Autoritenuta",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          }
+        ],
+        "wires": [
+          {
+            "id": 82,
+            "from": {
+              "type": "pin",
+              "element": 74,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 77,
+              "pin": 0
+            },
+            "waypoints": [
+              [
+                70.0,
+                64.0
+              ],
+              [
+                92.0,
+                64.0
+              ]
+            ],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "L1",
+            "phases": []
+          },
+          {
+            "id": 83,
+            "from": {
+              "type": "pin",
+              "element": 75,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 77,
+              "pin": 1
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "L2",
+            "phases": []
+          },
+          {
+            "id": 84,
+            "from": {
+              "type": "pin",
+              "element": 76,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 77,
+              "pin": 2
+            },
+            "waypoints": [
+              [
+                130.0,
+                70.0
+              ],
+              [
+                108.0,
+                70.0
+              ]
+            ],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "L3",
+            "phases": []
+          },
+          {
+            "id": 85,
+            "from": {
+              "type": "pin",
+              "element": 77,
+              "pin": 3
+            },
+            "to": {
+              "type": "pin",
+              "element": 78,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 86,
+            "from": {
+              "type": "pin",
+              "element": 78,
+              "pin": 3
+            },
+            "to": {
+              "type": "pin",
+              "element": 79,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 87,
+            "from": {
+              "type": "pin",
+              "element": 77,
+              "pin": 4
+            },
+            "to": {
+              "type": "pin",
+              "element": 78,
+              "pin": 1
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 88,
+            "from": {
+              "type": "pin",
+              "element": 78,
+              "pin": 4
+            },
+            "to": {
+              "type": "pin",
+              "element": 79,
+              "pin": 1
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 89,
+            "from": {
+              "type": "pin",
+              "element": 77,
+              "pin": 5
+            },
+            "to": {
+              "type": "pin",
+              "element": 78,
+              "pin": 2
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 90,
+            "from": {
+              "type": "pin",
+              "element": 78,
+              "pin": 5
+            },
+            "to": {
+              "type": "pin",
+              "element": 79,
+              "pin": 2
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 91,
+            "from": {
+              "type": "pin",
+              "element": 79,
+              "pin": 3
+            },
+            "to": {
+              "type": "pin",
+              "element": 80,
+              "pin": 0
+            },
+            "waypoints": [
+              [
+                92.0,
+                240.0
+              ],
+              [
+                95.0,
+                240.0
+              ]
+            ],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 92,
+            "from": {
+              "type": "pin",
+              "element": 79,
+              "pin": 4
+            },
+            "to": {
+              "type": "pin",
+              "element": 80,
+              "pin": 1
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 93,
+            "from": {
+              "type": "pin",
+              "element": 79,
+              "pin": 5
+            },
+            "to": {
+              "type": "pin",
+              "element": 80,
+              "pin": 2
+            },
+            "waypoints": [
+              [
+                108.0,
+                240.0
+              ],
+              [
+                105.0,
+                240.0
+              ]
+            ],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 94,
+            "from": {
+              "type": "pin",
+              "element": 80,
+              "pin": 3
+            },
+            "to": {
+              "type": "pin",
+              "element": 81,
+              "pin": 0
+            },
+            "waypoints": [
+              [
+                170.0,
+                277.0
+              ],
+              [
+                170.0,
+                249.0
+              ]
+            ],
+            "kind": "pe",
+            "conductors": 1,
+            "sections": "",
+            "label": "PE",
+            "phases": []
+          },
+          {
+            "id": 103,
+            "from": {
+              "type": "pin",
+              "element": 95,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 97,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "control",
+            "conductors": 1,
+            "sections": "",
+            "label": "L",
+            "phases": []
+          },
+          {
+            "id": 104,
+            "from": {
+              "type": "pin",
+              "element": 97,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 98,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "control",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 105,
+            "from": {
+              "type": "pin",
+              "element": 98,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 99,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "control",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 106,
+            "from": {
+              "type": "pin",
+              "element": 99,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 100,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "control",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 107,
+            "from": {
+              "type": "pin",
+              "element": 100,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 101,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "control",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 108,
+            "from": {
+              "type": "pin",
+              "element": 101,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 96,
+              "pin": 1
+            },
+            "waypoints": [
+              [
+                240.0,
+                237.0
+              ],
+              [
+                378.0,
+                237.0
+              ],
+              [
+                378.0,
+                42.0
+              ]
+            ],
+            "kind": "neutral",
+            "conductors": 1,
+            "sections": "",
+            "label": "N",
+            "phases": []
+          },
+          {
+            "id": 109,
+            "from": {
+              "type": "pin",
+              "element": 102,
+              "pin": 0
+            },
+            "to": {
+              "type": "pin",
+              "element": 99,
+              "pin": 0
+            },
+            "waypoints": [
+              [
+                320.0,
+                126.0
+              ],
+              [
+                240.0,
+                126.0
+              ],
+              [
+                240.0,
+                135.0
+              ]
+            ],
+            "kind": "control",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 110,
+            "from": {
+              "type": "pin",
+              "element": 102,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 99,
+              "pin": 1
+            },
+            "waypoints": [
+              [
+                320.0,
+                168.0
+              ],
+              [
+                240.0,
+                168.0
+              ],
+              [
+                240.0,
+                161.0
+              ]
+            ],
+            "kind": "control",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          }
+        ],
+        "texts": [
+          {
+            "id": 111,
+            "x": 178.0,
+            "y": 62.0,
+            "text": "Comando 230 V AC:",
+            "size": 1.95,
+            "bold": true
+          },
+          {
+            "id": 112,
+            "x": 178.0,
+            "y": 67.0,
+            "text": "SB101 arresto NC in serie,",
+            "size": 1.75,
+            "bold": false
+          },
+          {
+            "id": 113,
+            "x": 178.0,
+            "y": 71.5,
+            "text": "SB102 marcia con autoritenuta",
+            "size": 1.75,
+            "bold": false
+          },
+          {
+            "id": 114,
+            "x": 178.0,
+            "y": 76.0,
+            "text": "KM101 13-14 e consenso F101 95-96.",
+            "size": 1.75,
+            "bold": false
+          }
+        ]
+      },
+      {
+        "id": 115,
+        "title": "Multifilare · inversione di marcia",
+        "kind": "multifilare",
+        "paper": "a3",
+        "landscape": true,
+        "revision": "A",
+        "description": "Potenza con due contattori KM201/KM202 (scambio fasi L1-L3) e comando con interblocco elettrico reciproco.",
+        "elements": [
+          {
+            "id": 116,
+            "symbol": "morsetto",
+            "x": 85.0,
+            "y": 26.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "L1",
+            "label": "",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 117,
+            "symbol": "morsetto",
+            "x": 120.0,
+            "y": 26.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "L2",
+            "label": "",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 118,
+            "symbol": "morsetto",
+            "x": 155.0,
+            "y": 26.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "L3",
+            "label": "",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 119,
+            "symbol": "magnetotermico_3p",
+            "x": 120.0,
+            "y": 78.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "Q201",
+            "label": "C40 3P · 10 kA",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 120,
+            "symbol": "contattore_3p",
+            "x": 80.0,
+            "y": 145.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "KM201",
+            "label": "Marcia avanti",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 121,
+            "symbol": "contattore_3p",
+            "x": 170.0,
+            "y": 145.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "KM202",
+            "label": "Marcia indietro",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 122,
+            "symbol": "rele_termico",
+            "x": 125.0,
+            "y": 210.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "F201",
+            "label": "Relè termico 32 A",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 123,
+            "symbol": "motore_trifase",
+            "x": 125.0,
+            "y": 265.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "M201",
+            "label": "Motore 15 kW · 400 V",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 124,
+            "symbol": "collegamento_terra",
+            "x": 185.0,
+            "y": 265.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "PE201",
+            "label": "",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 144,
+            "symbol": "morsetto",
+            "x": 260.0,
+            "y": 30.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "XL201",
+            "label": "",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 145,
+            "symbol": "morsetto",
+            "x": 380.0,
+            "y": 30.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "XN201",
+            "label": "",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 146,
+            "symbol": "fusibile_1p",
+            "x": 260.0,
+            "y": 70.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "F202",
+            "label": "6 A gG",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 147,
+            "symbol": "pulsante_nc",
+            "x": 260.0,
+            "y": 108.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "SB201",
+            "label": "Arresto NC",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 148,
+            "symbol": "pulsante_na",
+            "x": 260.0,
+            "y": 145.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "SB202",
+            "label": "Avanti NA",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 149,
+            "symbol": "pulsante_na",
+            "x": 340.0,
+            "y": 145.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "SB203",
+            "label": "Indietro NA",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 150,
+            "symbol": "contatto_nc",
+            "x": 260.0,
+            "y": 181.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "KM202",
+            "label": "21-22 · Interblocco",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 151,
+            "symbol": "contatto_nc",
+            "x": 340.0,
+            "y": 181.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "KM201",
+            "label": "21-22 · Interblocco",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 152,
+            "symbol": "bobina_contattore",
+            "x": 260.0,
+            "y": 219.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "KM201",
+            "label": "Bobina avanti",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 153,
+            "symbol": "bobina_contattore",
+            "x": 340.0,
+            "y": 219.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "KM202",
+            "label": "Bobina indietro",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          }
+        ],
+        "wires": [
+          {
+            "id": 125,
+            "from": {
+              "type": "pin",
+              "element": 116,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 119,
+              "pin": 0
+            },
+            "waypoints": [
+              [
+                85.0,
+                58.0
+              ],
+              [
+                112.0,
+                58.0
+              ]
+            ],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "L1",
+            "phases": []
+          },
+          {
+            "id": 126,
+            "from": {
+              "type": "pin",
+              "element": 117,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 119,
+              "pin": 1
+            },
+            "waypoints": [
+              [
+                120.0,
+                58.0
+              ]
+            ],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "L2",
+            "phases": []
+          },
+          {
+            "id": 127,
+            "from": {
+              "type": "pin",
+              "element": 118,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 119,
+              "pin": 2
+            },
+            "waypoints": [
+              [
+                155.0,
+                64.0
+              ],
+              [
+                128.0,
+                64.0
+              ]
+            ],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "L3",
+            "phases": []
+          },
+          {
+            "id": 128,
+            "from": {
+              "type": "pin",
+              "element": 119,
+              "pin": 3
+            },
+            "to": {
+              "type": "pin",
+              "element": 120,
+              "pin": 0
+            },
+            "waypoints": [
+              [
+                112.0,
+                104.0
+              ],
+              [
+                71.33,
+                104.0
+              ]
+            ],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 129,
+            "from": {
+              "type": "pin",
+              "element": 119,
+              "pin": 4
+            },
+            "to": {
+              "type": "pin",
+              "element": 120,
+              "pin": 1
+            },
+            "waypoints": [
+              [
+                120.0,
+                108.0
+              ],
+              [
+                80.0,
+                108.0
+              ]
+            ],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 130,
+            "from": {
+              "type": "pin",
+              "element": 119,
+              "pin": 5
+            },
+            "to": {
+              "type": "pin",
+              "element": 120,
+              "pin": 2
+            },
+            "waypoints": [
+              [
+                128.0,
+                112.0
+              ],
+              [
+                88.67,
+                112.0
+              ]
+            ],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 131,
+            "from": {
+              "type": "pin",
+              "element": 119,
+              "pin": 3
+            },
+            "to": {
+              "type": "pin",
+              "element": 121,
+              "pin": 2
+            },
+            "waypoints": [
+              [
+                112.0,
+                98.0
+              ],
+              [
+                178.67,
+                98.0
+              ]
+            ],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 132,
+            "from": {
+              "type": "pin",
+              "element": 119,
+              "pin": 4
+            },
+            "to": {
+              "type": "pin",
+              "element": 121,
+              "pin": 1
+            },
+            "waypoints": [
+              [
+                120.0,
+                101.0
+              ],
+              [
+                170.0,
+                101.0
+              ]
+            ],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 133,
+            "from": {
+              "type": "pin",
+              "element": 119,
+              "pin": 5
+            },
+            "to": {
+              "type": "pin",
+              "element": 121,
+              "pin": 0
+            },
+            "waypoints": [
+              [
+                128.0,
+                105.0
+              ],
+              [
+                161.33,
+                105.0
+              ]
+            ],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 134,
+            "from": {
+              "type": "pin",
+              "element": 120,
+              "pin": 3
+            },
+            "to": {
+              "type": "pin",
+              "element": 122,
+              "pin": 0
+            },
+            "waypoints": [
+              [
+                71.33,
+                176.0
+              ],
+              [
+                117.0,
+                176.0
+              ]
+            ],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 135,
+            "from": {
+              "type": "pin",
+              "element": 120,
+              "pin": 4
+            },
+            "to": {
+              "type": "pin",
+              "element": 122,
+              "pin": 1
+            },
+            "waypoints": [
+              [
+                80.0,
+                180.0
+              ],
+              [
+                125.0,
+                180.0
+              ]
+            ],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 136,
+            "from": {
+              "type": "pin",
+              "element": 120,
+              "pin": 5
+            },
+            "to": {
+              "type": "pin",
+              "element": 122,
+              "pin": 2
+            },
+            "waypoints": [
+              [
+                88.67,
+                184.0
+              ],
+              [
+                133.0,
+                184.0
+              ]
+            ],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 137,
+            "from": {
+              "type": "pin",
+              "element": 121,
+              "pin": 5
+            },
+            "to": {
+              "type": "pin",
+              "element": 122,
+              "pin": 0
+            },
+            "waypoints": [
+              [
+                178.67,
+                188.0
+              ],
+              [
+                117.0,
+                188.0
+              ]
+            ],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 138,
+            "from": {
+              "type": "pin",
+              "element": 121,
+              "pin": 4
+            },
+            "to": {
+              "type": "pin",
+              "element": 122,
+              "pin": 1
+            },
+            "waypoints": [
+              [
+                170.0,
+                191.0
+              ],
+              [
+                125.0,
+                191.0
+              ]
+            ],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 139,
+            "from": {
+              "type": "pin",
+              "element": 121,
+              "pin": 3
+            },
+            "to": {
+              "type": "pin",
+              "element": 122,
+              "pin": 2
+            },
+            "waypoints": [
+              [
+                161.33,
+                194.0
+              ],
+              [
+                133.0,
+                194.0
+              ]
+            ],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 140,
+            "from": {
+              "type": "pin",
+              "element": 122,
+              "pin": 3
+            },
+            "to": {
+              "type": "pin",
+              "element": 123,
+              "pin": 0
+            },
+            "waypoints": [
+              [
+                117.0,
+                236.0
+              ],
+              [
+                120.0,
+                236.0
+              ]
+            ],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 141,
+            "from": {
+              "type": "pin",
+              "element": 122,
+              "pin": 4
+            },
+            "to": {
+              "type": "pin",
+              "element": 123,
+              "pin": 1
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 142,
+            "from": {
+              "type": "pin",
+              "element": 122,
+              "pin": 5
+            },
+            "to": {
+              "type": "pin",
+              "element": 123,
+              "pin": 2
+            },
+            "waypoints": [
+              [
+                133.0,
+                236.0
+              ],
+              [
+                130.0,
+                236.0
+              ]
+            ],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 143,
+            "from": {
+              "type": "pin",
+              "element": 123,
+              "pin": 3
+            },
+            "to": {
+              "type": "pin",
+              "element": 124,
+              "pin": 0
+            },
+            "waypoints": [
+              [
+                185.0,
+                280.0
+              ],
+              [
+                185.0,
+                252.0
+              ]
+            ],
+            "kind": "pe",
+            "conductors": 1,
+            "sections": "",
+            "label": "PE",
+            "phases": []
+          },
+          {
+            "id": 154,
+            "from": {
+              "type": "pin",
+              "element": 144,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 146,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "control",
+            "conductors": 1,
+            "sections": "",
+            "label": "L",
+            "phases": []
+          },
+          {
+            "id": 155,
+            "from": {
+              "type": "pin",
+              "element": 146,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 147,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "control",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 156,
+            "from": {
+              "type": "pin",
+              "element": 147,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 148,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "control",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 157,
+            "from": {
+              "type": "pin",
+              "element": 147,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 149,
+              "pin": 0
+            },
+            "waypoints": [
+              [
+                260.0,
+                132.0
+              ],
+              [
+                340.0,
+                132.0
+              ]
+            ],
+            "kind": "control",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 158,
+            "from": {
+              "type": "pin",
+              "element": 148,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 150,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "control",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 159,
+            "from": {
+              "type": "pin",
+              "element": 150,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 152,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "control",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 160,
+            "from": {
+              "type": "pin",
+              "element": 149,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 151,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "control",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 161,
+            "from": {
+              "type": "pin",
+              "element": 151,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 153,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "control",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 162,
+            "from": {
+              "type": "pin",
+              "element": 152,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 153,
+              "pin": 1
+            },
+            "waypoints": [
+              [
+                260.0,
+                234.0
+              ],
+              [
+                340.0,
+                234.0
+              ]
+            ],
+            "kind": "neutral",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 163,
+            "from": {
+              "type": "pin",
+              "element": 153,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 145,
+              "pin": 1
+            },
+            "waypoints": [
+              [
+                340.0,
+                236.0
+              ],
+              [
+                390.0,
+                236.0
+              ],
+              [
+                390.0,
+                42.0
+              ]
+            ],
+            "kind": "neutral",
+            "conductors": 1,
+            "sections": "",
+            "label": "N",
+            "phases": []
+          }
+        ],
+        "texts": []
+      },
+      {
+        "id": 164,
+        "title": "Schema funzionale · PLC e campo",
+        "kind": "funzionale",
+        "paper": "a3",
+        "landscape": true,
+        "revision": "A",
+        "description": "Alimentazione 24 V DC, PLC, HMI, modulo I/O remoto e strumentazione di campo su bus.",
+        "elements": [
+          {
+            "id": 165,
+            "symbol": "alimentatore_dc",
+            "x": 60.0,
+            "y": 80.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "PS1",
+            "label": "24 V DC 10 A",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 166,
+            "symbol": "hmi",
+            "x": 200.0,
+            "y": 38.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "HMI1",
+            "label": "Pannello operatore",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 167,
+            "symbol": "plc",
+            "x": 200.0,
+            "y": 92.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "PLC1",
+            "label": "CPU + I/O 24 V DC",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 168,
+            "symbol": "modulo_io",
+            "x": 330.0,
+            "y": 92.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "IO1",
+            "label": "Modulo I/O remoto",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 169,
+            "symbol": "bus_campo",
+            "x": 250.0,
+            "y": 152.0,
+            "rotation": 0.0,
+            "scale_x": 7.0,
+            "scale_y": 1.0,
+            "tag": "BUS1",
+            "label": "Fieldbus / I/O",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 174,
+            "symbol": "sensore_pt100",
+            "x": 110.0,
+            "y": 215.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "TT1",
+            "label": "Temperatura mandata",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 176,
+            "symbol": "pressostato",
+            "x": 150.0,
+            "y": 215.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "SP1",
+            "label": "Pressione impianto",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 178,
+            "symbol": "fine_corsa",
+            "x": 190.0,
+            "y": 215.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "SQ1",
+            "label": "Fine corsa portone",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 180,
+            "symbol": "encoder",
+            "x": 230.0,
+            "y": 215.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "B1",
+            "label": "Encoder motore",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 182,
+            "symbol": "trasduttore_pressione",
+            "x": 270.0,
+            "y": 215.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "PT1",
+            "label": "Pressione 4-20 mA",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 184,
+            "symbol": "elettrovalvola",
+            "x": 310.0,
+            "y": 215.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "YV1",
+            "label": "Elettrovalvola",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 186,
+            "symbol": "serranda_motorizzata",
+            "x": 350.0,
+            "y": 215.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "M3",
+            "label": "Serranda motorizzata",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 188,
+            "symbol": "trasduttore_portata",
+            "x": 390.0,
+            "y": 215.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "FT1",
+            "label": "Portata 4-20 mA",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          }
+        ],
+        "wires": [
+          {
+            "id": 170,
+            "from": {
+              "type": "pin",
+              "element": 165,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 167,
+              "pin": 1
+            },
+            "waypoints": [
+              [
+                60.0,
+                118.0
+              ],
+              [
+                200.0,
+                118.0
+              ]
+            ],
+            "kind": "dc_plus",
+            "conductors": 2,
+            "sections": "",
+            "label": "24 V DC",
+            "phases": []
+          },
+          {
+            "id": 171,
+            "from": {
+              "type": "pin",
+              "element": 166,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 167,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "data",
+            "conductors": 1,
+            "sections": "",
+            "label": "Ethernet",
+            "phases": []
+          },
+          {
+            "id": 172,
+            "from": {
+              "type": "pin",
+              "element": 167,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 169,
+              "pin": 0
+            },
+            "waypoints": [
+              [
+                200.0,
+                130.0
+              ],
+              [
+                250.0,
+                130.0
+              ]
+            ],
+            "kind": "data",
+            "conductors": 1,
+            "sections": "",
+            "label": "BUS",
+            "phases": []
+          },
+          {
+            "id": 173,
+            "from": {
+              "type": "pin",
+              "element": 168,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 169,
+              "pin": 0
+            },
+            "waypoints": [
+              [
+                330.0,
+                130.0
+              ],
+              [
+                250.0,
+                130.0
+              ]
+            ],
+            "kind": "data",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 175,
+            "from": {
+              "type": "pin",
+              "element": 174,
+              "pin": 0
+            },
+            "to": {
+              "type": "point",
+              "x": 110.0,
+              "y": 152.0
+            },
+            "waypoints": [],
+            "kind": "signal",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 177,
+            "from": {
+              "type": "pin",
+              "element": 176,
+              "pin": 0
+            },
+            "to": {
+              "type": "point",
+              "x": 150.0,
+              "y": 152.0
+            },
+            "waypoints": [],
+            "kind": "signal",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 179,
+            "from": {
+              "type": "pin",
+              "element": 178,
+              "pin": 0
+            },
+            "to": {
+              "type": "point",
+              "x": 190.0,
+              "y": 152.0
+            },
+            "waypoints": [],
+            "kind": "signal",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 181,
+            "from": {
+              "type": "pin",
+              "element": 180,
+              "pin": 0
+            },
+            "to": {
+              "type": "point",
+              "x": 230.0,
+              "y": 152.0
+            },
+            "waypoints": [],
+            "kind": "signal",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 183,
+            "from": {
+              "type": "pin",
+              "element": 182,
+              "pin": 0
+            },
+            "to": {
+              "type": "point",
+              "x": 270.0,
+              "y": 152.0
+            },
+            "waypoints": [],
+            "kind": "signal",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 185,
+            "from": {
+              "type": "pin",
+              "element": 184,
+              "pin": 0
+            },
+            "to": {
+              "type": "point",
+              "x": 310.0,
+              "y": 152.0
+            },
+            "waypoints": [],
+            "kind": "signal",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 187,
+            "from": {
+              "type": "pin",
+              "element": 186,
+              "pin": 0
+            },
+            "to": {
+              "type": "point",
+              "x": 350.0,
+              "y": 152.0
+            },
+            "waypoints": [],
+            "kind": "signal",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 189,
+            "from": {
+              "type": "pin",
+              "element": 188,
+              "pin": 0
+            },
+            "to": {
+              "type": "point",
+              "x": 390.0,
+              "y": 152.0
+            },
+            "waypoints": [],
+            "kind": "signal",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          }
+        ],
+        "texts": [
+          {
+            "id": 190,
+            "x": 250.0,
+            "y": 178.0,
+            "text": "Bus di campo / I/O 24 V DC — gli strumenti di campo sono collegati al bus (schema funzionale, non cablaggio di potenza).",
+            "size": 2.05,
+            "bold": false
+          }
+        ]
+      },
+      {
+        "id": 191,
+        "title": "Legenda simboli",
+        "kind": "legenda",
+        "paper": "a2",
+        "landscape": true,
+        "revision": "A",
+        "description": "Legenda generata automaticamente dai simboli utilizzati nelle tavole del progetto",
+        "elements": [],
+        "wires": [],
+        "texts": []
+      },
+      {
+        "id": 192,
+        "title": "Distinta componenti",
+        "kind": "distinta",
+        "paper": "a2",
+        "landscape": true,
+        "revision": "A",
+        "description": "Distinta componenti generata automaticamente dalle tavole del progetto",
+        "elements": [],
+        "wires": [],
+        "texts": []
+      }
+    ],
+    "next_id": 193,
+    "notes": ""
+  }
+}

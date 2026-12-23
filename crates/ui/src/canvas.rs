@@ -1,0 +1,833 @@
+//! Interactive drawing canvas: page rendering, selection, dragging, snapping
+//! and wire drawing with pin/endpoint/grid snapping and orthogonal preview.
+
+use eframe::egui::{self, Color32, CursorIcon, FontId, Pos2, Rect, Sense, Stroke, StrokeKind, pos2, vec2};
+
+use electcraft_core::model::{
+    DrawMode, Element, Endpoint, Id, Pt, TextNote, element_bounds, transform_point,
+};
+use electcraft_core::render::{
+    Shape as RShape, element_label_layouts, element_pins_world, render_page, resolve_endpoint,
+    wire_path,
+};
+use electcraft_core::symbols;
+
+use crate::paint;
+use crate::{
+    Action, DragKind, DragState, ElectApp, Selection, Snap, SnapKind, Tool, WireDraft,
+};
+
+fn snap_grid(pt: Pt, step: f32) -> Pt {
+    [
+        (pt[0] / step).round() * step,
+        (pt[1] / step).round() * step,
+    ]
+}
+
+fn dist(a: Pt, b: Pt) -> f32 {
+    ((a[0] - b[0]).powi(2) + (a[1] - b[1]).powi(2)).sqrt()
+}
+
+fn dist_point_segment(p: Pt, a: Pt, b: Pt) -> f32 {
+    let dx = b[0] - a[0];
+    let dy = b[1] - a[1];
+    let len2 = dx * dx + dy * dy;
+    if len2 < 1e-6 {
+        return dist(p, a);
+    }
+    let t = (((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / len2).clamp(0.0, 1.0);
+    dist(p, [a[0] + dx * t, a[1] + dy * t])
+}
+
+fn to_screen(origin: Pos2, scale: f32, p: Pt) -> Pos2 {
+    pos2(origin.x + p[0] * scale, origin.y + p[1] * scale)
+}
+
+fn rect_to_screen(origin: Pos2, scale: f32, r: [f32; 4]) -> Rect {
+    Rect::from_min_max(
+        to_screen(origin, scale, [r[0], r[1]]),
+        to_screen(origin, scale, [r[2], r[3]]),
+    )
+}
+
+fn dashed_line(painter: &egui::Painter, a: Pos2, b: Pos2, stroke: Stroke, dash: f32, gap: f32) {
+    let delta = b - a;
+    let len = delta.length();
+    if len < 0.5 {
+        return;
+    }
+    let dir = delta / len;
+    let mut pos = 0.0;
+    while pos < len {
+        let end = (pos + dash).min(len);
+        painter.line_segment([a + dir * pos, a + dir * end], stroke);
+        pos += dash + gap;
+    }
+}
+
+fn element_contains(el: &Element, pt: Pt) -> bool {
+    let Some(def) = symbols::symbol(&el.symbol) else {
+        return false;
+    };
+    let [x0, y0, x1, y1] = element_bounds(el, def.width, def.height);
+    let margin = 1.6;
+    pt[0] >= x0 - margin && pt[0] <= x1 + margin && pt[1] >= y0 - margin && pt[1] <= y1 + margin
+}
+
+fn text_contains(note: &TextNote, pt: Pt) -> bool {
+    let lines: Vec<&str> = note.text.lines().collect();
+    let max_chars = lines.iter().map(|l| l.chars().count()).max().unwrap_or(1) as f32;
+    let width = max_chars * note.size * 0.56;
+    let line_count = lines.len().max(1) as f32;
+    let height = line_count * note.size * 1.25;
+    pt[0] >= note.x - 1.0
+        && pt[0] <= note.x + width + 1.0
+        && pt[1] >= note.y - note.size * 0.7
+        && pt[1] <= note.y - note.size * 0.7 + height
+}
+
+impl ElectApp {
+    pub(crate) fn hit_test(&self, world: Pt) -> Selection {
+        let Some(page) = self.page() else {
+            return Selection::None;
+        };
+        for el in page.elements.iter().rev() {
+            if element_contains(el, world) {
+                return Selection::Element(el.id);
+            }
+        }
+        let wire_threshold = 5.0 / self.view.scale;
+        for wire in page.wires.iter().rev() {
+            let pts = wire_path(page, wire);
+            for seg in pts.windows(2) {
+                if dist_point_segment(world, seg[0], seg[1]) <= wire_threshold {
+                    return Selection::Wire(wire.id);
+                }
+            }
+        }
+        for note in page.texts.iter().rev() {
+            if text_contains(note, world) {
+                return Selection::Text(note.id);
+            }
+        }
+        Selection::None
+    }
+
+    fn compute_snap(&self, world: Pt, last_path: Option<Pt>) -> Snap {
+        let Some(page) = self.page() else {
+            return Snap {
+                point: world,
+                kind: SnapKind::Free,
+            };
+        };
+        let scale = self.view.scale.max(0.01);
+        let pin_threshold = 13.0 / scale;
+        if self.snap_enabled {
+            let mut best: Option<(f32, Id, usize, String, String, Pt)> = None;
+            for el in &page.elements {
+                let Some(def) = symbols::symbol(&el.symbol) else {
+                    continue;
+                };
+                for (i, p) in element_pins_world(page, el).into_iter().enumerate() {
+                    let d = dist(world, p);
+                    if d <= pin_threshold && best.as_ref().map(|b| d < b.0).unwrap_or(true) {
+                        let name = def
+                            .pins(page.mode())
+                            .get(i)
+                            .map(|pd| pd.name.to_string())
+                            .unwrap_or_else(|| format!("{i}"));
+                        best = Some((d, el.id, i, el.tag.clone(), name, p));
+                    }
+                }
+            }
+            if let Some((_, element, pin, tag, name, p)) = best {
+                return Snap {
+                    point: p,
+                    kind: SnapKind::Pin {
+                        element,
+                        pin,
+                        tag,
+                        name,
+                    },
+                };
+            }
+            let endpoint_threshold = 9.0 / scale;
+            let mut best_ep: Option<(f32, Pt)> = None;
+            for wire in &page.wires {
+                let mut candidates: Vec<Pt> = Vec::new();
+                if let Some(p) = resolve_endpoint(page, &wire.from) {
+                    candidates.push(p);
+                }
+                if let Some(p) = resolve_endpoint(page, &wire.to) {
+                    candidates.push(p);
+                }
+                candidates.extend(wire.waypoints.iter().copied());
+                for p in candidates {
+                    let d = dist(world, p);
+                    if d <= endpoint_threshold && best_ep.as_ref().map(|b| d < b.0).unwrap_or(true) {
+                        best_ep = Some((d, p));
+                    }
+                }
+            }
+            if let Some((_, p)) = best_ep {
+                return Snap {
+                    point: p,
+                    kind: SnapKind::Endpoint,
+                };
+            }
+            // Orthogonal constraint relative to the previous wire point.
+            if self.ortho_enabled {
+                if let Some(last) = last_path {
+                    let snapped = snap_grid(world, 5.0);
+                    let dx = (snapped[0] - last[0]).abs();
+                    let dy = (snapped[1] - last[1]).abs();
+                    let p = if dx >= dy {
+                        [snapped[0], last[1]]
+                    } else {
+                        [last[0], snapped[1]]
+                    };
+                    return Snap {
+                        point: p,
+                        kind: SnapKind::Grid,
+                    };
+                }
+            }
+            return Snap {
+                point: snap_grid(world, 5.0),
+                kind: SnapKind::Grid,
+            };
+        }
+        Snap {
+            point: world,
+            kind: SnapKind::Free,
+        }
+    }
+
+    fn place_at(&mut self, world: Pt, shift: bool) {
+        let Tool::Place(symbol_id) = self.tool.clone() else {
+            return;
+        };
+        let Some(def) = symbols::symbol(&symbol_id) else {
+            return;
+        };
+        let point = if self.snap_enabled {
+            snap_grid(world, 5.0)
+        } else {
+            world
+        };
+        self.begin_undo("Posiziona simbolo");
+        let mut el = Element::new(0, def.id, point[0], point[1]).with_rotation(self.place_rotation);
+        let pi = self.current_page;
+        let tag = self.project.next_tag(def.id);
+        el.tag = tag.clone();
+        if let Some(id) = self.project.add_element(pi, el) {
+            self.selection = Selection::Element(id);
+            self.dirty = true;
+            self.status = format!(
+                "Posizionato {} · {} — modifica descrizione e dati tecnici nel pannello Proprietà",
+                tag, def.name
+            );
+            if !shift {
+                self.tool = Tool::Select;
+            }
+        }
+    }
+
+    fn handle_wire_click(&mut self, world: Pt, shift: bool, double: bool) {
+        let Some(page) = self.page() else { return };
+        let last_path = self.wire_draft.as_ref().and_then(|d| {
+            d.points
+                .last()
+                .copied()
+                .or_else(|| resolve_endpoint(page, &d.from))
+        });
+        let snap = self.compute_snap(world, last_path);
+        self.hover_snap = Some(snap.clone());
+        match self.wire_draft.clone() {
+            None => {
+                let from = match &snap.kind {
+                    SnapKind::Pin { element, pin, .. } => Endpoint::pin(*element, *pin),
+                    _ => Endpoint::point(snap.point[0], snap.point[1]),
+                };
+                self.wire_draft = Some(WireDraft {
+                    from,
+                    points: Vec::new(),
+                });
+                self.status = "Cavo: scegli il secondo estremo (pin o punto); Shift+clic aggiunge un waypoint, Enter termina".to_string();
+            }
+            Some(mut draft) => {
+                let is_pin = matches!(snap.kind, SnapKind::Pin { .. });
+                if shift && !is_pin {
+                    // Add an intermediate waypoint, respecting ortho relative to last point.
+                    let mut pt = snap.point;
+                    if self.ortho_enabled {
+                        if let Some(page) = self.page() {
+                            if let Some(last) = draft
+                                .points
+                                .last()
+                                .copied()
+                                .or_else(|| resolve_endpoint(page, &draft.from))
+                            {
+                                let dx = (pt[0] - last[0]).abs();
+                                let dy = (pt[1] - last[1]).abs();
+                                pt = if dx >= dy {
+                                    [pt[0], last[1]]
+                                } else {
+                                    [last[0], pt[1]]
+                                };
+                            }
+                        }
+                    }
+                    draft.points.push(pt);
+                    let n_points = draft.points.len();
+                    self.wire_draft = Some(draft);
+                    self.status = format!("Cavo: waypoint {n_points} aggiunto — continua o premi Enter per terminare");
+                    return;
+                }
+                let to = match &snap.kind {
+                    SnapKind::Pin { element, pin, .. } => Endpoint::pin(*element, *pin),
+                    _ => Endpoint::point(snap.point[0], snap.point[1]),
+                };
+                if to == draft.from {
+                    self.wire_draft = None;
+                    self.status = "Cavo annullato: estremi coincidenti".to_string();
+                    return;
+                }
+                if double && draft.points.is_empty() {
+                    // Double click on a free point: finish there.
+                }
+                let points = draft.points.clone();
+                self.finish_wire(draft.from, to, points);
+            }
+        }
+    }
+
+    pub(crate) fn canvas_ui(&mut self, ui: &mut egui::Ui, _actions: &mut Vec<Action>) {
+        let (response, painter) = ui.allocate_painter(ui.available_size(), Sense::click_and_drag());
+        let rect = response.rect;
+        self.view.last_rect = Some(rect);
+        painter.rect_filled(rect, 0.0, self.palette.canvas);
+
+        let Some(page) = self.page().cloned() else {
+            painter.text(
+                rect.center(),
+                egui::Align2::CENTER_CENTER,
+                "Nessuna tavola",
+                FontId::proportional(18.0),
+                self.palette.muted,
+            );
+            return;
+        };
+        let (pw, ph) = page.dimensions_mm();
+        if self.view.needs_fit {
+            let margin = 34.0f32;
+            let scale = ((rect.width() - margin) / pw.max(1.0))
+                .min((rect.height() - margin) / ph.max(1.0))
+                .clamp(0.15, 30.0);
+            self.view.scale = scale;
+            self.view.offset = vec2(
+                ((rect.width() - pw * scale) * 0.5).max(8.0),
+                ((rect.height() - ph * scale) * 0.5).max(8.0),
+            );
+            self.view.needs_fit = false;
+        }
+
+        // Wheel zoom anchored at the pointer.
+        if response.hovered() {
+            let scroll = ui.input(|i| i.smooth_scroll_delta.y);
+            if scroll.abs() > 0.01 {
+                let pointer = ui
+                    .input(|i| i.pointer.hover_pos())
+                    .unwrap_or(rect.center());
+                let factor = (scroll * 0.0018).exp().clamp(0.7, 1.4);
+                self.zoom_by(factor, Some(pointer));
+            }
+        }
+
+        // Pan with middle mouse or Space + primary drag.
+        let panning = ui.input(|i| {
+            let middle = i.pointer.button_down(egui::PointerButton::Middle);
+            let space = i.key_down(egui::Key::Space);
+            let primary = i.pointer.button_down(egui::PointerButton::Primary);
+            (middle || (space && primary)) && response.hovered()
+        });
+        if panning {
+            let delta = ui.input(|i| i.pointer.delta());
+            self.view.offset += delta;
+        }
+        let scale = self.view.scale.max(0.01);
+        let origin = rect.min + self.view.offset;
+
+        // Render page (WYSIWYG with exports).
+        let rendered = render_page(&self.project, self.current_page, &self.render_options());
+        paint::paint_rendered(&painter, origin, scale, &rendered);
+
+        let label_layouts = element_label_layouts(&page);
+
+        // Pointer in sheet coordinates.
+        let hover_pos = ui
+            .input(|i| i.pointer.hover_pos())
+            .filter(|p| rect.contains(*p));
+        let pointer_world = hover_pos.map(|p| [(p.x - origin.x) / scale, (p.y - origin.y) / scale]);
+        self.last_pointer_world = pointer_world;
+
+        // Snap for the current tool.
+        let last_path = self.wire_draft.as_ref().and_then(|d| {
+            d.points
+                .last()
+                .copied()
+                .or_else(|| resolve_endpoint(&page, &d.from))
+        });
+        let snap = if let Some(w) = pointer_world {
+            match self.tool {
+                Tool::Place(_) => Some(if self.snap_enabled {
+                    Snap {
+                        point: snap_grid(w, 5.0),
+                        kind: SnapKind::Grid,
+                    }
+                } else {
+                    Snap {
+                        point: w,
+                        kind: SnapKind::Free,
+                    }
+                }),
+                Tool::Wire => Some(self.compute_snap(w, last_path)),
+                Tool::Select => None,
+                Tool::Text => Some(if self.snap_enabled {
+                    Snap {
+                        point: snap_grid(w, 5.0),
+                        kind: SnapKind::Grid,
+                    }
+                } else {
+                    Snap {
+                        point: w,
+                        kind: SnapKind::Free,
+                    }
+                }),
+            }
+        } else {
+            None
+        };
+        self.hover_snap = snap.clone();
+
+        // Draw pins overlay: all pins in wire/place tools or near cursor; selected element always.
+        let show_all_pins = matches!(self.tool, Tool::Wire | Tool::Place(_));
+        let accent = self.palette.accent;
+        let pin_fill = Color32::from_rgb(248, 251, 255);
+        if show_all_pins || matches!(self.selection, Selection::Element(_)) {
+            for el in &page.elements {
+                if !show_all_pins {
+                    if let Selection::Element(sel) = self.selection {
+                        if sel != el.id {
+                            continue;
+                        }
+                    }
+                }
+                for (i, p) in element_pins_world(&page, el).into_iter().enumerate() {
+                    let sp = to_screen(origin, scale, p);
+                    let is_snap = matches!(
+                        &snap,
+                        Some(Snap { kind: SnapKind::Pin { element, pin, .. }, .. })
+                            if *element == el.id && *pin == i
+                    );
+                    let r = if is_snap { 5.8 } else { 3.0 };
+                    painter.circle_filled(sp, r, if is_snap { accent } else { pin_fill });
+                    painter.circle_stroke(sp, r, Stroke::new(if is_snap { 1.8 } else { 1.1 }, accent));
+                }
+            }
+        }
+
+        // Placement ghost.
+        if let (Tool::Place(symbol_id), Some(snap)) = (&self.tool, &snap) {
+            if let Some(def) = symbols::symbol(symbol_id) {
+                let ghost_color = Color32::from_rgba_unmultiplied(11, 92, 173, 170);
+                paint::paint_symbol_ghost(
+                    &painter,
+                    def,
+                    page.mode(),
+                    snap.point,
+                    self.place_rotation,
+                    origin,
+                    scale,
+                    ghost_color,
+                );
+                let dummy = Element::new(0, def.id, snap.point[0], snap.point[1])
+                    .with_rotation(self.place_rotation);
+                let b = element_bounds(&dummy, def.width, def.height);
+                let sr = rect_to_screen(origin, scale, b);
+                let stroke = Stroke::new(1.2, accent);
+                // dashed bounding box
+                let corners = [
+                    sr.left_top(),
+                    sr.right_top(),
+                    sr.right_bottom(),
+                    sr.left_bottom(),
+                ];
+                for i in 0..4 {
+                    dashed_line(&painter, corners[i], corners[(i + 1) % 4], stroke, 5.0, 3.0);
+                }
+                if let Some(hp) = hover_pos {
+                    let label = format!(
+                        "{} · {}° · x {:.1} y {:.1} mm",
+                        def.name, self.place_rotation, snap.point[0], snap.point[1]
+                    );
+                    paint_chip(&painter, hp + vec2(14.0, -14.0), &label, &self.palette);
+                }
+            }
+        }
+
+        // Wire draft preview.
+        if let Some(draft) = &self.wire_draft {
+            if let Some(from_pt) = resolve_endpoint(&page, &draft.from) {
+                let mut preview = vec![from_pt];
+                preview.extend(draft.points.iter().copied());
+                let target = snap.as_ref().map(|s| s.point).unwrap_or(from_pt);
+                let last = preview.last().copied().unwrap_or(from_pt);
+                if self.ortho_enabled && draft.points.is_empty() {
+                    let dx = (target[0] - last[0]).abs();
+                    let dy = (target[1] - last[1]).abs();
+                    if dx > 0.8 && dy > 0.8 {
+                        let elbow = if dy >= dx {
+                            [last[0], target[1]]
+                        } else {
+                            [target[0], last[1]]
+                        };
+                        preview.push(elbow);
+                    }
+                }
+                preview.push(target);
+                let screen: Vec<Pos2> = preview.iter().map(|p| to_screen(origin, scale, *p)).collect();
+                for w in screen.windows(2) {
+                    dashed_line(&painter, w[0], w[1], Stroke::new(2.0, accent), 7.0, 4.0);
+                }
+                for p in &screen[1..screen.len().saturating_sub(1)] {
+                    painter.circle_filled(*p, 4.0, accent);
+                }
+                painter.circle_stroke(screen[0], 5.5, Stroke::new(1.8, accent));
+                if let Some(lastp) = screen.last() {
+                    painter.circle_filled(*lastp, 4.0, accent);
+                }
+                let length: f32 = preview
+                    .windows(2)
+                    .map(|w| dist(w[0], w[1]))
+                    .sum();
+                if let Some(hp) = hover_pos {
+                    let text = format!("Cavo · {:.1} mm", length);
+                    paint_chip(&painter, hp + vec2(14.0, -14.0), &text, &self.palette);
+                }
+            }
+        }
+
+        // Snap chip for wire tool.
+        if matches!(self.tool, Tool::Wire) {
+            if let (Some(snap), Some(hp)) = (&snap, hover_pos) {
+                let text = match &snap.kind {
+                    SnapKind::Pin { tag, name, .. } => {
+                        format!("Aggancio pin {tag} · {name}")
+                    }
+                    SnapKind::Endpoint => "Aggancio estremità cavo".to_string(),
+                    SnapKind::Grid => "Griglia 5 mm".to_string(),
+                    SnapKind::Free => String::new(),
+                };
+                if !text.is_empty() && self.wire_draft.is_none() {
+                    paint_chip(&painter, hp + vec2(14.0, -14.0), &text, &self.palette);
+                }
+            }
+        }
+
+        // Pointer press handling.
+        let primary_pressed = ui.input(|i| i.pointer.primary_pressed());
+        let shift = ui.input(|i| i.modifiers.shift);
+        let double_clicked = response.double_clicked();
+        let clicked = response.clicked();
+
+        if response.hovered() {
+            match self.tool {
+                Tool::Select => {
+                    ui.ctx().set_cursor_icon(if panning {
+                        CursorIcon::Grabbing
+                    } else {
+                        CursorIcon::Default
+                    });
+                }
+                _ => {
+                    ui.ctx().set_cursor_icon(if panning {
+                        CursorIcon::Grabbing
+                    } else {
+                        CursorIcon::Crosshair
+                    });
+                }
+            }
+        }
+
+        if primary_pressed && !panning {
+            if let Some(world) = pointer_world {
+                match self.tool.clone() {
+                    Tool::Select => {
+                        // Description labels are independently draggable and take
+                        // priority over the symbol body they belong to.
+                        let mut label_hit: Option<(Id, Pt)> = None;
+                        for el in page.elements.iter().rev() {
+                            if let Some(layout) = label_layouts.get(&el.id) {
+                                let r = layout.rect;
+                                if world[0] >= r[0] - 0.8
+                                    && world[0] <= r[2] + 0.8
+                                    && world[1] >= r[1] - 0.8
+                                    && world[1] <= r[3] + 0.8
+                                {
+                                    label_hit = Some((el.id, layout.center));
+                                    break;
+                                }
+                            }
+                        }
+                        if let Some((id, center)) = label_hit {
+                            if let Some(el) = page.elements.iter().find(|e| e.id == id) {
+                                self.selection = Selection::Element(id);
+                                self.drag = Some(DragState {
+                                    element_id: id,
+                                    kind: DragKind::Label,
+                                    pointer_start: hover_pos.unwrap_or(rect.center()),
+                                    world_start: world,
+                                    orig_x: el.x,
+                                    orig_y: el.y,
+                                    orig_label_center: Some(center),
+                                    description: "Sposta etichetta",
+                                    before: self.project.clone(),
+                                    page: self.current_page,
+                                    selection: Selection::Element(id),
+                                    moved: false,
+                                });
+                            }
+                        } else {
+                            let hit = self.hit_test(world);
+                            self.selection = hit.clone();
+                            if let Selection::Element(id) = hit {
+                                if let Some(el) = page.elements.iter().find(|e| e.id == id) {
+                                    self.drag = Some(DragState {
+                                        element_id: id,
+                                        kind: DragKind::Element,
+                                        pointer_start: hover_pos.unwrap_or(rect.center()),
+                                        world_start: world,
+                                        orig_x: el.x,
+                                        orig_y: el.y,
+                                        orig_label_center: None,
+                                        description: "Sposta elemento",
+                                        before: self.project.clone(),
+                                        page: self.current_page,
+                                        selection: Selection::Element(id),
+                                        moved: false,
+                                    });
+                                }
+                            }
+                        }
+                    }
+                    Tool::Place(_) => self.place_at(world, shift),
+                    Tool::Wire => self.handle_wire_click(world, shift, double_clicked || clicked && false),
+                    Tool::Text => {
+                        let point = if self.snap_enabled {
+                            snap_grid(world, 5.0)
+                        } else {
+                            world
+                        };
+                        self.begin_undo("Aggiungi testo");
+                        let note = TextNote {
+                            id: 0,
+                            x: point[0],
+                            y: point[1],
+                            text: "Nota".to_string(),
+                            size: 2.6,
+                            bold: false,
+                        };
+                        let pi = self.current_page;
+                        if let Some(id) = self.project.add_text(pi, note) {
+                            self.selection = Selection::Text(id);
+                            self.dirty = true;
+                            self.tool = Tool::Select;
+                            self.status = "Testo inserito: modifica il contenuto nel pannello Proprietà".to_string();
+                        }
+                    }
+                }
+            }
+        }
+
+        // Dragging an element: live move with grid snap, undo snapshot on release.
+        let primary_down = ui.input(|i| i.pointer.button_down(egui::PointerButton::Primary));
+        if let Some(mut drag) = self.drag.take() {
+            if primary_down && !panning {
+                if let Some(world) = pointer_world {
+                    let screen_now = hover_pos.unwrap_or(drag.pointer_start);
+                    let moved_px = (screen_now - drag.pointer_start).length();
+                    if moved_px > 2.5 || drag.moved {
+                        drag.moved = true;
+                        match drag.kind {
+                            DragKind::Label => {
+                                if let Some(start_center) = drag.orig_label_center {
+                                    let mut cx = start_center[0] + (world[0] - drag.world_start[0]);
+                                    let mut cy = start_center[1] + (world[1] - drag.world_start[1]);
+                                    // Labels move independently from the grid; light 0.5 mm snap.
+                                    cx = (cx / 0.5).round() * 0.5;
+                                    cy = (cy / 0.5).round() * 0.5;
+                                    if let Some(page) = self.project.page_mut(drag.page) {
+                                        if let Some(el) = page.elements.iter_mut().find(|e| e.id == drag.element_id) {
+                                            el.label_offset = Some([cx - el.x, cy - el.y]);
+                                            self.dirty = true;
+                                            self.status = format!(
+                                                "Etichetta di {} spostata a x {:.1}, y {:.1} mm (trascinabile; ripristino da Proprietà)",
+                                                el.tag, cx, cy
+                                            );
+                                        }
+                                    }
+                                }
+                            }
+                            DragKind::Element => {
+                                let mut nx = drag.orig_x + (world[0] - drag.world_start[0]);
+                                let mut ny = drag.orig_y + (world[1] - drag.world_start[1]);
+                                if self.snap_enabled {
+                                    nx = (nx / 5.0).round() * 5.0;
+                                    ny = (ny / 5.0).round() * 5.0;
+                                }
+                                if let Some(page) = self.project.page_mut(drag.page) {
+                                    if let Some(el) = page.elements.iter_mut().find(|e| e.id == drag.element_id) {
+                                        el.x = nx;
+                                        el.y = ny;
+                                        self.dirty = true;
+                                        self.status = format!(
+                                            "{} spostato a x {:.1}, y {:.1} mm (i cavi collegati ai pin seguono)",
+                                            el.tag, el.x, el.y
+                                        );
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                self.drag = Some(drag);
+            } else {
+                if drag.moved {
+                    self.undo.push(crate::Snapshot {
+                        project: drag.before,
+                        page: drag.page,
+                        selection: drag.selection,
+                        description: drag.description,
+                    });
+                    if self.undo.len() > 80 {
+                        self.undo.remove(0);
+                    }
+                    self.redo.clear();
+                    self.last_edit_coalesce = None;
+                    self.dirty = true;
+                }
+            }
+        }
+        if panning && self.drag.is_some() {
+            self.drag = None;
+        }
+
+        // Selection overlay.
+        match self.selection.clone() {
+            Selection::Element(id) => {
+                if let Some(el) = page.elements.iter().find(|e| e.id == id) {
+                    if let Some(def) = symbols::symbol(&el.symbol) {
+                        let b = element_bounds(el, def.width, def.height);
+                        let sr = rect_to_screen(origin, scale, b).expand(3.0);
+                        painter.rect_stroke(
+                            sr,
+                            2.0,
+                            Stroke::new(1.6, accent),
+                            StrokeKind::Outside,
+                        );
+                        for corner in [
+                            sr.left_top(),
+                            sr.right_top(),
+                            sr.right_bottom(),
+                            sr.left_bottom(),
+                        ] {
+                            painter.rect_filled(
+                                Rect::from_center_size(corner, vec2(6.0, 6.0)),
+                                1.0,
+                                accent,
+                            );
+                        }
+                        if let Some(layout) = label_layouts.get(&el.id) {
+                            let lr = rect_to_screen(origin, scale, layout.rect);
+                            let stroke = Stroke::new(1.1, accent.gamma_multiply(0.75));
+                            let c = [lr.left_top(), lr.right_top(), lr.right_bottom(), lr.left_bottom()];
+                            for i in 0..4 {
+                                dashed_line(&painter, c[i], c[(i + 1) % 4], stroke, 4.0, 3.0);
+                            }
+                        }
+                    }
+                }
+            }
+            Selection::Wire(id) => {
+                if let Some(wire) = page.wires.iter().find(|w| w.id == id) {
+                    let pts = wire_path(&page, wire);
+                    let screen: Vec<Pos2> =
+                        pts.iter().map(|p| to_screen(origin, scale, *p)).collect();
+                    if screen.len() >= 2 {
+                        painter.add(egui::Shape::line(screen.clone(), Stroke::new(2.2, accent)));
+                        for p in screen {
+                            painter.circle_filled(p, 4.0, accent);
+                        }
+                    }
+                }
+            }
+            Selection::Text(id) => {
+                if let Some(note) = page.texts.iter().find(|t| t.id == id) {
+                    let lines: Vec<&str> = note.text.lines().collect();
+                    let max_chars =
+                        lines.iter().map(|l| l.chars().count()).max().unwrap_or(1) as f32;
+                    let width = (max_chars * note.size * 0.58).max(note.size * 2.0);
+                    let height = (lines.len().max(1) as f32 * note.size * 1.25).max(note.size * 1.2);
+                    let r = Rect::from_min_size(
+                        to_screen(origin, scale, [note.x, note.y - note.size * 0.7]),
+                        vec2(width * scale, height * scale),
+                    )
+                    .expand(2.0);
+                    painter.rect_stroke(r, 2.0, Stroke::new(1.5, accent), StrokeKind::Outside);
+                }
+            }
+            Selection::None => {}
+        }
+
+        // Page edge hint (small page label at bottom-left of sheet, outside frame).
+        let _ = RShape::Path {
+            pts: vec![],
+            closed: false,
+            fill: false,
+            dash: false,
+        };
+        let _ = draw_mode_helper(page.mode());
+        let _ = transform_point;
+    }
+}
+
+fn draw_mode_helper(mode: DrawMode) -> &'static str {
+    match mode {
+        DrawMode::SingleLine => "unifilare",
+        DrawMode::MultiLine => "multifilare",
+    }
+}
+
+fn paint_chip(painter: &egui::Painter, pos: Pos2, text: &str, palette: &crate::theme::Palette) {
+    let font = FontId::proportional(11.5);
+    let galley = painter.layout_no_wrap(text.to_string(), font, palette.text);
+    let pad = vec2(6.0, 3.0);
+    let mut rect = Rect::from_min_size(pos, galley.size() + pad * 2.0);
+    if let Some(clip) = painter.clip_rect().into() {
+        if rect.right() > clip.right() - 4.0 {
+            rect = rect.translate(vec2(clip.right() - 4.0 - rect.right(), 0.0));
+        }
+        if rect.bottom() > clip.bottom() - 4.0 {
+            rect = rect.translate(vec2(0.0, clip.bottom() - 4.0 - rect.bottom()));
+        }
+    }
+    painter.rect_filled(rect, 3.0, palette.raised);
+    painter.rect_stroke(
+        rect,
+        3.0,
+        Stroke::new(1.0, palette.border),
+        StrokeKind::Inside,
+    );
+    painter.galley(rect.min + pad, galley, palette.text);
+}

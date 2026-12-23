@@ -1,0 +1,1429 @@
+{
+  "format": "ecsch",
+  "version": 1,
+  "generator": "ElectCraft 0.1.0",
+  "project": {
+    "title": "Impianto elettrico appartamento",
+    "client": "Famiglia Rossi (esempio)",
+    "designer": "Studio Tecnico ElectCraft (esempio)",
+    "location": "Via Roma 12, Milano",
+    "date": "2026-12-23",
+    "revision": "A",
+    "description": "Esempio didattico di impianto civile: schema unifilare, multifilare, legenda e distinta.",
+    "pages": [
+      {
+        "id": 1,
+        "title": "Unifilare appartamento",
+        "kind": "unifilare",
+        "paper": "a2",
+        "landscape": true,
+        "revision": "A",
+        "description": "Distribuzione da contatore M1 (230 V): DG MTD 2P 32 A 30 mA tipo A, sbarra, 10 linee, SPD tipo 2 e dispersore di terra.",
+        "elements": [
+          {
+            "id": 2,
+            "symbol": "rete_bt",
+            "x": 72.0,
+            "y": 35.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "G1",
+            "label": "Rete BT 230 V · 50 Hz",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 3,
+            "symbol": "contatore",
+            "x": 72.0,
+            "y": 85.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "M1",
+            "label": "Contatore di scambio",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 4,
+            "symbol": "mtd_2p",
+            "x": 72.0,
+            "y": 140.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "Q0",
+            "label": "DG C32 2P 30mA A",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 5,
+            "symbol": "sbarra_bt",
+            "x": 297.0,
+            "y": 195.0,
+            "rotation": 0.0,
+            "scale_x": 9.0,
+            "scale_y": 1.0,
+            "tag": "SB",
+            "label": "",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 9,
+            "symbol": "spd_tipo2",
+            "x": 35.0,
+            "y": 250.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "F0",
+            "label": "SPD T2 275 V",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 10,
+            "symbol": "dispersore_terra",
+            "x": 35.0,
+            "y": 305.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "PE0",
+            "label": "Dispersore di terra",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 13,
+            "symbol": "magnetotermico_2p",
+            "x": 117.0,
+            "y": 255.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "Q1",
+            "label": "C16 2P · Luci",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 14,
+            "symbol": "lampada",
+            "x": 117.0,
+            "y": 315.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "L1",
+            "label": "6 punti luce LED",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 15,
+            "symbol": "mtd_2p",
+            "x": 162.0,
+            "y": 255.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "Q2",
+            "label": "C16 2P 30mA · Prese",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 16,
+            "symbol": "presa_16a",
+            "x": 162.0,
+            "y": 315.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "P1",
+            "label": "Prese 2P+T 16 A",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 17,
+            "symbol": "mtd_2p",
+            "x": 207.0,
+            "y": 255.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "Q3",
+            "label": "C10 2P 30mA · Bagno",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 18,
+            "symbol": "lampada_parete",
+            "x": 207.0,
+            "y": 315.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "L2",
+            "label": "Applique bagno IP44",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 19,
+            "symbol": "mtd_2p",
+            "x": 252.0,
+            "y": 255.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "Q4",
+            "label": "C16 2P 30mA · Lavatrice",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 20,
+            "symbol": "lavatrice",
+            "x": 252.0,
+            "y": 314.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "LV1",
+            "label": "Lavatrice 2 kW",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 21,
+            "symbol": "mtd_2p",
+            "x": 297.0,
+            "y": 255.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "Q5",
+            "label": "C16 2P 30mA · Clima",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 22,
+            "symbol": "condizionatore",
+            "x": 297.0,
+            "y": 314.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "AC1",
+            "label": "Split 3.5 kW",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 23,
+            "symbol": "mtd_2p",
+            "x": 342.0,
+            "y": 255.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "Q6",
+            "label": "C20 2P 30mA · Piano cottura",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 24,
+            "symbol": "piano_cottura",
+            "x": 342.0,
+            "y": 314.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "PC1",
+            "label": "Piano induzione 3.5 kW",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 25,
+            "symbol": "mtd_2p",
+            "x": 387.0,
+            "y": 255.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "Q7",
+            "label": "C16 2P 30mA · Boiler",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 26,
+            "symbol": "caldaia",
+            "x": 387.0,
+            "y": 314.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "B1",
+            "label": "Scaldabagno 1.5 kW",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 27,
+            "symbol": "mtd_2p",
+            "x": 432.0,
+            "y": 255.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "Q8",
+            "label": "C16 2P 30mA · Prese cucina",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 28,
+            "symbol": "presa_bipasso",
+            "x": 432.0,
+            "y": 315.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "P2",
+            "label": "Prese cucina 10/16 A",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 29,
+            "symbol": "magnetotermico_2p",
+            "x": 477.0,
+            "y": 255.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "Q9",
+            "label": "C10 2P · Luce cucina",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 30,
+            "symbol": "plafoniera",
+            "x": 477.0,
+            "y": 314.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "L3",
+            "label": "Plafoniera LED cucina",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 31,
+            "symbol": "mtd_2p",
+            "x": 522.0,
+            "y": 255.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "Q10",
+            "label": "C16 2P 30mA · Camera",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 32,
+            "symbol": "presa_16a",
+            "x": 522.0,
+            "y": 315.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "P3",
+            "label": "Prese camera letto",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          }
+        ],
+        "wires": [
+          {
+            "id": 6,
+            "from": {
+              "type": "pin",
+              "element": 2,
+              "pin": 0
+            },
+            "to": {
+              "type": "pin",
+              "element": 3,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 2,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 7,
+            "from": {
+              "type": "pin",
+              "element": 3,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 4,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 2,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 8,
+            "from": {
+              "type": "pin",
+              "element": 4,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 5,
+              "pin": 2
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 2,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 11,
+            "from": {
+              "type": "pin",
+              "element": 5,
+              "pin": 0
+            },
+            "to": {
+              "type": "pin",
+              "element": 9,
+              "pin": 0
+            },
+            "waypoints": [
+              [
+                27.0,
+                234.0
+              ]
+            ],
+            "kind": "pe",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 12,
+            "from": {
+              "type": "pin",
+              "element": 9,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 10,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "pe",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 33,
+            "from": {
+              "type": "pin",
+              "element": 5,
+              "pin": 3
+            },
+            "to": {
+              "type": "pin",
+              "element": 13,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 34,
+            "from": {
+              "type": "pin",
+              "element": 13,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 14,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 35,
+            "from": {
+              "type": "pin",
+              "element": 5,
+              "pin": 4
+            },
+            "to": {
+              "type": "pin",
+              "element": 15,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 36,
+            "from": {
+              "type": "pin",
+              "element": 15,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 16,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 37,
+            "from": {
+              "type": "pin",
+              "element": 5,
+              "pin": 5
+            },
+            "to": {
+              "type": "pin",
+              "element": 17,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 38,
+            "from": {
+              "type": "pin",
+              "element": 17,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 18,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 39,
+            "from": {
+              "type": "pin",
+              "element": 5,
+              "pin": 6
+            },
+            "to": {
+              "type": "pin",
+              "element": 19,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 40,
+            "from": {
+              "type": "pin",
+              "element": 19,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 20,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 41,
+            "from": {
+              "type": "pin",
+              "element": 5,
+              "pin": 7
+            },
+            "to": {
+              "type": "pin",
+              "element": 21,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 42,
+            "from": {
+              "type": "pin",
+              "element": 21,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 22,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 43,
+            "from": {
+              "type": "pin",
+              "element": 5,
+              "pin": 8
+            },
+            "to": {
+              "type": "pin",
+              "element": 23,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 44,
+            "from": {
+              "type": "pin",
+              "element": 23,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 24,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 45,
+            "from": {
+              "type": "pin",
+              "element": 5,
+              "pin": 9
+            },
+            "to": {
+              "type": "pin",
+              "element": 25,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 46,
+            "from": {
+              "type": "pin",
+              "element": 25,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 26,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 47,
+            "from": {
+              "type": "pin",
+              "element": 5,
+              "pin": 10
+            },
+            "to": {
+              "type": "pin",
+              "element": 27,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 48,
+            "from": {
+              "type": "pin",
+              "element": 27,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 28,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 49,
+            "from": {
+              "type": "pin",
+              "element": 5,
+              "pin": 11
+            },
+            "to": {
+              "type": "pin",
+              "element": 29,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 50,
+            "from": {
+              "type": "pin",
+              "element": 29,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 30,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 51,
+            "from": {
+              "type": "pin",
+              "element": 5,
+              "pin": 12
+            },
+            "to": {
+              "type": "pin",
+              "element": 31,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 52,
+            "from": {
+              "type": "pin",
+              "element": 31,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 32,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 3,
+            "sections": "",
+            "label": "",
+            "phases": []
+          }
+        ],
+        "texts": [
+          {
+            "id": 53,
+            "x": 18.0,
+            "y": 352.0,
+            "text": "Note di progetto (esempio didattico)",
+            "size": 2.6,
+            "bold": true
+          },
+          {
+            "id": 54,
+            "x": 18.0,
+            "y": 357.5,
+            "text": "Sezioni minime CEI 64-8: luce 1.5 mm², prese 2.5 mm²; ogni circuito protetto da MTD 30 mA tipo A.",
+            "size": 2.05,
+            "bold": false
+          },
+          {
+            "id": 55,
+            "x": 18.0,
+            "y": 362.0,
+            "text": "Verificare portata, caduta di tensione (3% luce / 5% altri) e coordinamento con Icc presunta.",
+            "size": 2.05,
+            "bold": false
+          },
+          {
+            "id": 56,
+            "x": 18.0,
+            "y": 366.5,
+            "text": "SPD tipo 2 nel quadro (CEI 64-8 sez. 443); impianto di terra TN-S con equipotenzialità.",
+            "size": 2.05,
+            "bold": false
+          },
+          {
+            "id": 57,
+            "x": 18.0,
+            "y": 371.0,
+            "text": "Le descrizioni (es. C16 2P · Luci) sono etichette indipendenti: trascinale sulla tavola per spostarle.",
+            "size": 2.05,
+            "bold": false
+          }
+        ]
+      },
+      {
+        "id": 58,
+        "title": "Multifilare · luce commutata e presa",
+        "kind": "multifilare",
+        "paper": "a3",
+        "landscape": true,
+        "revision": "A",
+        "description": "Schema multifilare didattico: comando luce da 3 punti (interruttore, deviatore, invertitore, deviatore) e presa 2P+T con conduttori L, N e PE separati.",
+        "elements": [
+          {
+            "id": 59,
+            "symbol": "morsetto",
+            "x": 40.0,
+            "y": 32.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "XL",
+            "label": "",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 60,
+            "symbol": "morsetto",
+            "x": 390.0,
+            "y": 32.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "XN",
+            "label": "",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 61,
+            "symbol": "interruttore_unipolare",
+            "x": 40.0,
+            "y": 78.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "S21",
+            "label": "Interruttore 1 via",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 62,
+            "symbol": "deviatore",
+            "x": 110.0,
+            "y": 110.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "S22",
+            "label": "Deviatore",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 63,
+            "symbol": "invertitore",
+            "x": 205.0,
+            "y": 110.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "S23",
+            "label": "Invertitore",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 64,
+            "symbol": "deviatore",
+            "x": 300.0,
+            "y": 110.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "S24",
+            "label": "Deviatore",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 65,
+            "symbol": "lampada",
+            "x": 390.0,
+            "y": 110.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "L21",
+            "label": "Punto luce",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 74,
+            "symbol": "morsetto",
+            "x": 40.0,
+            "y": 190.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "XL2",
+            "label": "",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 75,
+            "symbol": "morsetto",
+            "x": 120.0,
+            "y": 190.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "XN2",
+            "label": "",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 76,
+            "symbol": "morsetto",
+            "x": 80.0,
+            "y": 190.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "XPE2",
+            "label": "",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 77,
+            "symbol": "presa_16a",
+            "x": 80.0,
+            "y": 250.0,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "P21",
+            "label": "Presa 2P+T 16 A",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          }
+        ],
+        "wires": [
+          {
+            "id": 66,
+            "from": {
+              "type": "pin",
+              "element": 59,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 61,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "L",
+            "phases": []
+          },
+          {
+            "id": 67,
+            "from": {
+              "type": "pin",
+              "element": 61,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 62,
+              "pin": 0
+            },
+            "waypoints": [
+              [
+                40.0,
+                97.0
+              ]
+            ],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 68,
+            "from": {
+              "type": "pin",
+              "element": 62,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 63,
+              "pin": 0
+            },
+            "waypoints": [
+              [
+                104.72,
+                140.0
+              ],
+              [
+                188.0,
+                140.0
+              ],
+              [
+                188.0,
+                97.0
+              ]
+            ],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 69,
+            "from": {
+              "type": "pin",
+              "element": 62,
+              "pin": 2
+            },
+            "to": {
+              "type": "pin",
+              "element": 63,
+              "pin": 1
+            },
+            "waypoints": [
+              [
+                115.28,
+                148.0
+              ],
+              [
+                184.0,
+                148.0
+              ],
+              [
+                184.0,
+                88.0
+              ],
+              [
+                210.52,
+                88.0
+              ]
+            ],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 70,
+            "from": {
+              "type": "pin",
+              "element": 63,
+              "pin": 2
+            },
+            "to": {
+              "type": "pin",
+              "element": 64,
+              "pin": 2
+            },
+            "waypoints": [
+              [
+                199.48,
+                136.0
+              ],
+              [
+                305.28,
+                136.0
+              ]
+            ],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 71,
+            "from": {
+              "type": "pin",
+              "element": 63,
+              "pin": 3
+            },
+            "to": {
+              "type": "pin",
+              "element": 64,
+              "pin": 1
+            },
+            "waypoints": [
+              [
+                210.52,
+                144.0
+              ],
+              [
+                294.72,
+                144.0
+              ]
+            ],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 72,
+            "from": {
+              "type": "pin",
+              "element": 64,
+              "pin": 0
+            },
+            "to": {
+              "type": "pin",
+              "element": 65,
+              "pin": 0
+            },
+            "waypoints": [
+              [
+                300.0,
+                86.0
+              ],
+              [
+                390.0,
+                86.0
+              ]
+            ],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "",
+            "phases": []
+          },
+          {
+            "id": 73,
+            "from": {
+              "type": "pin",
+              "element": 65,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 60,
+              "pin": 1
+            },
+            "waypoints": [
+              [
+                390.0,
+                150.0
+              ],
+              [
+                402.0,
+                150.0
+              ],
+              [
+                402.0,
+                44.0
+              ]
+            ],
+            "kind": "neutral",
+            "conductors": 1,
+            "sections": "",
+            "label": "N",
+            "phases": []
+          },
+          {
+            "id": 78,
+            "from": {
+              "type": "pin",
+              "element": 74,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 77,
+              "pin": 0
+            },
+            "waypoints": [
+              [
+                40.0,
+                237.0
+              ]
+            ],
+            "kind": "ac",
+            "conductors": 1,
+            "sections": "",
+            "label": "L",
+            "phases": []
+          },
+          {
+            "id": 79,
+            "from": {
+              "type": "pin",
+              "element": 75,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 77,
+              "pin": 1
+            },
+            "waypoints": [
+              [
+                120.0,
+                270.0
+              ],
+              [
+                80.0,
+                270.0
+              ]
+            ],
+            "kind": "neutral",
+            "conductors": 1,
+            "sections": "",
+            "label": "N",
+            "phases": []
+          },
+          {
+            "id": 80,
+            "from": {
+              "type": "pin",
+              "element": 76,
+              "pin": 1
+            },
+            "to": {
+              "type": "pin",
+              "element": 77,
+              "pin": 2
+            },
+            "waypoints": [
+              [
+                80.0,
+                225.0
+              ],
+              [
+                108.0,
+                225.0
+              ],
+              [
+                108.0,
+                250.0
+              ]
+            ],
+            "kind": "pe",
+            "conductors": 1,
+            "sections": "",
+            "label": "PE",
+            "phases": []
+          }
+        ],
+        "texts": [
+          {
+            "id": 81,
+            "x": 18.0,
+            "y": 278.0,
+            "text": "Schema multifilare: ogni conduttore è disegnato separatamente; nel collegamento a 3 punti l'invertitore riceve e scambia le due vie.",
+            "size": 2.05,
+            "bold": false
+          }
+        ]
+      },
+      {
+        "id": 82,
+        "title": "Legenda simboli",
+        "kind": "legenda",
+        "paper": "a3",
+        "landscape": true,
+        "revision": "A",
+        "description": "Legenda generata automaticamente dai simboli utilizzati nelle tavole del progetto",
+        "elements": [],
+        "wires": [],
+        "texts": []
+      },
+      {
+        "id": 83,
+        "title": "Distinta componenti",
+        "kind": "distinta",
+        "paper": "a3",
+        "landscape": true,
+        "revision": "A",
+        "description": "Distinta componenti generata automaticamente dalle tavole del progetto",
+        "elements": [],
+        "wires": [],
+        "texts": []
+      }
+    ],
+    "next_id": 84,
+    "notes": ""
+  }
+}
