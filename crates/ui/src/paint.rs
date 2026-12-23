@@ -72,6 +72,13 @@ fn paint_polyline(
     }
 }
 
+/// Convert a sheet text size (millimetres) to screen pixels. Exports use the
+/// same millimetre size (SVG `font-size` in mm, PDF `size * PT_PER_MM`), so the
+/// conversion must be strictly linear in the zoom scale.
+fn sheet_text_px(size_mm: f32, scale: f32) -> f32 {
+    (size_mm * scale).max(0.1)
+}
+
 fn paint_text(
     painter: &Painter,
     pos: Pos2,
@@ -84,13 +91,17 @@ fn paint_text(
     if text.is_empty() {
         return;
     }
-    let size = size_px.max(4.0);
+    // Text must scale linearly with the sheet zoom, exactly like the vector
+    // geometry. Any minimum-pixel clamp would make labels stay oversized when
+    // zooming out and then jump when zooming back in.
+    let size = size_px.max(0.1);
     let font = FontId::new(size, FontFamily::Proportional);
     let align = align2(align);
     painter.text(pos, align, text, font.clone(), color);
     if bold {
-        // Slight double-strike gives a readable bold weight with default fonts.
-        painter.text(pos + vec2(0.45, 0.0), align, text, font, color);
+        // Slight double-strike gives a readable bold weight with default fonts;
+        // the offset scales with the glyph size so the weight stays consistent.
+        painter.text(pos + vec2(size * 0.022, 0.0), align, text, font, color);
     }
 }
 
@@ -190,7 +201,10 @@ pub fn paint_rendered(painter: &Painter, origin: Pos2, scale: f32, rendered: &Re
                 align,
                 bold,
             } => {
-                let px = (size * scale * 1.24).max(if *size < 2.6 { 6.0 } else { 4.0 });
+                // Sheet text size is in millimetres, the same unit used by
+                // SVG (`font-size`) and PDF (`size * PT_PER_MM`): multiply by
+                // the zoom scale only so the canvas matches print/export.
+                let px = sheet_text_px(*size, scale);
                 paint_text(painter, to_screen(at), text, px, *align, *bold, color);
             }
         }
@@ -287,7 +301,9 @@ fn paint_local_prim(
             size,
             align,
         } => {
-            let px = (size * scale * 1.2).max(6.0);
+            // Keep symbol previews/ghosts consistent with sheet text: the
+            // primitive size is already in millimetres scaled by `scale`.
+            let px = sheet_text_px(*size, scale);
             paint_text(painter, map(*at), text, px, *align, false, color);
         }
     }
@@ -314,5 +330,26 @@ pub fn paint_symbol_ghost(
     let map = |p: [f32; 2]| -> Pos2 { pos2(origin.x + p[0] * scale, origin.y + p[1] * scale) };
     for (prim, width) in world_prims {
         paint_local_prim(painter, &prim, &map, color, scale, width);
+    }
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::sheet_text_px;
+
+    #[test]
+    fn canvas_text_size_scales_linearly_with_zoom_and_matches_sheet_mm() {
+        // At 1 px/mm, a 2 mm text is 2 px; doubling the zoom doubles the font.
+        assert!((sheet_text_px(2.0, 1.0) - 2.0).abs() < 1e-6);
+        assert!((sheet_text_px(2.0, 2.0) - 4.0).abs() < 1e-6);
+        assert!((sheet_text_px(2.0, 5.0) - 10.0).abs() < 1e-6);
+        // Ratio between zoom levels is independent of text size (no clamping
+        // in the normal zoom range).
+        for size in [1.2f32, 2.2, 3.8, 10.0] {
+            let a = sheet_text_px(size, 0.5);
+            let b = sheet_text_px(size, 1.5);
+            assert!((b / a - 3.0).abs() < 1e-5, "non linear scaling for size {size}");
+        }
     }
 }
