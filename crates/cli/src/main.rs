@@ -7,6 +7,13 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use clap::{Parser, Subcommand, ValueEnum};
+
+macro_rules! outln {
+    ($($arg:tt)*) => {{
+        use std::io::Write;
+        let _ = writeln!(std::io::stdout(), $($arg)*);
+    }};
+}
 use electcraft_core::calc::{
     CircuitInput, ConductorMaterial, Curve, Insulation, InstallationMethod, LoadType, SourceMode,
     SystemType, calculate_circuit, format_result_it,
@@ -377,20 +384,20 @@ fn run(cli: Cli) -> Result<ExitCode, String> {
                     },
                     "validation": report,
                 });
-                println!("{}", serde_json::to_string_pretty(&v).unwrap());
+                outln!("{}", serde_json::to_string_pretty(&v).unwrap());
             } else {
-                println!("ElectCraft · {}", project.title);
+                outln!("ElectCraft · {}", project.title);
                 if !project.description.trim().is_empty() {
-                    println!("  {}", project.description);
+                    outln!("  {}", project.description);
                 }
-                println!(
+                outln!(
                     "  Committente: {} · Progettista: {} · Data: {} · Rev. {}",
                     if project.client.is_empty() { "—" } else { &project.client },
                     if project.designer.is_empty() { "—" } else { &project.designer },
                     if project.date.is_empty() { "—" } else { &project.date },
                     project.revision
                 );
-                println!(
+                outln!(
                     "  Tavole: {} · Elementi: {} · Fili: {} · Note: {} · Simboli distinti: {}",
                     stats.pages,
                     stats.elements,
@@ -400,7 +407,7 @@ fn run(cli: Cli) -> Result<ExitCode, String> {
                 );
                 for (i, page) in project.pages.iter().enumerate() {
                     let (w, h) = page.dimensions_mm();
-                    println!(
+                    outln!(
                         "  [{:>2}] {:<38} {:<20} {} {:.0}×{:.0} mm  · {} elem, {} fili",
                         i + 1,
                         page.title,
@@ -412,14 +419,14 @@ fn run(cli: Cli) -> Result<ExitCode, String> {
                         page.wires.len()
                     );
                 }
-                println!(
+                outln!(
                     "  Verifica: {} errori, {} avvisi, {} note",
                     report.errors(),
                     report.warnings(),
                     report.infos()
                 );
                 for d in &report.diagnostics {
-                    println!(
+                    outln!(
                         "    [{}]{} {}: {}",
                         d.severity.label_it(),
                         d.page.map(|p| format!(" tav.{p}")).unwrap_or_default(),
@@ -434,9 +441,9 @@ fn run(cli: Cli) -> Result<ExitCode, String> {
             let project = read_project(&file)?;
             let report = validate_project(&project);
             if json {
-                println!("{}", serde_json::to_string_pretty(&report).unwrap());
+                outln!("{}", serde_json::to_string_pretty(&report).unwrap());
             } else {
-                println!(
+                outln!(
                     "{}: {} errori, {} avvisi, {} note",
                     file.display(),
                     report.errors(),
@@ -444,7 +451,7 @@ fn run(cli: Cli) -> Result<ExitCode, String> {
                     report.infos()
                 );
                 for d in &report.diagnostics {
-                    println!(
+                    outln!(
                         "[{}]{} {}: {}",
                         d.severity.label_it(),
                         d.page.map(|p| format!(" tav.{p}")).unwrap_or_default(),
@@ -462,7 +469,7 @@ fn run(cli: Cli) -> Result<ExitCode, String> {
         Commands::New { out, sample } => {
             let project = make_project(&sample).unwrap()?;
             write_file(&out, project.to_ecsch().map_err(|e| e.to_string())?)?;
-            println!("Creato {} ({} tavole, modello {})", out.display(), project.pages.len(), sample);
+            outln!("Creato {} ({} tavole, modello {})", out.display(), project.pages.len(), sample);
             Ok(ExitCode::SUCCESS)
         }
         Commands::Examples { out_dir } => {
@@ -472,7 +479,7 @@ fn run(cli: Cli) -> Result<ExitCode, String> {
                 let path = out_dir.join(sample.file_name);
                 let data = sample.project.to_ecsch().map_err(|e| e.to_string())?;
                 write_file(&path, data)?;
-                println!(
+                outln!(
                     "{} · {} tavole · {} · {}",
                     path.display(),
                     sample.project.pages.len(),
@@ -497,7 +504,7 @@ fn run(cli: Cli) -> Result<ExitCode, String> {
                 let idx = n.saturating_sub(1);
                 let text = svg::page_to_svg(&project, idx, &opts);
                 write_file(&out, text)?;
-                println!("Esportata tavola {} in {}", n, out.display());
+                outln!("Esportata tavola {} in {}", n, out.display());
             } else if all || project.pages.len() > 1 && out.extension().is_none() {
                 fs::create_dir_all(&out)
                     .map_err(|e| format!("impossibile creare {}: {e}", out.display()))?;
@@ -506,11 +513,11 @@ fn run(cli: Cli) -> Result<ExitCode, String> {
                     let name = format!("tavola_{:02}.svg", i + 1);
                     write_file(&out.join(name), text)?;
                 }
-                println!("Esportate {} tavole SVG in {}", project.pages.len(), out.display());
+                outln!("Esportate {} tavole SVG in {}", project.pages.len(), out.display());
             } else {
                 let text = svg::page_to_svg(&project, 0, &opts);
                 write_file(&out, text)?;
-                println!("Esportata tavola 1 in {}", out.display());
+                outln!("Esportata tavola 1 in {}", out.display());
             }
             Ok(ExitCode::SUCCESS)
         }
@@ -529,7 +536,7 @@ fn run(cli: Cli) -> Result<ExitCode, String> {
                 pdf::project_to_pdf(&project, &opts)
             };
             write_file(&out, bytes)?;
-            println!("Esportato PDF in {}", out.display());
+            outln!("Esportato PDF in {}", out.display());
             Ok(ExitCode::SUCCESS)
         }
         Commands::ExportDxf {
@@ -547,7 +554,7 @@ fn run(cli: Cli) -> Result<ExitCode, String> {
                 dxf::project_to_dxf(&project, &opts)
             };
             write_file(&out, text)?;
-            println!("Esportato DXF in {}", out.display());
+            outln!("Esportato DXF in {}", out.display());
             Ok(ExitCode::SUCCESS)
         }
         Commands::Print {
@@ -581,7 +588,7 @@ fn run(cli: Cli) -> Result<ExitCode, String> {
             write_file(&path, &bytes)?;
             let copies = copies.max(1);
             if dry_run {
-                println!("PDF pronto per la stampa: {} ({} tavole, {} copie)", path.display(), if page.is_some() { 1 } else { project.pages.len() }, copies);
+                outln!("PDF pronto per la stampa: {} ({} tavole, {} copie)", path.display(), if page.is_some() { 1 } else { project.pages.len() }, copies);
                 return Ok(ExitCode::SUCCESS);
             }
             let mut lp = std::process::Command::new("lp");
@@ -592,7 +599,7 @@ fn run(cli: Cli) -> Result<ExitCode, String> {
             lp.arg(&path);
             match lp.output() {
                 Ok(o) if o.status.success() => {
-                    println!("Inviato a stampa con lp: {}", String::from_utf8_lossy(&o.stdout).trim());
+                    outln!("Inviato a stampa con lp: {}", String::from_utf8_lossy(&o.stdout).trim());
                     return Ok(ExitCode::SUCCESS);
                 }
                 Ok(o) => eprintln!("lp non riuscito: {}", String::from_utf8_lossy(&o.stderr).trim()),
@@ -606,7 +613,7 @@ fn run(cli: Cli) -> Result<ExitCode, String> {
             lpr.arg(&path);
             match lpr.output() {
                 Ok(o) if o.status.success() => {
-                    println!("Inviato a stampa con lpr ({copies} copie)");
+                    outln!("Inviato a stampa con lpr ({copies} copie)");
                     Ok(ExitCode::SUCCESS)
                 }
                 Ok(o) => Err(format!(
@@ -620,7 +627,7 @@ fn run(cli: Cli) -> Result<ExitCode, String> {
         Commands::ExportLibrary { out } => {
             let text = svg::library_catalog_svg();
             write_file(&out, text)?;
-            println!(
+            outln!(
                 "Catalogo simboli ({} simboli) esportato in {}",
                 symbols::symbols().len(),
                 out.display()
@@ -656,10 +663,10 @@ fn run(cli: Cli) -> Result<ExitCode, String> {
                         })
                     })
                     .collect();
-                println!("{}", serde_json::to_string_pretty(&v).unwrap());
+                outln!("{}", serde_json::to_string_pretty(&v).unwrap());
             } else {
                 for s in &defs {
-                    println!(
+                    outln!(
                         "{:<30} {:<36} {:<28} {}",
                         s.id,
                         s.name,
@@ -667,7 +674,7 @@ fn run(cli: Cli) -> Result<ExitCode, String> {
                         s.cei
                     );
                 }
-                println!("{} simboli", defs.len());
+                outln!("{} simboli", defs.len());
             }
             Ok(ExitCode::SUCCESS)
         }
@@ -679,7 +686,7 @@ fn run(cli: Cli) -> Result<ExitCode, String> {
                     "input": input,
                     "result": result,
                 });
-                println!("{}", serde_json::to_string_pretty(&v).unwrap());
+                outln!("{}", serde_json::to_string_pretty(&v).unwrap());
             } else {
                 print!("{}", format_result_it(&input, &result));
             }

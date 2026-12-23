@@ -94,7 +94,7 @@
             "id": 7,
             "symbol": "trasformatore",
             "x": 120.0,
-            "y": 262.0,
+            "y": 260.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -149,7 +149,7 @@
           {
             "id": 18,
             "symbol": "barra_terra",
-            "x": 48.0,
+            "x": 50.0,
             "y": 510.0,
             "rotation": 0.0,
             "scale_x": 1.0,
@@ -163,7 +163,7 @@
           {
             "id": 19,
             "symbol": "dispersore_terra",
-            "x": 48.0,
+            "x": 50.0,
             "y": 555.0,
             "rotation": 0.0,
             "scale_x": 1.0,
@@ -192,7 +192,7 @@
             "id": 24,
             "symbol": "quadro_elettrico",
             "x": 180.0,
-            "y": 512.0,
+            "y": 510.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -220,7 +220,7 @@
             "id": 28,
             "symbol": "avviatore_motore",
             "x": 240.0,
-            "y": 497.0,
+            "y": 495.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -234,7 +234,7 @@
             "id": 29,
             "symbol": "motore_trifase",
             "x": 240.0,
-            "y": 552.0,
+            "y": 550.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -262,7 +262,7 @@
             "id": 34,
             "symbol": "vfd",
             "x": 300.0,
-            "y": 497.0,
+            "y": 495.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -276,7 +276,7 @@
             "id": 35,
             "symbol": "motore_trifase",
             "x": 300.0,
-            "y": 552.0,
+            "y": 550.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -304,7 +304,7 @@
             "id": 40,
             "symbol": "quadro_elettrico",
             "x": 360.0,
-            "y": 512.0,
+            "y": 510.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -318,7 +318,7 @@
             "id": 43,
             "symbol": "mtd_4p",
             "x": 420.0,
-            "y": 457.0,
+            "y": 455.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -332,7 +332,7 @@
             "id": 44,
             "symbol": "presa_interbloccata",
             "x": 420.0,
-            "y": 517.0,
+            "y": 515.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -360,7 +360,7 @@
             "id": 48,
             "symbol": "ups",
             "x": 480.0,
-            "y": 497.0,
+            "y": 495.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -374,7 +374,7 @@
             "id": 49,
             "symbol": "carico_backup",
             "x": 480.0,
-            "y": 552.0,
+            "y": 550.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -402,7 +402,7 @@
             "id": 54,
             "symbol": "gruppo_rifasamento",
             "x": 540.0,
-            "y": 512.0,
+            "y": 510.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -430,7 +430,7 @@
             "id": 58,
             "symbol": "quadro_macchina",
             "x": 600.0,
-            "y": 512.0,
+            "y": 510.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -458,7 +458,7 @@
             "id": 62,
             "symbol": "presa_cee63",
             "x": 660.0,
-            "y": 512.0,
+            "y": 510.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -486,7 +486,7 @@
             "id": 66,
             "symbol": "quadro_elettrico",
             "x": 720.0,
-            "y": 512.0,
+            "y": 510.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -645,11 +645,11 @@
             },
             "waypoints": [
               [
-                48.0,
+                50.0,
                 410.0
               ],
               [
-                48.0,
+                50.0,
                 444.0
               ]
             ],
@@ -1183,7 +1183,7 @@
             "id": 74,
             "symbol": "morsetto",
             "x": 70.0,
-            "y": 28.0,
+            "y": 30.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -1197,7 +1197,7 @@
             "id": 75,
             "symbol": "morsetto",
             "x": 100.0,
-            "y": 28.0,
+            "y": 30.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -1211,7 +1211,7 @@
             "id": 76,
             "symbol": "morsetto",
             "x": 130.0,
-            "y": 28.0,
+            "y": 30.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -1267,7 +1267,7 @@
             "id": 80,
             "symbol": "motore_trifase",
             "x": 100.0,
-            "y": 262.0,
+            "y": 260.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -1281,7 +1281,7 @@
             "id": 81,
             "symbol": "collegamento_terra",
             "x": 170.0,
-            "y": 262.0,
+            "y": 260.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -1308,7 +1308,7 @@
           {
             "id": 96,
             "symbol": "morsetto",
-            "x": 378.0,
+            "x": 380.0,
             "y": 30.0,
             "rotation": 0.0,
             "scale_x": 1.0,
@@ -1323,7 +1323,7 @@
             "id": 97,
             "symbol": "fusibile_1p",
             "x": 240.0,
-            "y": 72.0,
+            "y": 70.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -1337,7 +1337,7 @@
             "id": 98,
             "symbol": "pulsante_nc",
             "x": 240.0,
-            "y": 112.0,
+            "y": 110.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -1351,7 +1351,7 @@
             "id": 99,
             "symbol": "pulsante_na",
             "x": 240.0,
-            "y": 148.0,
+            "y": 150.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -1365,7 +1365,7 @@
             "id": 100,
             "symbol": "contatto_nc",
             "x": 240.0,
-            "y": 184.0,
+            "y": 185.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -1393,7 +1393,7 @@
             "id": 102,
             "symbol": "contatto_na",
             "x": 320.0,
-            "y": 148.0,
+            "y": 150.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -1684,11 +1684,11 @@
             "waypoints": [
               [
                 170.0,
-                277.0
+                275.0
               ],
               [
                 170.0,
-                249.0
+                247.0
               ]
             ],
             "kind": "pe",
@@ -1810,11 +1810,11 @@
                 237.0
               ],
               [
-                378.0,
+                380.0,
                 237.0
               ],
               [
-                378.0,
+                380.0,
                 42.0
               ]
             ],
@@ -1839,15 +1839,15 @@
             "waypoints": [
               [
                 320.0,
-                126.0
+                128.0
               ],
               [
                 240.0,
-                126.0
+                128.0
               ],
               [
                 240.0,
-                135.0
+                137.0
               ]
             ],
             "kind": "control",
@@ -1871,15 +1871,15 @@
             "waypoints": [
               [
                 320.0,
-                168.0
+                166.0
               ],
               [
                 240.0,
-                168.0
+                166.0
               ],
               [
                 240.0,
-                161.0
+                163.0
               ]
             ],
             "kind": "control",
@@ -1937,7 +1937,7 @@
             "id": 116,
             "symbol": "morsetto",
             "x": 85.0,
-            "y": 26.0,
+            "y": 25.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -1951,7 +1951,7 @@
             "id": 117,
             "symbol": "morsetto",
             "x": 120.0,
-            "y": 26.0,
+            "y": 25.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -1965,7 +1965,7 @@
             "id": 118,
             "symbol": "morsetto",
             "x": 155.0,
-            "y": 26.0,
+            "y": 25.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -1979,7 +1979,7 @@
             "id": 119,
             "symbol": "magnetotermico_3p",
             "x": 120.0,
-            "y": 78.0,
+            "y": 80.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -2105,7 +2105,7 @@
             "id": 147,
             "symbol": "pulsante_nc",
             "x": 260.0,
-            "y": 108.0,
+            "y": 110.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -2147,7 +2147,7 @@
             "id": 150,
             "symbol": "contatto_nc",
             "x": 260.0,
-            "y": 181.0,
+            "y": 180.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -2161,7 +2161,7 @@
             "id": 151,
             "symbol": "contatto_nc",
             "x": 340.0,
-            "y": 181.0,
+            "y": 180.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -2175,7 +2175,7 @@
             "id": 152,
             "symbol": "bobina_contattore",
             "x": 260.0,
-            "y": 219.0,
+            "y": 220.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -2189,7 +2189,7 @@
             "id": 153,
             "symbol": "bobina_contattore",
             "x": 340.0,
-            "y": 219.0,
+            "y": 220.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -2971,7 +2971,7 @@
             "id": 166,
             "symbol": "hmi",
             "x": 200.0,
-            "y": 38.0,
+            "y": 40.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -2985,7 +2985,7 @@
             "id": 167,
             "symbol": "plc",
             "x": 200.0,
-            "y": 92.0,
+            "y": 90.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -2999,7 +2999,7 @@
             "id": 168,
             "symbol": "modulo_io",
             "x": 330.0,
-            "y": 92.0,
+            "y": 90.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -3013,7 +3013,7 @@
             "id": 169,
             "symbol": "bus_campo",
             "x": 250.0,
-            "y": 152.0,
+            "y": 150.0,
             "rotation": 0.0,
             "scale_x": 7.0,
             "scale_y": 1.0,
@@ -3152,11 +3152,11 @@
             "waypoints": [
               [
                 60.0,
-                118.0
+                116.0
               ],
               [
                 200.0,
-                118.0
+                116.0
               ]
             ],
             "kind": "dc_plus",
@@ -3250,7 +3250,7 @@
             "to": {
               "type": "point",
               "x": 110.0,
-              "y": 152.0
+              "y": 150.0
             },
             "waypoints": [],
             "kind": "signal",
@@ -3269,7 +3269,7 @@
             "to": {
               "type": "point",
               "x": 150.0,
-              "y": 152.0
+              "y": 150.0
             },
             "waypoints": [],
             "kind": "signal",
@@ -3288,7 +3288,7 @@
             "to": {
               "type": "point",
               "x": 190.0,
-              "y": 152.0
+              "y": 150.0
             },
             "waypoints": [],
             "kind": "signal",
@@ -3307,7 +3307,7 @@
             "to": {
               "type": "point",
               "x": 230.0,
-              "y": 152.0
+              "y": 150.0
             },
             "waypoints": [],
             "kind": "signal",
@@ -3326,7 +3326,7 @@
             "to": {
               "type": "point",
               "x": 270.0,
-              "y": 152.0
+              "y": 150.0
             },
             "waypoints": [],
             "kind": "signal",
@@ -3345,7 +3345,7 @@
             "to": {
               "type": "point",
               "x": 310.0,
-              "y": 152.0
+              "y": 150.0
             },
             "waypoints": [],
             "kind": "signal",
@@ -3364,7 +3364,7 @@
             "to": {
               "type": "point",
               "x": 350.0,
-              "y": 152.0
+              "y": 150.0
             },
             "waypoints": [],
             "kind": "signal",
@@ -3383,7 +3383,7 @@
             "to": {
               "type": "point",
               "x": 390.0,
-              "y": 152.0
+              "y": 150.0
             },
             "waypoints": [],
             "kind": "signal",
@@ -3397,7 +3397,7 @@
           {
             "id": 190,
             "x": 250.0,
-            "y": 178.0,
+            "y": 176.0,
             "text": "Bus di campo / I/O 24 V DC — gli strumenti di campo sono collegati al bus (schema funzionale, non cablaggio di potenza).",
             "size": 2.05,
             "bold": false

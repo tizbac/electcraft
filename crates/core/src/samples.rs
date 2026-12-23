@@ -146,11 +146,11 @@ fn progetto_civile() -> Project {
         "Distribuzione da contatore M1 (230 V): DG MTD 2P 32 A 30 mA tipo A, sbarra, 10 linee, SPD tipo 2 e dispersore di terra."
             .to_string();
 
-    let g1 = add(&mut p, pi, "rete_bt", "G1", "Rete BT 230 V · 50 Hz", 72.0, 35.0);
-    let m1 = add(&mut p, pi, "contatore", "M1", "Contatore di scambio", 72.0, 85.0);
-    let q0 = add(&mut p, pi, "mtd_2p", "Q0", "DG C32 2P 30mA A", 72.0, 140.0);
-    // Busbar width 540 mm (scale x 9): 11 taps, spacing 45 mm.
-    let sb = add_scaled(&mut p, pi, "sbarra_bt", "SB", "", 297.0, 195.0, 9.0, 1.0);
+    let g1 = add(&mut p, pi, "rete_bt", "G1", "Rete BT 230 V · 50 Hz", 75.0, 35.0);
+    let m1 = add(&mut p, pi, "contatore", "M1", "Contatore di scambio", 75.0, 85.0);
+    let q0 = add(&mut p, pi, "mtd_2p", "Q0", "DG C32 2P 30mA A", 75.0, 140.0);
+    // Busbar width 540 mm (scale x 9): taps at 75 + 45*n, all on the 5 mm grid.
+    let sb = add_scaled(&mut p, pi, "sbarra_bt", "SB", "", 300.0, 195.0, 9.0, 1.0);
     wire(&mut p, pi, ep_pin(g1, 0), ep_pin(m1, 0), WireKind::Ac, 2, "", "", vec![]);
     wire(&mut p, pi, ep_pin(m1, 1), ep_pin(q0, 0), WireKind::Ac, 2, "", "", vec![]);
     wire(&mut p, pi, ep_pin(q0, 1), ep_pin(sb, 2), WireKind::Ac, 2, "", "", vec![]);
@@ -162,11 +162,13 @@ fn progetto_civile() -> Project {
     );
     wire(
         &mut p, pi, ep_pin(sb, 0), ep_pin(spd, 0), WireKind::Pe, 1, "", "",
-        vec![[27.0, 234.0]],
+        vec![[30.0, 234.0]],
     );
     wire(&mut p, pi, ep_pin(spd, 1), ep_pin(disp, 0), WireKind::Pe, 1, "", "", vec![]);
 
-    let branch_x = [117.0f32, 162.0, 207.0, 252.0, 297.0, 342.0, 387.0, 432.0, 477.0, 522.0];
+    let branch_x = [
+        120.0f32, 165.0, 210.0, 255.0, 300.0, 345.0, 390.0, 435.0, 480.0, 525.0,
+    ];
     let branches: [(u64, u64); 10] = [
         (
             add(&mut p, pi, "magnetotermico_2p", "Q1", "C16 2P · Luci", branch_x[0], 255.0),
@@ -182,19 +184,19 @@ fn progetto_civile() -> Project {
         ),
         (
             add(&mut p, pi, "mtd_2p", "Q4", "C16 2P 30mA · Lavatrice", branch_x[3], 255.0),
-            add(&mut p, pi, "lavatrice", "LV1", "Lavatrice 2 kW", branch_x[3], 314.0),
+            add(&mut p, pi, "lavatrice", "LV1", "Lavatrice 2 kW", branch_x[3], 315.0),
         ),
         (
             add(&mut p, pi, "mtd_2p", "Q5", "C16 2P 30mA · Clima", branch_x[4], 255.0),
-            add(&mut p, pi, "condizionatore", "AC1", "Split 3.5 kW", branch_x[4], 314.0),
+            add(&mut p, pi, "condizionatore", "AC1", "Split 3.5 kW", branch_x[4], 315.0),
         ),
         (
             add(&mut p, pi, "mtd_2p", "Q6", "C20 2P 30mA · Piano cottura", branch_x[5], 255.0),
-            add(&mut p, pi, "piano_cottura", "PC1", "Piano induzione 3.5 kW", branch_x[5], 314.0),
+            add(&mut p, pi, "piano_cottura", "PC1", "Piano induzione 3.5 kW", branch_x[5], 315.0),
         ),
         (
             add(&mut p, pi, "mtd_2p", "Q7", "C16 2P 30mA · Boiler", branch_x[6], 255.0),
-            add(&mut p, pi, "caldaia", "B1", "Scaldabagno 1.5 kW", branch_x[6], 314.0),
+            add(&mut p, pi, "caldaia", "B1", "Scaldabagno 1.5 kW", branch_x[6], 315.0),
         ),
         (
             add(&mut p, pi, "mtd_2p", "Q8", "C16 2P 30mA · Prese cucina", branch_x[7], 255.0),
@@ -202,7 +204,7 @@ fn progetto_civile() -> Project {
         ),
         (
             add(&mut p, pi, "magnetotermico_2p", "Q9", "C10 2P · Luce cucina", branch_x[8], 255.0),
-            add(&mut p, pi, "plafoniera", "L3", "Plafoniera LED cucina", branch_x[8], 314.0),
+            add(&mut p, pi, "plafoniera", "L3", "Plafoniera LED cucina", branch_x[8], 315.0),
         ),
         (
             add(&mut p, pi, "mtd_2p", "Q10", "C16 2P 30mA · Camera", branch_x[9], 255.0),
@@ -249,9 +251,9 @@ fn progetto_civile() -> Project {
         "Schema multifilare didattico: comando luce da 3 punti (interruttore, deviatore, invertitore, deviatore) e presa 2P+T con conduttori L, N e PE separati."
             .to_string();
 
-    let xl = add(&mut p, pi, "morsetto", "XL", "", 40.0, 32.0);
-    let xn = add(&mut p, pi, "morsetto", "XN", "", 390.0, 32.0);
-    let s21 = add(&mut p, pi, "interruttore_unipolare", "S21", "Interruttore 1 via", 40.0, 78.0);
+    let xl = add(&mut p, pi, "morsetto", "XL", "", 40.0, 30.0);
+    let xn = add(&mut p, pi, "morsetto", "XN", "", 390.0, 30.0);
+    let s21 = add(&mut p, pi, "interruttore_unipolare", "S21", "Interruttore 1 via", 40.0, 80.0);
     let s22 = add(&mut p, pi, "deviatore", "S22", "Deviatore", 110.0, 110.0);
     let s23 = add(&mut p, pi, "invertitore", "S23", "Invertitore", 205.0, 110.0);
     let s24 = add(&mut p, pi, "deviatore", "S24", "Deviatore", 300.0, 110.0);
@@ -342,7 +344,7 @@ fn progetto_industriale() -> Project {
     let q1 = add(&mut p, pi, "interruttore_mt", "Q1", "Interruttore MT 20 kV 630 A · 25 kA", 120.0, 130.0);
     let ta1 = add(&mut p, pi, "trasformatore_ta", "TA1", "TA 100/5 A · misura", 120.0, 175.0);
     let tv1 = add(&mut p, pi, "trasformatore_tv", "TV1", "TV 20/0.1 kV", 120.0, 215.0);
-    let t1 = add(&mut p, pi, "trasformatore", "T1", "630 kVA · 20/0.4 kV · uk 6% · DYn11", 120.0, 262.0);
+    let t1 = add(&mut p, pi, "trasformatore", "T1", "630 kVA · 20/0.4 kV · uk 6% · DYn11", 120.0, 260.0);
     let q0 = add(&mut p, pi, "acb_3p", "Q0", "ACB 2000 A · Icu 50 kA · relettronico LSI", 120.0, 320.0);
     let sb = add_scaled(&mut p, pi, "sbarra_bt", "SB1", "", 420.0, 410.0, 12.0, 1.0);
 
@@ -356,69 +358,69 @@ fn progetto_industriale() -> Project {
 
     // SPD tipo 1+2 + barra di terra + dispersore
     let spd = add(&mut p, pi, "spd_tipo12", "F0", "SPD T1+2 · 25 kA", 50.0, 460.0);
-    let pe1 = add(&mut p, pi, "barra_terra", "PE1", "Barra equipotenziale", 48.0, 510.0);
-    let pe2 = add(&mut p, pi, "dispersore_terra", "PE2", "Dispersore di terra", 48.0, 555.0);
+    let pe1 = add(&mut p, pi, "barra_terra", "PE1", "Barra equipotenziale", 50.0, 510.0);
+    let pe2 = add(&mut p, pi, "dispersore_terra", "PE2", "Dispersore di terra", 50.0, 555.0);
     wire(
         &mut p, pi, ep_pin(sb, 0), ep_pin(spd, 0), WireKind::Pe, 1, "", "",
-        vec![[48.0, 410.0], [48.0, 444.0]],
+        vec![[50.0, 410.0], [50.0, 444.0]],
     );
     wire(&mut p, pi, ep_pin(spd, 1), ep_pin(pe1, 0), WireKind::Pe, 1, "", "", vec![]);
     wire(&mut p, pi, ep_pin(pe1, 1), ep_pin(pe2, 0), WireKind::Pe, 1, "", "", vec![]);
 
     // 10 partenze dai tap 1..10 (x = 180, 240, ... 720)
     let q11 = add(&mut p, pi, "mccb_3p", "Q11", "MCCB 3P 250 A · 36 kA", 180.0, 455.0);
-    let qp1 = add(&mut p, pi, "quadro_elettrico", "QP1", "Sottoquadro produzione", 180.0, 512.0);
+    let qp1 = add(&mut p, pi, "quadro_elettrico", "QP1", "Sottoquadro produzione", 180.0, 510.0);
     wire(&mut p, pi, ep_pin(sb, 3), ep_pin(q11, 0), WireKind::Ac, 3, "", "", vec![]);
     wire(&mut p, pi, ep_pin(q11, 1), ep_pin(qp1, 0), WireKind::Ac, 3, "3x(3x95)+95", "Linea QP1", vec![]);
 
     let q12 = add(&mut p, pi, "mccb_3p", "Q12", "MCCB 3P 160 A · 36 kA", 240.0, 445.0);
-    let qm1 = add(&mut p, pi, "avviatore_motore", "QM1", "Avviatore diretto 90 kW", 240.0, 497.0);
-    let m1 = add(&mut p, pi, "motore_trifase", "M1", "Motore 90 kW · 400 V", 240.0, 552.0);
+    let qm1 = add(&mut p, pi, "avviatore_motore", "QM1", "Avviatore diretto 90 kW", 240.0, 495.0);
+    let m1 = add(&mut p, pi, "motore_trifase", "M1", "Motore 90 kW · 400 V", 240.0, 550.0);
     wire(&mut p, pi, ep_pin(sb, 4), ep_pin(q12, 0), WireKind::Ac, 3, "", "", vec![]);
     wire(&mut p, pi, ep_pin(q12, 1), ep_pin(qm1, 0), WireKind::Ac, 3, "", "", vec![]);
     wire(&mut p, pi, ep_pin(qm1, 1), ep_pin(m1, 0), WireKind::Ac, 3, "3x50", "M1", vec![]);
 
     let q13 = add(&mut p, pi, "mccb_3p", "Q13", "MCCB 3P 125 A · 36 kA", 300.0, 445.0);
-    let u1 = add(&mut p, pi, "vfd", "U1", "VFD 45 kW · 400 V", 300.0, 497.0);
-    let m2 = add(&mut p, pi, "motore_trifase", "M2", "Motore 45 kW · 400 V", 300.0, 552.0);
+    let u1 = add(&mut p, pi, "vfd", "U1", "VFD 45 kW · 400 V", 300.0, 495.0);
+    let m2 = add(&mut p, pi, "motore_trifase", "M2", "Motore 45 kW · 400 V", 300.0, 550.0);
     wire(&mut p, pi, ep_pin(sb, 5), ep_pin(q13, 0), WireKind::Ac, 3, "", "", vec![]);
     wire(&mut p, pi, ep_pin(q13, 1), ep_pin(u1, 0), WireKind::Ac, 3, "", "", vec![]);
     wire(&mut p, pi, ep_pin(u1, 1), ep_pin(m2, 0), WireKind::Ac, 3, "3x35", "M2", vec![]);
 
     let q14 = add(&mut p, pi, "mccb_4p", "Q14", "MCCB 4P 100 A · 36 kA", 360.0, 455.0);
-    let ql1 = add(&mut p, pi, "quadro_elettrico", "QL1", "Quadro luci e ausiliari", 360.0, 512.0);
+    let ql1 = add(&mut p, pi, "quadro_elettrico", "QL1", "Quadro luci e ausiliari", 360.0, 510.0);
     wire(&mut p, pi, ep_pin(sb, 6), ep_pin(q14, 0), WireKind::Ac, 3, "", "", vec![]);
     wire(&mut p, pi, ep_pin(q14, 1), ep_pin(ql1, 0), WireKind::Ac, 3, "5G35", "Linea QL1", vec![]);
 
-    let q15 = add(&mut p, pi, "mtd_4p", "Q15", "MTD 4P 63 A 300 mA tipo A", 420.0, 457.0);
-    let p1 = add(&mut p, pi, "presa_interbloccata", "P1", "Presa interbloccata 3P+N+T 63 A", 420.0, 517.0);
+    let q15 = add(&mut p, pi, "mtd_4p", "Q15", "MTD 4P 63 A 300 mA tipo A", 420.0, 455.0);
+    let p1 = add(&mut p, pi, "presa_interbloccata", "P1", "Presa interbloccata 3P+N+T 63 A", 420.0, 515.0);
     wire(&mut p, pi, ep_pin(sb, 7), ep_pin(q15, 0), WireKind::Ac, 3, "", "", vec![]);
     wire(&mut p, pi, ep_pin(q15, 1), ep_pin(p1, 0), WireKind::Ac, 3, "5G16", "Presa P1", vec![]);
 
     let q16 = add(&mut p, pi, "mccb_4p", "Q16", "MCCB 4P 125 A · 36 kA", 480.0, 445.0);
-    let ups1 = add(&mut p, pi, "ups", "UPS1", "UPS 20 kVA · 15 min", 480.0, 497.0);
-    let qb1 = add(&mut p, pi, "carico_backup", "QB1", "Carichi critici", 480.0, 552.0);
+    let ups1 = add(&mut p, pi, "ups", "UPS1", "UPS 20 kVA · 15 min", 480.0, 495.0);
+    let qb1 = add(&mut p, pi, "carico_backup", "QB1", "Carichi critici", 480.0, 550.0);
     wire(&mut p, pi, ep_pin(sb, 8), ep_pin(q16, 0), WireKind::Ac, 3, "", "", vec![]);
     wire(&mut p, pi, ep_pin(q16, 1), ep_pin(ups1, 0), WireKind::Ac, 3, "5G25", "UPS1", vec![]);
     wire(&mut p, pi, ep_pin(ups1, 1), ep_pin(qb1, 0), WireKind::Ac, 3, "", "Carichi critici", vec![]);
 
     let q17 = add(&mut p, pi, "mccb_3p", "Q17", "MCCB 3P 160 A · 36 kA", 540.0, 455.0);
-    let c1 = add(&mut p, pi, "gruppo_rifasamento", "C1", "Rifasamento 75 kvar", 540.0, 512.0);
+    let c1 = add(&mut p, pi, "gruppo_rifasamento", "C1", "Rifasamento 75 kvar", 540.0, 510.0);
     wire(&mut p, pi, ep_pin(sb, 9), ep_pin(q17, 0), WireKind::Ac, 3, "", "", vec![]);
     wire(&mut p, pi, ep_pin(q17, 1), ep_pin(c1, 0), WireKind::Ac, 3, "3x95", "Rifasamento", vec![]);
 
     let q18 = add(&mut p, pi, "mccb_3p", "Q18", "MCCB 3P 160 A · 36 kA", 600.0, 455.0);
-    let qm2 = add(&mut p, pi, "quadro_macchina", "QM2", "Quadro macchina linea 3", 600.0, 512.0);
+    let qm2 = add(&mut p, pi, "quadro_macchina", "QM2", "Quadro macchina linea 3", 600.0, 510.0);
     wire(&mut p, pi, ep_pin(sb, 10), ep_pin(q18, 0), WireKind::Ac, 3, "", "", vec![]);
     wire(&mut p, pi, ep_pin(q18, 1), ep_pin(qm2, 0), WireKind::Ac, 3, "3x70", "Linea QM2", vec![]);
 
     let q19 = add(&mut p, pi, "mccb_3p", "Q19", "MCCB 3P 100 A · 36 kA", 660.0, 455.0);
-    let p2 = add(&mut p, pi, "presa_cee63", "P2", "Presa CEE 63 A", 660.0, 512.0);
+    let p2 = add(&mut p, pi, "presa_cee63", "P2", "Presa CEE 63 A", 660.0, 510.0);
     wire(&mut p, pi, ep_pin(sb, 11), ep_pin(q19, 0), WireKind::Ac, 3, "", "", vec![]);
     wire(&mut p, pi, ep_pin(q19, 1), ep_pin(p2, 0), WireKind::Ac, 3, "5G16", "Presa P2", vec![]);
 
     let q20 = add(&mut p, pi, "mccb_3p", "Q20", "MCCB 3P 50 A · 36 kA", 720.0, 455.0);
-    let qs2 = add(&mut p, pi, "quadro_elettrico", "QS2", "Servizi ausiliari", 720.0, 512.0);
+    let qs2 = add(&mut p, pi, "quadro_elettrico", "QS2", "Servizi ausiliari", 720.0, 510.0);
     wire(&mut p, pi, ep_pin(sb, 12), ep_pin(q20, 0), WireKind::Ac, 3, "", "", vec![]);
     wire(&mut p, pi, ep_pin(q20, 1), ep_pin(qs2, 0), WireKind::Ac, 3, "5G10", "Servizi ausiliari", vec![]);
 
@@ -442,14 +444,14 @@ fn progetto_industriale() -> Project {
     // ---- Pagina 2: multifilare avvio diretto motore (A3) ----
     let pi = p.add_page("Multifilare · avvio diretto motore", PageKind::Multifilare);
     p.page_mut(pi).unwrap().description = "Circuito di potenza trifase (L1-L2-L3) e circuito di comando 230 V con arresto, marcia, autoritenuta e consenso termico.".to_string();
-    let l1 = add(&mut p, pi, "morsetto", "L1", "", 70.0, 28.0);
-    let l2 = add(&mut p, pi, "morsetto", "L2", "", 100.0, 28.0);
-    let l3 = add(&mut p, pi, "morsetto", "L3", "", 130.0, 28.0);
+    let l1 = add(&mut p, pi, "morsetto", "L1", "", 70.0, 30.0);
+    let l2 = add(&mut p, pi, "morsetto", "L2", "", 100.0, 30.0);
+    let l3 = add(&mut p, pi, "morsetto", "L3", "", 130.0, 30.0);
     let q101 = add(&mut p, pi, "magnetotermico_3p", "Q101", "C40 3P · 10 kA", 100.0, 95.0);
     let km101 = add(&mut p, pi, "contattore_3p", "KM101", "Contattore 3P 40 A", 100.0, 155.0);
     let f101 = add(&mut p, pi, "rele_termico", "F101", "Relè termico 40 A · taratura 32 A", 100.0, 215.0);
-    let m101 = add(&mut p, pi, "motore_trifase", "M101", "Motore 18.5 kW · 400 V", 100.0, 262.0);
-    let pe101 = add(&mut p, pi, "collegamento_terra", "PE101", "", 170.0, 262.0);
+    let m101 = add(&mut p, pi, "motore_trifase", "M101", "Motore 18.5 kW · 400 V", 100.0, 260.0);
+    let pe101 = add(&mut p, pi, "collegamento_terra", "PE101", "", 170.0, 260.0);
 
     // L1/L2/L3 -> Q101 top pins (0,1,2 at x=92,100,108, y=80)
     wire(&mut p, pi, ep_pin(l1, 1), ep_pin(q101, 0), WireKind::Ac, 1, "", "L1", vec![[70.0, 64.0], [92.0, 64.0]]);
@@ -465,18 +467,18 @@ fn progetto_industriale() -> Project {
     wire(&mut p, pi, ep_pin(f101, 5), ep_pin(m101, 2), WireKind::Ac, 1, "", "", vec![[108.0, 240.0], [105.0, 240.0]]);
     wire(
         &mut p, pi, ep_pin(m101, 3), ep_pin(pe101, 0), WireKind::Pe, 1, "", "PE",
-        vec![[170.0, 277.0], [170.0, 249.0]],
+        vec![[170.0, 275.0], [170.0, 247.0]],
     );
 
     // Control circuit (right side above title block)
     let xl = add(&mut p, pi, "morsetto", "XL101", "", 240.0, 30.0);
-    let xn = add(&mut p, pi, "morsetto", "XN101", "", 378.0, 30.0);
-    let f102 = add(&mut p, pi, "fusibile_1p", "F102", "6 A gG", 240.0, 72.0);
-    let sb101 = add(&mut p, pi, "pulsante_nc", "SB101", "Arresto NC", 240.0, 112.0);
-    let sb102 = add(&mut p, pi, "pulsante_na", "SB102", "Marcia NA", 240.0, 148.0);
-    let f103 = add(&mut p, pi, "contatto_nc", "F101", "95-96 · Consenso termico", 240.0, 184.0);
+    let xn = add(&mut p, pi, "morsetto", "XN101", "", 380.0, 30.0);
+    let f102 = add(&mut p, pi, "fusibile_1p", "F102", "6 A gG", 240.0, 70.0);
+    let sb101 = add(&mut p, pi, "pulsante_nc", "SB101", "Arresto NC", 240.0, 110.0);
+    let sb102 = add(&mut p, pi, "pulsante_na", "SB102", "Marcia NA", 240.0, 150.0);
+    let f103 = add(&mut p, pi, "contatto_nc", "F101", "95-96 · Consenso termico", 240.0, 185.0);
     let kmcoil = add(&mut p, pi, "bobina_contattore", "KM101", "Bobina 230 V AC", 240.0, 220.0);
-    let kmaux = add(&mut p, pi, "contatto_na", "KM101", "13-14 · Autoritenuta", 320.0, 148.0);
+    let kmaux = add(&mut p, pi, "contatto_na", "KM101", "13-14 · Autoritenuta", 320.0, 150.0);
 
     wire(&mut p, pi, ep_pin(xl, 1), ep_pin(f102, 0), WireKind::Control, 1, "", "L", vec![]);
     wire(&mut p, pi, ep_pin(f102, 1), ep_pin(sb101, 0), WireKind::Control, 1, "", "", vec![]);
@@ -485,15 +487,15 @@ fn progetto_industriale() -> Project {
     wire(&mut p, pi, ep_pin(f103, 1), ep_pin(kmcoil, 0), WireKind::Control, 1, "", "", vec![]);
     wire(
         &mut p, pi, ep_pin(kmcoil, 1), ep_pin(xn, 1), WireKind::Neutral, 1, "", "N",
-        vec![[240.0, 237.0], [378.0, 237.0], [378.0, 42.0]],
+        vec![[240.0, 237.0], [380.0, 237.0], [380.0, 42.0]],
     );
     wire(
         &mut p, pi, ep_pin(kmaux, 0), ep_pin(sb102, 0), WireKind::Control, 1, "", "",
-        vec![[320.0, 126.0], [240.0, 126.0], [240.0, 135.0]],
+        vec![[320.0, 128.0], [240.0, 128.0], [240.0, 137.0]],
     );
     wire(
         &mut p, pi, ep_pin(kmaux, 1), ep_pin(sb102, 1), WireKind::Control, 1, "", "",
-        vec![[320.0, 168.0], [240.0, 168.0], [240.0, 161.0]],
+        vec![[320.0, 166.0], [240.0, 166.0], [240.0, 163.0]],
     );
     txt(&mut p, pi, 178.0, 62.0, "Comando 230 V AC:", 1.95, true);
     txt(&mut p, pi, 178.0, 67.0, "SB101 arresto NC in serie,", 1.75, false);
@@ -503,10 +505,10 @@ fn progetto_industriale() -> Project {
     // ---- Pagina 3: multifilare inversione di marcia (A3) ----
     let pi = p.add_page("Multifilare · inversione di marcia", PageKind::Multifilare);
     p.page_mut(pi).unwrap().description = "Potenza con due contattori KM201/KM202 (scambio fasi L1-L3) e comando con interblocco elettrico reciproco.".to_string();
-    let l1 = add(&mut p, pi, "morsetto", "L1", "", 85.0, 26.0);
-    let l2 = add(&mut p, pi, "morsetto", "L2", "", 120.0, 26.0);
-    let l3 = add(&mut p, pi, "morsetto", "L3", "", 155.0, 26.0);
-    let q201 = add(&mut p, pi, "magnetotermico_3p", "Q201", "C40 3P · 10 kA", 120.0, 78.0);
+    let l1 = add(&mut p, pi, "morsetto", "L1", "", 85.0, 25.0);
+    let l2 = add(&mut p, pi, "morsetto", "L2", "", 120.0, 25.0);
+    let l3 = add(&mut p, pi, "morsetto", "L3", "", 155.0, 25.0);
+    let q201 = add(&mut p, pi, "magnetotermico_3p", "Q201", "C40 3P · 10 kA", 120.0, 80.0);
     let km201 = add(&mut p, pi, "contattore_3p", "KM201", "Marcia avanti", 80.0, 145.0);
     let km202 = add(&mut p, pi, "contattore_3p", "KM202", "Marcia indietro", 170.0, 145.0);
     let f201 = add(&mut p, pi, "rele_termico", "F201", "Relè termico 32 A", 125.0, 210.0);
@@ -546,13 +548,13 @@ fn progetto_industriale() -> Project {
     let xl = add(&mut p, pi, "morsetto", "XL201", "", 260.0, 30.0);
     let xn = add(&mut p, pi, "morsetto", "XN201", "", 380.0, 30.0);
     let f202 = add(&mut p, pi, "fusibile_1p", "F202", "6 A gG", 260.0, 70.0);
-    let sb201 = add(&mut p, pi, "pulsante_nc", "SB201", "Arresto NC", 260.0, 108.0);
+    let sb201 = add(&mut p, pi, "pulsante_nc", "SB201", "Arresto NC", 260.0, 110.0);
     let sb202 = add(&mut p, pi, "pulsante_na", "SB202", "Avanti NA", 260.0, 145.0);
     let sb203 = add(&mut p, pi, "pulsante_na", "SB203", "Indietro NA", 340.0, 145.0);
-    let k202nc = add(&mut p, pi, "contatto_nc", "KM202", "21-22 · Interblocco", 260.0, 181.0);
-    let k201nc = add(&mut p, pi, "contatto_nc", "KM201", "21-22 · Interblocco", 340.0, 181.0);
-    let km201c = add(&mut p, pi, "bobina_contattore", "KM201", "Bobina avanti", 260.0, 219.0);
-    let km202c = add(&mut p, pi, "bobina_contattore", "KM202", "Bobina indietro", 340.0, 219.0);
+    let k202nc = add(&mut p, pi, "contatto_nc", "KM202", "21-22 · Interblocco", 260.0, 180.0);
+    let k201nc = add(&mut p, pi, "contatto_nc", "KM201", "21-22 · Interblocco", 340.0, 180.0);
+    let km201c = add(&mut p, pi, "bobina_contattore", "KM201", "Bobina avanti", 260.0, 220.0);
+    let km202c = add(&mut p, pi, "bobina_contattore", "KM202", "Bobina indietro", 340.0, 220.0);
     wire(&mut p, pi, ep_pin(xl, 1), ep_pin(f202, 0), WireKind::Control, 1, "", "L", vec![]);
     wire(&mut p, pi, ep_pin(f202, 1), ep_pin(sb201, 0), WireKind::Control, 1, "", "", vec![]);
     wire(&mut p, pi, ep_pin(sb201, 1), ep_pin(sb202, 0), WireKind::Control, 1, "", "", vec![]);
@@ -577,13 +579,13 @@ fn progetto_industriale() -> Project {
     let pi = p.add_page("Schema funzionale · PLC e campo", PageKind::Funzionale);
     p.page_mut(pi).unwrap().description = "Alimentazione 24 V DC, PLC, HMI, modulo I/O remoto e strumentazione di campo su bus.".to_string();
     let ps1 = add(&mut p, pi, "alimentatore_dc", "PS1", "24 V DC 10 A", 60.0, 80.0);
-    let hmi1 = add(&mut p, pi, "hmi", "HMI1", "Pannello operatore", 200.0, 38.0);
-    let plc1 = add(&mut p, pi, "plc", "PLC1", "CPU + I/O 24 V DC", 200.0, 92.0);
-    let io1 = add(&mut p, pi, "modulo_io", "IO1", "Modulo I/O remoto", 330.0, 92.0);
-    let bus1 = add_scaled(&mut p, pi, "bus_campo", "BUS1", "Fieldbus / I/O", 250.0, 152.0, 7.0, 1.0);
+    let hmi1 = add(&mut p, pi, "hmi", "HMI1", "Pannello operatore", 200.0, 40.0);
+    let plc1 = add(&mut p, pi, "plc", "PLC1", "CPU + I/O 24 V DC", 200.0, 90.0);
+    let io1 = add(&mut p, pi, "modulo_io", "IO1", "Modulo I/O remoto", 330.0, 90.0);
+    let bus1 = add_scaled(&mut p, pi, "bus_campo", "BUS1", "Fieldbus / I/O", 250.0, 150.0, 7.0, 1.0);
     wire(
         &mut p, pi, ep_pin(ps1, 1), ep_pin(plc1, 1), WireKind::DcPlus, 2, "", "24 V DC",
-        vec![[60.0, 118.0], [200.0, 118.0]],
+        vec![[60.0, 116.0], [200.0, 116.0]],
     );
     wire(&mut p, pi, ep_pin(hmi1, 1), ep_pin(plc1, 0), WireKind::Data, 1, "", "Ethernet", vec![]);
     wire(
@@ -607,12 +609,12 @@ fn progetto_industriale() -> Project {
     for (sym, tag, label, x, _kind) in field {
         let id = add(&mut p, pi, sym, tag, label, x, 215.0);
         wire(
-            &mut p, pi, ep_pin(id, 0), ep_pt(x, 152.0), WireKind::Signal, 1, "", "",
+            &mut p, pi, ep_pin(id, 0), ep_pt(x, 150.0), WireKind::Signal, 1, "", "",
             vec![],
         );
     }
     txt(
-        &mut p, pi, 250.0, 178.0,
+        &mut p, pi, 250.0, 176.0,
         "Bus di campo / I/O 24 V DC — gli strumenti di campo sono collegati al bus (schema funzionale, non cablaggio di potenza).",
         2.05, false,
     );
@@ -684,10 +686,10 @@ fn progetto_fotovoltaico() -> Project {
     wire(&mut p, pi, ep_pin(spd2, 1), ep_pin(pe2, 0), WireKind::Pe, 1, "", "PE", vec![]);
 
     // DG utenza dal nodo tra M1 e M2 (punto 320? nodo a x=282, y=290)
-    let q402 = add(&mut p, pi, "mtd_2p", "Q402", "DG · MTD 2P C32 30 mA tipo A", 282.0, 330.0);
-    let qg = add(&mut p, pi, "quadro_principale", "QG401", "Quadro generale utenza", 282.0, 385.0);
+    let q402 = add(&mut p, pi, "mtd_2p", "Q402", "DG · MTD 2P C32 30 mA tipo A", 280.0, 330.0);
+    let qg = add(&mut p, pi, "quadro_principale", "QG401", "Quadro generale utenza", 280.0, 385.0);
     wire(
-        &mut p, pi, ep_pt(282.0, 290.0), ep_pin(q402, 0), WireKind::Ac, 3, "", "Utenza",
+        &mut p, pi, ep_pt(280.0, 290.0), ep_pin(q402, 0), WireKind::Ac, 3, "", "Utenza",
         vec![],
     );
     wire(&mut p, pi, ep_pin(q402, 1), ep_pin(qg, 0), WireKind::Ac, 3, "", "", vec![]);
@@ -730,7 +732,7 @@ fn progetto_fotovoltaico() -> Project {
     let q503 = add_rot(&mut p, pi, "mtd_2p", "Q503", "MTD 2P C20 30 mA tipo A", 185.0, 170.0, 90.0);
     wire(&mut p, pi, ep_pin(q501, 0), ep_pin(q503, 1), WireKind::Ac, 3, "", "", vec![]);
     let spd3 = add(&mut p, pi, "spd_tipo2", "SPD501", "SPD AC T2", 210.0, 225.0);
-    let pe501 = add(&mut p, pi, "collegamento_terra", "PE501", "", 210.0, 262.0);
+    let pe501 = add(&mut p, pi, "collegamento_terra", "PE501", "", 210.0, 260.0);
     wire(&mut p, pi, ep_pin(spd3, 0), ep_pt(210.0, 170.0), WireKind::Ac, 1, "", "", vec![]);
     wire(&mut p, pi, ep_pin(spd3, 1), ep_pin(pe501, 0), WireKind::Pe, 1, "", "PE", vec![]);
     let m2 = add_rot(&mut p, pi, "contatore_produzione", "M501", "M2 · Produzione", 245.0, 170.0, 90.0);
@@ -739,9 +741,9 @@ fn progetto_fotovoltaico() -> Project {
     wire(&mut p, pi, ep_pin(q503, 0), ep_pin(m2, 1), WireKind::Ac, 3, "", "", vec![]);
     wire(&mut p, pi, ep_pin(m2, 0), ep_pin(m1, 1), WireKind::Ac, 3, "", "", vec![]);
     wire(&mut p, pi, ep_pin(m1, 0), ep_pin(g1, 0), WireKind::Ac, 3, "", "", vec![]);
-    let q504 = add(&mut p, pi, "mtd_2p", "Q504", "DG · MTD 2P C32 30 mA tipo A", 272.0, 225.0);
-    let qg = add(&mut p, pi, "quadro_principale", "QG501", "Quadro generale utenza", 272.0, 275.0);
-    wire(&mut p, pi, ep_pt(272.0, 170.0), ep_pin(q504, 0), WireKind::Ac, 3, "", "Utenza", vec![]);
+    let q504 = add(&mut p, pi, "mtd_2p", "Q504", "DG · MTD 2P C32 30 mA tipo A", 270.0, 225.0);
+    let qg = add(&mut p, pi, "quadro_principale", "QG501", "Quadro generale utenza", 270.0, 275.0);
+    wire(&mut p, pi, ep_pt(270.0, 170.0), ep_pin(q504, 0), WireKind::Ac, 3, "", "Utenza", vec![]);
     wire(&mut p, pi, ep_pin(q504, 1), ep_pin(qg, 0), WireKind::Ac, 3, "", "", vec![]);
     txt(
         &mut p, pi, 30.0, 320.0,
@@ -758,8 +760,8 @@ fn progetto_fotovoltaico() -> Project {
     }
     let pv3 = add(&mut p, pi, "stringa_fotovoltaica", "PV3", "Stringa Ovest 50 kWp", 55.0, 45.0);
     let pv4 = add(&mut p, pi, "stringa_fotovoltaica", "PV4", "Stringa Est 50 kWp", 105.0, 45.0);
-    let qdc = add(&mut p, pi, "quadro_dc", "QDC3", "Quadro DC · 2 stringhe", 80.0, 112.0);
-    let spd3 = add(&mut p, pi, "spd_dc", "SPD3", "SPD DC", 35.0, 112.0);
+    let qdc = add(&mut p, pi, "quadro_dc", "QDC3", "Quadro DC · 2 stringhe", 80.0, 110.0);
+    let spd3 = add(&mut p, pi, "spd_dc", "SPD3", "SPD DC", 35.0, 110.0);
     let pe3 = add(&mut p, pi, "collegamento_terra", "PE3", "", 35.0, 160.0);
     let inv4 = add(&mut p, pi, "inverter_fv_trifase", "INV4", "Inverter 100 kW · 400 V 3~", 80.0, 180.0);
     wire(&mut p, pi, ep_pin(pv3, 0), ep_pin(qdc, 0), WireKind::DcPlus, 2, "2x10", "", vec![[52.0, 95.0], [70.0, 95.0]]);
@@ -785,9 +787,9 @@ fn progetto_fotovoltaico() -> Project {
     wire(&mut p, pi, ep_pin(m1, 0), ep_pin(tr, 1), WireKind::Ac, 3, "", "", vec![]);
     wire(&mut p, pi, ep_pin(tr, 0), ep_pin(q602, 1), WireKind::Ac, 3, "MT 20 kV", "", vec![]);
     wire(&mut p, pi, ep_pin(q602, 0), ep_pin(g1, 0), WireKind::Ac, 3, "", "", vec![]);
-    let spd6 = add(&mut p, pi, "spd_tipo2", "SPD601", "SPD AC T2 440 V", 178.0, 315.0);
-    let pe6 = add(&mut p, pi, "collegamento_terra", "PE601", "", 178.0, 350.0);
-    wire(&mut p, pi, ep_pin(spd6, 0), ep_pt(178.0, 260.0), WireKind::Ac, 1, "", "", vec![]);
+    let spd6 = add(&mut p, pi, "spd_tipo2", "SPD601", "SPD AC T2 440 V", 180.0, 315.0);
+    let pe6 = add(&mut p, pi, "collegamento_terra", "PE601", "", 180.0, 350.0);
+    wire(&mut p, pi, ep_pin(spd6, 0), ep_pt(180.0, 260.0), WireKind::Ac, 1, "", "", vec![]);
     wire(&mut p, pi, ep_pin(spd6, 1), ep_pin(pe6, 0), WireKind::Pe, 1, "", "PE", vec![]);
     txt(
         &mut p, pi, 30.0, 385.0,
@@ -869,6 +871,145 @@ pub fn catalog_project() -> Project {
     p
 }
 
+fn progetto_universita() -> Project {
+    let mut p = Project::new_empty("Quadro elettrico edificio universitario");
+    p.client = "Università (esempio didattico)".to_string();
+    p.designer = "Studio Tecnico ElectCraft (esempio)".to_string();
+    p.location = "Edificio didattico - distribuzione BT".to_string();
+    p.date = "2026-12-23".to_string();
+    p.revision = "A".to_string();
+    p.description = "Esempio ispirato agli schemi unifilari di un edificio universitario: quadro generale con misure, SPD, sgancio di emergenza, gruppo elettrogeno e interblocco; quadro illuminazione KNX/DALI; legenda e distinta.".to_string();
+
+    // ---- Pagina 1: quadro generale QG (A2) ----
+    let pi = p.add_page("Unifilare quadro generale QG", PageKind::Unifilare);
+    {
+        let page = p.page_mut(pi).unwrap();
+        page.paper = PaperSize::A2;
+        page.description = "Distribuzione BT 400/230 V da partenza fornitura: contatore ente, QG0, sbarra, partenze illuminazione/FM/UTA/ascensore/presa/UPS, sgancio di emergenza, SPD, terra, gruppo elettrogeno con interblocco meccanico e misure.".to_string();
+    }
+    let p0 = add(&mut p, pi, "partenza_fornitura", "P0", "Partenza fornitura distributore", 75.0, 35.0);
+    let m0 = add(&mut p, pi, "contatore_ente", "M0", "Contatore ente distributore", 75.0, 80.0);
+    let qg0 = add(&mut p, pi, "mccb_4p", "QG0", "MCCB 4P 320 A · 36 kA", 75.0, 125.0);
+    let sb = add_scaled(&mut p, pi, "sbarra_bt", "SB1", "", 300.0, 190.0, 9.0, 1.0);
+    wire(&mut p, pi, ep_pin(p0, 1), ep_pin(m0, 0), WireKind::Ac, 3, "", "Fornitura", vec![]);
+    wire(&mut p, pi, ep_pin(m0, 1), ep_pin(qg0, 0), WireKind::Ac, 4, "4x185", "", vec![]);
+    wire(&mut p, pi, ep_pin(qg0, 1), ep_pin(sb, 2), WireKind::Ac, 4, "", "QG0", vec![]);
+
+    let spd = add(&mut p, pi, "spd_tipo12", "F0", "SPD T1+2 · 25 kA", 35.0, 240.0);
+    let pe1 = add(&mut p, pi, "barra_terra", "PE1", "Barra equipotenziale", 35.0, 290.0);
+    let pe2 = add(&mut p, pi, "dispersore_terra", "PE2", "Dispersore di terra", 35.0, 330.0);
+    wire(
+        &mut p, pi, ep_pin(sb, 0), ep_pin(spd, 0), WireKind::Pe, 1, "", "",
+        vec![[30.0, 224.0]],
+    );
+    wire(&mut p, pi, ep_pin(spd, 1), ep_pin(pe1, 0), WireKind::Pe, 1, "", "", vec![]);
+    wire(&mut p, pi, ep_pin(pe1, 1), ep_pin(pe2, 0), WireKind::Pe, 1, "", "", vec![]);
+
+    // strumenti di misura (blocco misure in alto a destra)
+    let v1 = add(&mut p, pi, "voltmetro", "V1", "Voltmetro 400 V", 500.0, 50.0);
+    let a1 = add(&mut p, pi, "amperometro_con_ta", "A1", "Amperometro con TA", 500.0, 95.0);
+    let hz1 = add(&mut p, pi, "frequenzimetro_con_ta", "HZ1", "Frequenzimetro con TA", 500.0, 140.0);
+    let mult = add(&mut p, pi, "multimetro", "MULT1", "Multimetro di quadro", 500.0, 185.0);
+    let _ = (v1, a1, hz1, mult);
+    txt(&mut p, pi, 410.0, 28.0, "Misure di quadro: V, A, Hz, multimetro", 2.2, true);
+
+    // Partenze dai tap 1..8 (x = 120, 165, 210, 255, 300, 345, 390, 435)
+    let q1 = add(&mut p, pi, "mtd_2p", "Q1", "C16 2P 30mA tipo A", 120.0, 245.0);
+    let ql1 = add(&mut p, pi, "quadro_elettrico", "QL1", "Quadro illuminazione", 120.0, 310.0);
+    wire(&mut p, pi, ep_pin(sb, 3), ep_pin(q1, 0), WireKind::Ac, 3, "", "", vec![]);
+    wire(&mut p, pi, ep_pin(q1, 1), ep_pin(ql1, 0), WireKind::Ac, 3, "3G6", "Illuminazione", vec![]);
+
+    let q2 = add(&mut p, pi, "mtd_2p", "Q2", "C16 2P 30mA tipo A", 165.0, 245.0);
+    let qp1 = add(&mut p, pi, "quadro_elettrico", "QP1", "Quadro FM e prese", 165.0, 310.0);
+    wire(&mut p, pi, ep_pin(sb, 4), ep_pin(q2, 0), WireKind::Ac, 3, "", "", vec![]);
+    wire(&mut p, pi, ep_pin(q2, 1), ep_pin(qp1, 0), WireKind::Ac, 3, "3G4", "FM e prese", vec![]);
+
+    let q3 = add(&mut p, pi, "mccb_3p", "Q3", "MCCB 3P 100 A · 25 kA", 210.0, 245.0);
+    let quta = add(&mut p, pi, "quadro_elettrico", "QUTA", "Quadro UTA e fan coil", 210.0, 310.0);
+    wire(&mut p, pi, ep_pin(sb, 5), ep_pin(q3, 0), WireKind::Ac, 3, "", "", vec![]);
+    wire(&mut p, pi, ep_pin(q3, 1), ep_pin(quta, 0), WireKind::Ac, 3, "3x35", "UTA", vec![]);
+
+    let q4 = add(&mut p, pi, "mccb_3p", "Q4", "MCCB 3P 63 A · 25 kA", 255.0, 245.0);
+    let mot = add(&mut p, pi, "motore_trifase", "M1", "Ascensore 15 kW · 400 V", 255.0, 310.0);
+    wire(&mut p, pi, ep_pin(sb, 6), ep_pin(q4, 0), WireKind::Ac, 3, "", "", vec![]);
+    wire(&mut p, pi, ep_pin(q4, 1), ep_pin(mot, 0), WireKind::Ac, 3, "3x16", "Ascensore", vec![]);
+
+    let q5 = add(&mut p, pi, "mtd_4p", "Q5", "MTD 4P 63 A 300 mA tipo A", 300.0, 245.0);
+    let presa = add(&mut p, pi, "presa_interbloccata", "P1", "Presa interbloccata 3P+N+T 63 A", 300.0, 310.0);
+    wire(&mut p, pi, ep_pin(sb, 7), ep_pin(q5, 0), WireKind::Ac, 3, "", "", vec![]);
+    wire(&mut p, pi, ep_pin(q5, 1), ep_pin(presa, 0), WireKind::Ac, 3, "5G16", "Presa P1", vec![]);
+
+    let q6 = add(&mut p, pi, "mccb_3p", "Q6", "MCCB 3P 125 A · 25 kA", 345.0, 245.0);
+    let ups = add(&mut p, pi, "ups", "UPS1", "UPS ausiliari 20 kVA", 345.0, 310.0);
+    wire(&mut p, pi, ep_pin(sb, 8), ep_pin(q6, 0), WireKind::Ac, 3, "", "", vec![]);
+    wire(&mut p, pi, ep_pin(q6, 1), ep_pin(ups, 0), WireKind::Ac, 3, "3x25", "UPS ausiliari", vec![]);
+
+    let f1 = add(&mut p, pi, "fusibile_1p", "F1", "Fusibile 4 A · sgancio", 390.0, 240.0);
+    let y1 = add(&mut p, pi, "bobina_sgancio", "Y1", "Sgancio di emergenza", 390.0, 305.0);
+    let sb1 = add(&mut p, pi, "pulsante_emergenza", "SB1", "Pulsante fungo NC", 430.0, 305.0);
+    wire(&mut p, pi, ep_pin(sb, 9), ep_pin(f1, 0), WireKind::Ac, 1, "", "Sgancio", vec![]);
+    wire(&mut p, pi, ep_pin(f1, 1), ep_pin(y1, 0), WireKind::Ac, 1, "", "", vec![]);
+    wire(&mut p, pi, ep_pin(sb1, 1), ep_pin(y1, 0), WireKind::Ac, 1, "", "", vec![[430.0, 290.0], [390.0, 290.0]]);
+
+    // Gruppo elettrogeno con interblocco meccanico
+    let inter = add(&mut p, pi, "interblocco_meccanico", "Q7", "Interblocco meccanico rete/GE", 480.0, 260.0);
+    let ge = add(&mut p, pi, "gruppo_elettrogeno", "GE1", "Gruppo elettrogeno 250 kVA", 480.0, 325.0);
+    let chiave = add(&mut p, pi, "chiave", "S1", "Chiave rete/GE", 540.0, 260.0);
+    wire(
+        &mut p, pi, ep_pin(sb, 11), ep_pin(inter, 0), WireKind::Ac, 3, "", "Rete/GE",
+        vec![[480.0, 215.0], [471.2, 215.0]],
+    );
+    wire(
+        &mut p, pi, ep_pin(inter, 2), ep_pin(ge, 0), WireKind::Ac, 3, "", "",
+        vec![[471.2, 290.0], [480.0, 290.0]],
+    );
+    let _ = chiave;
+
+    txt(&mut p, pi, 18.0, 350.0, "Note di progetto (esempio didattico)", 2.6, true);
+    txt(&mut p, pi, 18.0, 355.5, "Quadro generale QG 400/230 V: misure, SPD tipo 1+2, sgancio di emergenza, interblocco meccanico rete/gruppo elettrogeno.", 2.0, false);
+    txt(&mut p, pi, 18.0, 360.0, "Verificare coordinamento protezioni, Icc presunta (es. 6 kA ai morsetti BT), sezioni e caduta di tensione secondo CEI 64-8.", 2.0, false);
+
+    // ---- Pagina 2: quadro illuminazione KNX/DALI (A3) ----
+    let pi = p.add_page("Unifilare illuminazione KNX/DALI", PageKind::Unifilare);
+    {
+        let page = p.page_mut(pi).unwrap();
+        page.paper = PaperSize::A3;
+        page.description = "Quadro illuminazione con alimentatore KNX, accoppiatore, gateway KNX e DALI, attuatori, interruttore orario e crepuscolare, luci e proiettori.".to_string();
+    }
+    let ql = add(&mut p, pi, "quadro_elettrico", "QL2", "Quadro illuminazione", 70.0, 55.0);
+    let sb2 = add_scaled(&mut p, pi, "sbarra_bt", "SB2", "", 220.0, 120.0, 6.0, 1.0);
+    wire(&mut p, pi, ep_pin(ql, 1), ep_pin(sb2, 2), WireKind::Ac, 3, "", "QL2", vec![]);
+
+    let al = add(&mut p, pi, "alimentatore_knx", "AL1", "Alimentatore KNX 30 V DC", 100.0, 175.0);
+    let acc = add(&mut p, pi, "accoppiatore_knx", "ACC1", "Accoppiatore KNX", 130.0, 175.0);
+    let gw = add(&mut p, pi, "gateway_knx", "GW1", "Gateway KNX", 160.0, 175.0);
+    let dali = add(&mut p, pi, "gateway_dali", "GW2", "Gateway DALI", 190.0, 175.0);
+    for (i, id) in [al, acc, gw, dali].iter().enumerate() {
+        wire(&mut p, pi, ep_pin(sb2, 3 + i), ep_pin(*id, 0), WireKind::Control, 2, "BUS", "KNX/DALI", vec![]);
+    }
+    let io = add(&mut p, pi, "modulo_io", "IO1", "Attuatore luci KNX 4 canali", 220.0, 175.0);
+    let l1 = add(&mut p, pi, "lampada", "D1", "Luci uffici 1", 220.0, 250.0);
+    wire(&mut p, pi, ep_pin(sb2, 7), ep_pin(io, 0), WireKind::Control, 2, "", "Attuatore", vec![]);
+    wire(&mut p, pi, ep_pin(io, 1), ep_pin(l1, 0), WireKind::Ac, 2, "", "Luci uffici", vec![]);
+    let s1 = add(&mut p, pi, "interruttore_orario", "S2", "Interruttore orario", 250.0, 175.0);
+    let le = add(&mut p, pi, "lampada_emergenza", "LE1", "Luci emergenza", 250.0, 250.0);
+    wire(&mut p, pi, ep_pin(sb2, 8), ep_pin(s1, 0), WireKind::Ac, 2, "", "", vec![]);
+    wire(&mut p, pi, ep_pin(s1, 1), ep_pin(le, 0), WireKind::Ac, 2, "", "Emergenza", vec![]);
+    let s2 = add(&mut p, pi, "interruttore_crepuscolare", "S3", "Interruttore crepuscolare", 280.0, 175.0);
+    let faro = add(&mut p, pi, "faro", "D2", "Proiettore esterno", 280.0, 250.0);
+    wire(&mut p, pi, ep_pin(sb2, 9), ep_pin(s2, 0), WireKind::Ac, 2, "", "", vec![]);
+    wire(&mut p, pi, ep_pin(s2, 1), ep_pin(faro, 0), WireKind::Ac, 2, "", "Esterno", vec![]);
+    let rel_diff = add(&mut p, pi, "rele_differenziale", "KD1", "Relè differenziale con toroide", 320.0, 175.0);
+    let _ = rel_diff;
+
+    txt(&mut p, pi, 18.0, 270.0, "Schema illuminazione: bus KNX/DALI, attuatori, comandi orario e crepuscolare, luci di emergenza.", 2.1, false);
+    txt(&mut p, pi, 18.0, 274.5, "Gli apparecchi di classe II e i simboli di estraibile sono nella legenda e nella palette.", 2.0, false);
+
+    legend_page(&mut p, "Legenda simboli", PaperSize::A2);
+    bilancia_page(&mut p, "Distinta componenti", PaperSize::A2);
+    p
+}
+
 pub fn sample_projects() -> Vec<Sample> {
     vec![
         Sample {
@@ -891,6 +1032,13 @@ pub fn sample_projects() -> Vec<Sample> {
             title: "Impianto fotovoltaico con accumulo",
             description: "FV residenziale ibrido con batteria, retrofit AC-coupled, FV trifase con cabina MT/BT, legenda e distinta",
             project: progetto_fotovoltaico(),
+        },
+        Sample {
+            id: "universita",
+            file_name: "universita_quadro.ecsch",
+            title: "Quadro elettrico edificio universitario",
+            description: "Quadro generale con misure, SPD, sgancio emergenza, GE/interblocco; illuminazione KNX/DALI; legenda e distinta",
+            project: progetto_universita(),
         },
         Sample {
             id: "catalogo",

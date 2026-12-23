@@ -13,12 +13,12 @@
     "pages": [
       {
         "id": 1,
-        "title": "Catalogo · Rete e distribuzione",
+        "title": "Catalogo · Rete e distribuzione (1/2)",
         "kind": "funzionale",
         "paper": "a2",
         "landscape": true,
         "revision": "A",
-        "description": "Catalogo simboli: Rete e distribuzione (34 simboli) · riferimenti CEI 3-14/3-15/3-19/3-20/3-23",
+        "description": "Catalogo simboli: Rete e distribuzione (50 simboli) · riferimenti CEI 3-14/3-15/3-19/3-20/3-23",
         "elements": [
           {
             "id": 2,
@@ -495,31 +495,277 @@
             "notes": "",
             "label_offset": null,
             "fields": {}
+          },
+          {
+            "id": 36,
+            "symbol": "frequenzimetro",
+            "x": 197.625,
+            "y": 252.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "frequenzimetro",
+            "label": "Frequenzimetro",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 37,
+            "symbol": "frequenzimetro_con_ta",
+            "x": 263.875,
+            "y": 252.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "frequenzimetro_con_ta",
+            "label": "Frequenzimetro con trasformatore amperometrico",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 38,
+            "symbol": "amperometro_con_ta",
+            "x": 330.125,
+            "y": 252.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "amperometro_con_ta",
+            "label": "Amperometro con trasformatore amperometrico",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 39,
+            "symbol": "multimetro",
+            "x": 396.375,
+            "y": 252.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "multimetro",
+            "label": "Multimetro",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 40,
+            "symbol": "interblocco_meccanico",
+            "x": 462.625,
+            "y": 252.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "interblocco_meccanico",
+            "label": "Interblocco meccanico tra rete e GE",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 41,
+            "symbol": "commutatore",
+            "x": 528.875,
+            "y": 252.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "commutatore",
+            "label": "Commutatore",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 42,
+            "symbol": "trasformatore_due_avvolgimenti",
+            "x": 65.125,
+            "y": 301.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "trasformatore_due_avvolgimenti",
+            "label": "Trasformatore a due avvolgimenti",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 43,
+            "symbol": "trasformatore_sicurezza",
+            "x": 131.375,
+            "y": 301.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "trasformatore_sicurezza",
+            "label": "Trasformatore di sicurezza",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 44,
+            "symbol": "trasformatore_trifase",
+            "x": 197.625,
+            "y": 301.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "trasformatore_trifase",
+            "label": "Trasformatore trifase (D/Y) con neutro",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 45,
+            "symbol": "trasformatore_tre_avvolgimenti",
+            "x": 263.875,
+            "y": 301.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "trasformatore_tre_avvolgimenti",
+            "label": "Trasformatore a tre avvolgimenti",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 46,
+            "symbol": "interruttore_mt_protezione",
+            "x": 330.125,
+            "y": 301.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "interruttore_mt_protezione",
+            "label": "Interruttore automatico MT con protezioni 50/51/51N",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 47,
+            "symbol": "presenza_tensione",
+            "x": 396.375,
+            "y": 301.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "presenza_tensione",
+            "label": "Presenza tensione",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 48,
+            "symbol": "partenza_fornitura",
+            "x": 462.625,
+            "y": 301.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "partenza_fornitura",
+            "label": "Partenza fornitura distributore",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 49,
+            "symbol": "contatore_ente",
+            "x": 528.875,
+            "y": 301.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "contatore_ente",
+            "label": "Contatore dell'ente distributore",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
           }
         ],
         "wires": [],
         "texts": [
           {
-            "id": 36,
+            "id": 50,
             "x": 32.0,
             "y": 354.0,
-            "text": "RETE E DISTRIBUZIONE · 34 simboli · id stabili e univoci (usati nei file .ecsch)",
+            "text": "RETE E DISTRIBUZIONE · 50 simboli · id stabili e univoci (usati nei file .ecsch)",
             "size": 2.4,
             "bold": true
           }
         ]
       },
       {
-        "id": 37,
+        "id": 51,
+        "title": "Catalogo · Rete e distribuzione (2/2)",
+        "kind": "funzionale",
+        "paper": "a2",
+        "landscape": true,
+        "revision": "A",
+        "description": "Catalogo simboli: Rete e distribuzione (50 simboli) · riferimenti CEI 3-14/3-15/3-19/3-20/3-23",
+        "elements": [
+          {
+            "id": 52,
+            "symbol": "condensatore",
+            "x": 65.125,
+            "y": 56.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "condensatore",
+            "label": "Condensatore",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 53,
+            "symbol": "trasformatore_amperometrico",
+            "x": 131.375,
+            "y": 56.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "trasformatore_amperometrico",
+            "label": "Trasformatore amperometrico (TA)",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          }
+        ],
+        "wires": [],
+        "texts": [
+          {
+            "id": 54,
+            "x": 32.0,
+            "y": 354.0,
+            "text": "RETE E DISTRIBUZIONE · 50 simboli · id stabili e univoci (usati nei file .ecsch)",
+            "size": 2.4,
+            "bold": true
+          }
+        ]
+      },
+      {
+        "id": 55,
         "title": "Catalogo · Protezioni e interruttori (1/2)",
         "kind": "funzionale",
         "paper": "a2",
         "landscape": true,
         "revision": "A",
-        "description": "Catalogo simboli: Protezioni e interruttori (51 simboli) · riferimenti CEI 3-14/3-15/3-19/3-20/3-23",
+        "description": "Catalogo simboli: Protezioni e interruttori (82 simboli) · riferimenti CEI 3-14/3-15/3-19/3-20/3-23",
         "elements": [
           {
-            "id": 38,
+            "id": 56,
             "symbol": "magnetotermico_1p",
             "x": 65.125,
             "y": 56.5,
@@ -533,7 +779,7 @@
             "fields": {}
           },
           {
-            "id": 39,
+            "id": 57,
             "symbol": "magnetotermico_1pn",
             "x": 131.375,
             "y": 56.5,
@@ -547,7 +793,7 @@
             "fields": {}
           },
           {
-            "id": 40,
+            "id": 58,
             "symbol": "magnetotermico_2p",
             "x": 197.625,
             "y": 56.5,
@@ -561,7 +807,7 @@
             "fields": {}
           },
           {
-            "id": 41,
+            "id": 59,
             "symbol": "magnetotermico_3p",
             "x": 263.875,
             "y": 56.5,
@@ -575,7 +821,7 @@
             "fields": {}
           },
           {
-            "id": 42,
+            "id": 60,
             "symbol": "magnetotermico_3pn",
             "x": 330.125,
             "y": 56.5,
@@ -589,7 +835,7 @@
             "fields": {}
           },
           {
-            "id": 43,
+            "id": 61,
             "symbol": "magnetotermico_4p",
             "x": 396.375,
             "y": 56.5,
@@ -603,7 +849,7 @@
             "fields": {}
           },
           {
-            "id": 44,
+            "id": 62,
             "symbol": "mtd_1pn",
             "x": 462.625,
             "y": 56.5,
@@ -617,7 +863,7 @@
             "fields": {}
           },
           {
-            "id": 45,
+            "id": 63,
             "symbol": "mtd_2p",
             "x": 528.875,
             "y": 56.5,
@@ -631,7 +877,7 @@
             "fields": {}
           },
           {
-            "id": 46,
+            "id": 64,
             "symbol": "mtd_3pn",
             "x": 65.125,
             "y": 105.5,
@@ -645,7 +891,7 @@
             "fields": {}
           },
           {
-            "id": 47,
+            "id": 65,
             "symbol": "mtd_4p",
             "x": 131.375,
             "y": 105.5,
@@ -659,7 +905,7 @@
             "fields": {}
           },
           {
-            "id": 48,
+            "id": 66,
             "symbol": "differenziale_2p",
             "x": 197.625,
             "y": 105.5,
@@ -673,7 +919,7 @@
             "fields": {}
           },
           {
-            "id": 49,
+            "id": 67,
             "symbol": "differenziale_4p",
             "x": 263.875,
             "y": 105.5,
@@ -687,7 +933,7 @@
             "fields": {}
           },
           {
-            "id": 50,
+            "id": 68,
             "symbol": "mccb_3p",
             "x": 330.125,
             "y": 105.5,
@@ -701,7 +947,7 @@
             "fields": {}
           },
           {
-            "id": 51,
+            "id": 69,
             "symbol": "mccb_4p",
             "x": 396.375,
             "y": 105.5,
@@ -715,7 +961,7 @@
             "fields": {}
           },
           {
-            "id": 52,
+            "id": 70,
             "symbol": "acb_3p",
             "x": 462.625,
             "y": 105.5,
@@ -729,7 +975,7 @@
             "fields": {}
           },
           {
-            "id": 53,
+            "id": 71,
             "symbol": "acb_4p",
             "x": 528.875,
             "y": 105.5,
@@ -743,7 +989,7 @@
             "fields": {}
           },
           {
-            "id": 54,
+            "id": 72,
             "symbol": "fusibile_1p",
             "x": 65.125,
             "y": 154.5,
@@ -757,7 +1003,7 @@
             "fields": {}
           },
           {
-            "id": 55,
+            "id": 73,
             "symbol": "fusibile_3p",
             "x": 131.375,
             "y": 154.5,
@@ -771,7 +1017,7 @@
             "fields": {}
           },
           {
-            "id": 56,
+            "id": 74,
             "symbol": "fusibile_nh",
             "x": 197.625,
             "y": 154.5,
@@ -785,7 +1031,7 @@
             "fields": {}
           },
           {
-            "id": 57,
+            "id": 75,
             "symbol": "sezionatore_1p",
             "x": 263.875,
             "y": 154.5,
@@ -799,7 +1045,7 @@
             "fields": {}
           },
           {
-            "id": 58,
+            "id": 76,
             "symbol": "sezionatore_2p",
             "x": 330.125,
             "y": 154.5,
@@ -813,7 +1059,7 @@
             "fields": {}
           },
           {
-            "id": 59,
+            "id": 77,
             "symbol": "sezionatore_3p",
             "x": 396.375,
             "y": 154.5,
@@ -827,7 +1073,7 @@
             "fields": {}
           },
           {
-            "id": 60,
+            "id": 78,
             "symbol": "sezionatore_4p",
             "x": 462.625,
             "y": 154.5,
@@ -841,7 +1087,7 @@
             "fields": {}
           },
           {
-            "id": 61,
+            "id": 79,
             "symbol": "sezionatore_sotto_carico",
             "x": 528.875,
             "y": 154.5,
@@ -855,7 +1101,7 @@
             "fields": {}
           },
           {
-            "id": 62,
+            "id": 80,
             "symbol": "ims",
             "x": 65.125,
             "y": 203.5,
@@ -869,7 +1115,7 @@
             "fields": {}
           },
           {
-            "id": 63,
+            "id": 81,
             "symbol": "sezionatore_fusibile",
             "x": 131.375,
             "y": 203.5,
@@ -883,7 +1129,7 @@
             "fields": {}
           },
           {
-            "id": 64,
+            "id": 82,
             "symbol": "sezionatore_emergenza",
             "x": 197.625,
             "y": 203.5,
@@ -897,7 +1143,7 @@
             "fields": {}
           },
           {
-            "id": 65,
+            "id": 83,
             "symbol": "contattore_3p",
             "x": 263.875,
             "y": 203.5,
@@ -911,7 +1157,7 @@
             "fields": {}
           },
           {
-            "id": 66,
+            "id": 84,
             "symbol": "contattore_4p",
             "x": 330.125,
             "y": 203.5,
@@ -925,7 +1171,7 @@
             "fields": {}
           },
           {
-            "id": 67,
+            "id": 85,
             "symbol": "contattore_ausiliario",
             "x": 396.375,
             "y": 203.5,
@@ -939,7 +1185,7 @@
             "fields": {}
           },
           {
-            "id": 68,
+            "id": 86,
             "symbol": "rele_termico",
             "x": 462.625,
             "y": 203.5,
@@ -953,7 +1199,7 @@
             "fields": {}
           },
           {
-            "id": 69,
+            "id": 87,
             "symbol": "protezione_motore",
             "x": 528.875,
             "y": 203.5,
@@ -967,7 +1213,7 @@
             "fields": {}
           },
           {
-            "id": 70,
+            "id": 88,
             "symbol": "avviatore_motore",
             "x": 65.125,
             "y": 252.5,
@@ -981,7 +1227,7 @@
             "fields": {}
           },
           {
-            "id": 71,
+            "id": 89,
             "symbol": "soft_starter",
             "x": 131.375,
             "y": 252.5,
@@ -995,7 +1241,7 @@
             "fields": {}
           },
           {
-            "id": 72,
+            "id": 90,
             "symbol": "vfd",
             "x": 197.625,
             "y": 252.5,
@@ -1009,7 +1255,7 @@
             "fields": {}
           },
           {
-            "id": 73,
+            "id": 91,
             "symbol": "spd_tipo1",
             "x": 263.875,
             "y": 252.5,
@@ -1023,7 +1269,7 @@
             "fields": {}
           },
           {
-            "id": 74,
+            "id": 92,
             "symbol": "spd_tipo2",
             "x": 330.125,
             "y": 252.5,
@@ -1037,7 +1283,7 @@
             "fields": {}
           },
           {
-            "id": 75,
+            "id": 93,
             "symbol": "spd_tipo12",
             "x": 396.375,
             "y": 252.5,
@@ -1051,7 +1297,7 @@
             "fields": {}
           },
           {
-            "id": 76,
+            "id": 94,
             "symbol": "spd_tipo3",
             "x": 462.625,
             "y": 252.5,
@@ -1065,7 +1311,7 @@
             "fields": {}
           },
           {
-            "id": 77,
+            "id": 95,
             "symbol": "spd_dc",
             "x": 528.875,
             "y": 252.5,
@@ -1079,7 +1325,7 @@
             "fields": {}
           },
           {
-            "id": 78,
+            "id": 96,
             "symbol": "spd_con_fusibile",
             "x": 65.125,
             "y": 301.5,
@@ -1093,7 +1339,7 @@
             "fields": {}
           },
           {
-            "id": 79,
+            "id": 97,
             "symbol": "bobina_sgancio",
             "x": 131.375,
             "y": 301.5,
@@ -1107,7 +1353,7 @@
             "fields": {}
           },
           {
-            "id": 80,
+            "id": 98,
             "symbol": "bobina_chiusura",
             "x": 197.625,
             "y": 301.5,
@@ -1121,7 +1367,7 @@
             "fields": {}
           },
           {
-            "id": 81,
+            "id": 99,
             "symbol": "contatto_ausiliario",
             "x": 263.875,
             "y": 301.5,
@@ -1135,7 +1381,7 @@
             "fields": {}
           },
           {
-            "id": 82,
+            "id": 100,
             "symbol": "segnale_scatto",
             "x": 330.125,
             "y": 301.5,
@@ -1149,7 +1395,7 @@
             "fields": {}
           },
           {
-            "id": 83,
+            "id": 101,
             "symbol": "rele_tensione",
             "x": 396.375,
             "y": 301.5,
@@ -1163,7 +1409,7 @@
             "fields": {}
           },
           {
-            "id": 84,
+            "id": 102,
             "symbol": "rele_mancanza_fase",
             "x": 462.625,
             "y": 301.5,
@@ -1177,7 +1423,7 @@
             "fields": {}
           },
           {
-            "id": 85,
+            "id": 103,
             "symbol": "rele_priorita_carichi",
             "x": 528.875,
             "y": 301.5,
@@ -1194,26 +1440,26 @@
         "wires": [],
         "texts": [
           {
-            "id": 86,
+            "id": 104,
             "x": 32.0,
             "y": 354.0,
-            "text": "PROTEZIONI E INTERRUTTORI · 51 simboli · id stabili e univoci (usati nei file .ecsch)",
+            "text": "PROTEZIONI E INTERRUTTORI · 82 simboli · id stabili e univoci (usati nei file .ecsch)",
             "size": 2.4,
             "bold": true
           }
         ]
       },
       {
-        "id": 87,
+        "id": 105,
         "title": "Catalogo · Protezioni e interruttori (2/2)",
         "kind": "funzionale",
         "paper": "a2",
         "landscape": true,
         "revision": "A",
-        "description": "Catalogo simboli: Protezioni e interruttori (51 simboli) · riferimenti CEI 3-14/3-15/3-19/3-20/3-23",
+        "description": "Catalogo simboli: Protezioni e interruttori (82 simboli) · riferimenti CEI 3-14/3-15/3-19/3-20/3-23",
         "elements": [
           {
-            "id": 88,
+            "id": 106,
             "symbol": "afdd",
             "x": 65.125,
             "y": 56.5,
@@ -1227,7 +1473,7 @@
             "fields": {}
           },
           {
-            "id": 89,
+            "id": 107,
             "symbol": "pulsante_emergenza",
             "x": 131.375,
             "y": 56.5,
@@ -1241,7 +1487,7 @@
             "fields": {}
           },
           {
-            "id": 90,
+            "id": 108,
             "symbol": "sezionatore_batteria",
             "x": 197.625,
             "y": 56.5,
@@ -1253,22 +1499,456 @@
             "notes": "",
             "label_offset": null,
             "fields": {}
+          },
+          {
+            "id": 109,
+            "symbol": "rele_differenziale",
+            "x": 263.875,
+            "y": 56.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "rele_differenziale",
+            "label": "Relè differenziale con toroide",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 110,
+            "symbol": "rele_massima_corrente",
+            "x": 330.125,
+            "y": 56.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "rele_massima_corrente",
+            "label": "Dispositivo di comando relè a massima corrente (I>)",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 111,
+            "symbol": "rele_minima_corrente",
+            "x": 396.375,
+            "y": 56.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "rele_minima_corrente",
+            "label": "Dispositivo di comando relè a minima corrente (I<)",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 112,
+            "symbol": "rele_massima_tensione",
+            "x": 462.625,
+            "y": 56.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "rele_massima_tensione",
+            "label": "Dispositivo di comando relè a massima tensione (U>)",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 113,
+            "symbol": "rele_minima_tensione",
+            "x": 528.875,
+            "y": 56.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "rele_minima_tensione",
+            "label": "Dispositivo di comando relè a minima tensione (U<)",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 114,
+            "symbol": "sezionatore_terra",
+            "x": 65.125,
+            "y": 105.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "sezionatore_terra",
+            "label": "Sezionatore di terra",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 115,
+            "symbol": "sezionatore_rotativo",
+            "x": 131.375,
+            "y": 105.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "sezionatore_rotativo",
+            "label": "Sezionatore rotativo",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 116,
+            "symbol": "sgancio_libero",
+            "x": 197.625,
+            "y": 105.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "sgancio_libero",
+            "label": "Meccanismo a sgancio libero",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 117,
+            "symbol": "interruttore_magnetico",
+            "x": 263.875,
+            "y": 105.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "interruttore_magnetico",
+            "label": "Interruttore automatico con relè magnetico",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 118,
+            "symbol": "interruttore_termico",
+            "x": 330.125,
+            "y": 105.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "interruttore_termico",
+            "label": "Interruttore automatico con relè termico",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 119,
+            "symbol": "interruttore_magnetico_differenziale",
+            "x": 396.375,
+            "y": 105.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "interruttore_magnetico_differenziale",
+            "label": "Interruttore automatico magnetico differenziale",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 120,
+            "symbol": "interruttore_estraibile",
+            "x": 462.625,
+            "y": 105.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "interruttore_estraibile",
+            "label": "Interruttore automatico magnetotermico estraibile",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 121,
+            "symbol": "interruttore_estraibile_differenziale",
+            "x": 528.875,
+            "y": 105.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "interruttore_estraibile_differenziale",
+            "label": "Interruttore automatico magnetotermico differenziale estraibile",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 122,
+            "symbol": "blocco_termico",
+            "x": 65.125,
+            "y": 154.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "blocco_termico",
+            "label": "Blocco termico",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 123,
+            "symbol": "blocco_elettromagnetico",
+            "x": 131.375,
+            "y": 154.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "blocco_elettromagnetico",
+            "label": "Blocco elettromagnetico",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 124,
+            "symbol": "blocco_differenziale",
+            "x": 197.625,
+            "y": 154.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "blocco_differenziale",
+            "label": "Blocco differenziale",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 125,
+            "symbol": "contattore_1na",
+            "x": 263.875,
+            "y": 154.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "contattore_1na",
+            "label": "Contattore con contatti 1NA",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 126,
+            "symbol": "contattore_1na_1nc",
+            "x": 330.125,
+            "y": 154.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "contattore_1na_1nc",
+            "label": "Contattore con contatti 1NA e 1NC",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 127,
+            "symbol": "contattore_1nc",
+            "x": 396.375,
+            "y": 154.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "contattore_1nc",
+            "label": "Contattore con contatti 1NC",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 128,
+            "symbol": "contattore_2na",
+            "x": 462.625,
+            "y": 154.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "contattore_2na",
+            "label": "Contattore con contatti 2NA",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 129,
+            "symbol": "contattore_2nc",
+            "x": 528.875,
+            "y": 154.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "contattore_2nc",
+            "label": "Contattore con contatti 2NC",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 130,
+            "symbol": "contattore_2na_2nc",
+            "x": 65.125,
+            "y": 203.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "contattore_2na_2nc",
+            "label": "Contattore con contatti 2NA e 2NC",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 131,
+            "symbol": "contattore_3na",
+            "x": 131.375,
+            "y": 203.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "contattore_3na",
+            "label": "Contattore con contatti 3NA",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 132,
+            "symbol": "contattore_4na",
+            "x": 197.625,
+            "y": 203.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "contattore_4na",
+            "label": "Contattore con contatti 4NA",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 133,
+            "symbol": "contattore_4nc",
+            "x": 263.875,
+            "y": 203.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "contattore_4nc",
+            "label": "Contattore con contatti 4NC",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 134,
+            "symbol": "interruttore_con_sganciatori",
+            "x": 330.125,
+            "y": 203.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "interruttore_con_sganciatori",
+            "label": "Interruttore automatico magnetotermico con relè o sganciatori",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 135,
+            "symbol": "interruttore_termico_differenziale",
+            "x": 396.375,
+            "y": 203.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "interruttore_termico_differenziale",
+            "label": "Interruttore automatico con sganciatore termico differenziale",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 136,
+            "symbol": "interruttore_estraibile_magnetico",
+            "x": 462.625,
+            "y": 203.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "interruttore_estraibile_magnetico",
+            "label": "Interruttore automatico magnetico estraibile",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 137,
+            "symbol": "interruttore_automatico",
+            "x": 528.875,
+            "y": 203.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "interruttore_automatico",
+            "label": "Interruttore automatico",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 138,
+            "symbol": "interruttore_differenziale",
+            "x": 65.125,
+            "y": 252.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "interruttore_differenziale",
+            "label": "Interruttore differenziale",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 139,
+            "symbol": "sezionatore",
+            "x": 131.375,
+            "y": 252.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "sezionatore",
+            "label": "Sezionatore",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
           }
         ],
         "wires": [],
         "texts": [
           {
-            "id": 91,
+            "id": 140,
             "x": 32.0,
             "y": 354.0,
-            "text": "PROTEZIONI E INTERRUTTORI · 51 simboli · id stabili e univoci (usati nei file .ecsch)",
+            "text": "PROTEZIONI E INTERRUTTORI · 82 simboli · id stabili e univoci (usati nei file .ecsch)",
             "size": 2.4,
             "bold": true
           }
         ]
       },
       {
-        "id": 92,
+        "id": 141,
         "title": "Catalogo · Fotovoltaico e accumulo",
         "kind": "funzionale",
         "paper": "a2",
@@ -1277,7 +1957,7 @@
         "description": "Catalogo simboli: Fotovoltaico e accumulo (20 simboli) · riferimenti CEI 3-14/3-15/3-19/3-20/3-23",
         "elements": [
           {
-            "id": 93,
+            "id": 142,
             "symbol": "fusibile_fotovoltaico",
             "x": 65.125,
             "y": 56.5,
@@ -1291,7 +1971,7 @@
             "fields": {}
           },
           {
-            "id": 94,
+            "id": 143,
             "symbol": "modulo_fotovoltaico",
             "x": 131.375,
             "y": 56.5,
@@ -1305,7 +1985,7 @@
             "fields": {}
           },
           {
-            "id": 95,
+            "id": 144,
             "symbol": "stringa_fotovoltaica",
             "x": 197.625,
             "y": 56.5,
@@ -1319,7 +1999,7 @@
             "fields": {}
           },
           {
-            "id": 96,
+            "id": 145,
             "symbol": "quadro_dc",
             "x": 263.875,
             "y": 56.5,
@@ -1333,7 +2013,7 @@
             "fields": {}
           },
           {
-            "id": 97,
+            "id": 146,
             "symbol": "sezionatore_dc",
             "x": 330.125,
             "y": 56.5,
@@ -1347,7 +2027,7 @@
             "fields": {}
           },
           {
-            "id": 98,
+            "id": 147,
             "symbol": "interruttore_dc",
             "x": 396.375,
             "y": 56.5,
@@ -1361,7 +2041,7 @@
             "fields": {}
           },
           {
-            "id": 99,
+            "id": 148,
             "symbol": "inverter_fv_monofase",
             "x": 462.625,
             "y": 56.5,
@@ -1375,7 +2055,7 @@
             "fields": {}
           },
           {
-            "id": 100,
+            "id": 149,
             "symbol": "inverter_fv_trifase",
             "x": 528.875,
             "y": 56.5,
@@ -1389,7 +2069,7 @@
             "fields": {}
           },
           {
-            "id": 101,
+            "id": 150,
             "symbol": "inverter_ibrido",
             "x": 65.125,
             "y": 105.5,
@@ -1403,7 +2083,7 @@
             "fields": {}
           },
           {
-            "id": 102,
+            "id": 151,
             "symbol": "inverter_batteria",
             "x": 131.375,
             "y": 105.5,
@@ -1417,7 +2097,7 @@
             "fields": {}
           },
           {
-            "id": 103,
+            "id": 152,
             "symbol": "batteria",
             "x": 197.625,
             "y": 105.5,
@@ -1431,7 +2111,7 @@
             "fields": {}
           },
           {
-            "id": 104,
+            "id": 153,
             "symbol": "banco_batterie",
             "x": 263.875,
             "y": 105.5,
@@ -1445,7 +2125,7 @@
             "fields": {}
           },
           {
-            "id": 105,
+            "id": 154,
             "symbol": "bms",
             "x": 330.125,
             "y": 105.5,
@@ -1459,7 +2139,7 @@
             "fields": {}
           },
           {
-            "id": 106,
+            "id": 155,
             "symbol": "ottimizzatore",
             "x": 396.375,
             "y": 105.5,
@@ -1473,7 +2153,7 @@
             "fields": {}
           },
           {
-            "id": 107,
+            "id": 156,
             "symbol": "carico_backup",
             "x": 462.625,
             "y": 105.5,
@@ -1487,7 +2167,7 @@
             "fields": {}
           },
           {
-            "id": 108,
+            "id": 157,
             "symbol": "contatore_produzione",
             "x": 528.875,
             "y": 105.5,
@@ -1501,7 +2181,7 @@
             "fields": {}
           },
           {
-            "id": 109,
+            "id": 158,
             "symbol": "contatore_scambio",
             "x": 65.125,
             "y": 154.5,
@@ -1515,7 +2195,7 @@
             "fields": {}
           },
           {
-            "id": 110,
+            "id": 159,
             "symbol": "spi_cei021",
             "x": 131.375,
             "y": 154.5,
@@ -1529,7 +2209,7 @@
             "fields": {}
           },
           {
-            "id": 111,
+            "id": 160,
             "symbol": "combinatore_stringhe",
             "x": 197.625,
             "y": 154.5,
@@ -1543,7 +2223,7 @@
             "fields": {}
           },
           {
-            "id": 112,
+            "id": 161,
             "symbol": "diodo",
             "x": 263.875,
             "y": 154.5,
@@ -1560,7 +2240,7 @@
         "wires": [],
         "texts": [
           {
-            "id": 113,
+            "id": 162,
             "x": 32.0,
             "y": 354.0,
             "text": "FOTOVOLTAICO E ACCUMULO · 20 simboli · id stabili e univoci (usati nei file .ecsch)",
@@ -1570,16 +2250,16 @@
         ]
       },
       {
-        "id": 114,
+        "id": 163,
         "title": "Catalogo · Utilizzatori e carichi",
         "kind": "funzionale",
         "paper": "a2",
         "landscape": true,
         "revision": "A",
-        "description": "Catalogo simboli: Utilizzatori e carichi (39 simboli) · riferimenti CEI 3-14/3-15/3-19/3-20/3-23",
+        "description": "Catalogo simboli: Utilizzatori e carichi (41 simboli) · riferimenti CEI 3-14/3-15/3-19/3-20/3-23",
         "elements": [
           {
-            "id": 115,
+            "id": 164,
             "symbol": "lampada",
             "x": 65.125,
             "y": 56.5,
@@ -1593,7 +2273,7 @@
             "fields": {}
           },
           {
-            "id": 116,
+            "id": 165,
             "symbol": "lampada_parete",
             "x": 131.375,
             "y": 56.5,
@@ -1607,7 +2287,7 @@
             "fields": {}
           },
           {
-            "id": 117,
+            "id": 166,
             "symbol": "plafoniera",
             "x": 197.625,
             "y": 56.5,
@@ -1621,7 +2301,7 @@
             "fields": {}
           },
           {
-            "id": 118,
+            "id": 167,
             "symbol": "faro",
             "x": 263.875,
             "y": 56.5,
@@ -1635,7 +2315,7 @@
             "fields": {}
           },
           {
-            "id": 119,
+            "id": 168,
             "symbol": "striscia_led",
             "x": 330.125,
             "y": 56.5,
@@ -1649,7 +2329,7 @@
             "fields": {}
           },
           {
-            "id": 120,
+            "id": 169,
             "symbol": "lampada_emergenza",
             "x": 396.375,
             "y": 56.5,
@@ -1663,7 +2343,7 @@
             "fields": {}
           },
           {
-            "id": 121,
+            "id": 170,
             "symbol": "insegna_uscita",
             "x": 462.625,
             "y": 56.5,
@@ -1677,7 +2357,7 @@
             "fields": {}
           },
           {
-            "id": 122,
+            "id": 171,
             "symbol": "presa_10a",
             "x": 528.875,
             "y": 56.5,
@@ -1691,7 +2371,7 @@
             "fields": {}
           },
           {
-            "id": 123,
+            "id": 172,
             "symbol": "presa_16a",
             "x": 65.125,
             "y": 105.5,
@@ -1705,7 +2385,7 @@
             "fields": {}
           },
           {
-            "id": 124,
+            "id": 173,
             "symbol": "presa_schuko",
             "x": 131.375,
             "y": 105.5,
@@ -1719,7 +2399,7 @@
             "fields": {}
           },
           {
-            "id": 125,
+            "id": 174,
             "symbol": "presa_bipasso",
             "x": 197.625,
             "y": 105.5,
@@ -1733,7 +2413,7 @@
             "fields": {}
           },
           {
-            "id": 126,
+            "id": 175,
             "symbol": "presa_3pt",
             "x": 263.875,
             "y": 105.5,
@@ -1747,7 +2427,7 @@
             "fields": {}
           },
           {
-            "id": 127,
+            "id": 176,
             "symbol": "presa_3pnt",
             "x": 330.125,
             "y": 105.5,
@@ -1761,7 +2441,7 @@
             "fields": {}
           },
           {
-            "id": 128,
+            "id": 177,
             "symbol": "presa_cee63",
             "x": 396.375,
             "y": 105.5,
@@ -1775,7 +2455,7 @@
             "fields": {}
           },
           {
-            "id": 129,
+            "id": 178,
             "symbol": "presa_interbloccata",
             "x": 462.625,
             "y": 105.5,
@@ -1789,7 +2469,7 @@
             "fields": {}
           },
           {
-            "id": 130,
+            "id": 179,
             "symbol": "presa_usb",
             "x": 528.875,
             "y": 105.5,
@@ -1803,7 +2483,7 @@
             "fields": {}
           },
           {
-            "id": 131,
+            "id": 180,
             "symbol": "presa_tv",
             "x": 65.125,
             "y": 154.5,
@@ -1817,7 +2497,7 @@
             "fields": {}
           },
           {
-            "id": 132,
+            "id": 181,
             "symbol": "presa_telefono",
             "x": 131.375,
             "y": 154.5,
@@ -1831,7 +2511,7 @@
             "fields": {}
           },
           {
-            "id": 133,
+            "id": 182,
             "symbol": "presa_dati",
             "x": 197.625,
             "y": 154.5,
@@ -1845,7 +2525,7 @@
             "fields": {}
           },
           {
-            "id": 134,
+            "id": 183,
             "symbol": "motore_monofase",
             "x": 263.875,
             "y": 154.5,
@@ -1859,7 +2539,7 @@
             "fields": {}
           },
           {
-            "id": 135,
+            "id": 184,
             "symbol": "motore_trifase",
             "x": 330.125,
             "y": 154.5,
@@ -1873,7 +2553,7 @@
             "fields": {}
           },
           {
-            "id": 136,
+            "id": 185,
             "symbol": "motore_freno",
             "x": 396.375,
             "y": 154.5,
@@ -1887,7 +2567,7 @@
             "fields": {}
           },
           {
-            "id": 137,
+            "id": 186,
             "symbol": "pompa",
             "x": 462.625,
             "y": 154.5,
@@ -1901,7 +2581,7 @@
             "fields": {}
           },
           {
-            "id": 138,
+            "id": 187,
             "symbol": "ventilatore",
             "x": 528.875,
             "y": 154.5,
@@ -1915,7 +2595,7 @@
             "fields": {}
           },
           {
-            "id": 139,
+            "id": 188,
             "symbol": "compressore",
             "x": 65.125,
             "y": 203.5,
@@ -1929,7 +2609,7 @@
             "fields": {}
           },
           {
-            "id": 140,
+            "id": 189,
             "symbol": "condizionatore",
             "x": 131.375,
             "y": 203.5,
@@ -1943,7 +2623,7 @@
             "fields": {}
           },
           {
-            "id": 141,
+            "id": 190,
             "symbol": "uta",
             "x": 197.625,
             "y": 203.5,
@@ -1957,7 +2637,7 @@
             "fields": {}
           },
           {
-            "id": 142,
+            "id": 191,
             "symbol": "caldaia",
             "x": 263.875,
             "y": 203.5,
@@ -1971,7 +2651,7 @@
             "fields": {}
           },
           {
-            "id": 143,
+            "id": 192,
             "symbol": "piano_cottura",
             "x": 330.125,
             "y": 203.5,
@@ -1985,7 +2665,7 @@
             "fields": {}
           },
           {
-            "id": 144,
+            "id": 193,
             "symbol": "forno",
             "x": 396.375,
             "y": 203.5,
@@ -1999,7 +2679,7 @@
             "fields": {}
           },
           {
-            "id": 145,
+            "id": 194,
             "symbol": "lavatrice",
             "x": 462.625,
             "y": 203.5,
@@ -2013,7 +2693,7 @@
             "fields": {}
           },
           {
-            "id": 146,
+            "id": 195,
             "symbol": "wallbox",
             "x": 528.875,
             "y": 203.5,
@@ -2027,7 +2707,7 @@
             "fields": {}
           },
           {
-            "id": 147,
+            "id": 196,
             "symbol": "ascensore",
             "x": 65.125,
             "y": 252.5,
@@ -2041,7 +2721,7 @@
             "fields": {}
           },
           {
-            "id": 148,
+            "id": 197,
             "symbol": "cancello",
             "x": 131.375,
             "y": 252.5,
@@ -2055,7 +2735,7 @@
             "fields": {}
           },
           {
-            "id": 149,
+            "id": 198,
             "symbol": "carico_generico",
             "x": 197.625,
             "y": 252.5,
@@ -2069,7 +2749,7 @@
             "fields": {}
           },
           {
-            "id": 150,
+            "id": 199,
             "symbol": "resistenza",
             "x": 263.875,
             "y": 252.5,
@@ -2083,7 +2763,7 @@
             "fields": {}
           },
           {
-            "id": 151,
+            "id": 200,
             "symbol": "fancoil",
             "x": 330.125,
             "y": 252.5,
@@ -2097,7 +2777,7 @@
             "fields": {}
           },
           {
-            "id": 152,
+            "id": 201,
             "symbol": "pompa_calore",
             "x": 396.375,
             "y": 252.5,
@@ -2111,7 +2791,7 @@
             "fields": {}
           },
           {
-            "id": 153,
+            "id": 202,
             "symbol": "segnapasso",
             "x": 462.625,
             "y": 252.5,
@@ -2123,31 +2803,59 @@
             "notes": "",
             "label_offset": null,
             "fields": {}
+          },
+          {
+            "id": 203,
+            "symbol": "presa_con_pe",
+            "x": 528.875,
+            "y": 252.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "presa_con_pe",
+            "label": "Presa con contatto di protezione (2P+T)",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 204,
+            "symbol": "presa_interbloccata_tripolare",
+            "x": 65.125,
+            "y": 301.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "presa_interbloccata_tripolare",
+            "label": "Presa interbloccata tripolare",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
           }
         ],
         "wires": [],
         "texts": [
           {
-            "id": 154,
+            "id": 205,
             "x": 32.0,
             "y": 354.0,
-            "text": "UTILIZZATORI E CARICHI · 39 simboli · id stabili e univoci (usati nei file .ecsch)",
+            "text": "UTILIZZATORI E CARICHI · 41 simboli · id stabili e univoci (usati nei file .ecsch)",
             "size": 2.4,
             "bold": true
           }
         ]
       },
       {
-        "id": 155,
+        "id": 206,
         "title": "Catalogo · Comandi civili",
         "kind": "funzionale",
         "paper": "a2",
         "landscape": true,
         "revision": "A",
-        "description": "Catalogo simboli: Comandi civili (23 simboli) · riferimenti CEI 3-14/3-15/3-19/3-20/3-23",
+        "description": "Catalogo simboli: Comandi civili (24 simboli) · riferimenti CEI 3-14/3-15/3-19/3-20/3-23",
         "elements": [
           {
-            "id": 156,
+            "id": 207,
             "symbol": "interruttore_unipolare",
             "x": 65.125,
             "y": 56.5,
@@ -2161,7 +2869,7 @@
             "fields": {}
           },
           {
-            "id": 157,
+            "id": 208,
             "symbol": "interruttore_bipolare",
             "x": 131.375,
             "y": 56.5,
@@ -2175,7 +2883,7 @@
             "fields": {}
           },
           {
-            "id": 158,
+            "id": 209,
             "symbol": "deviatore",
             "x": 197.625,
             "y": 56.5,
@@ -2189,7 +2897,7 @@
             "fields": {}
           },
           {
-            "id": 159,
+            "id": 210,
             "symbol": "invertitore",
             "x": 263.875,
             "y": 56.5,
@@ -2203,7 +2911,7 @@
             "fields": {}
           },
           {
-            "id": 160,
+            "id": 211,
             "symbol": "pulsante_na",
             "x": 330.125,
             "y": 56.5,
@@ -2217,7 +2925,7 @@
             "fields": {}
           },
           {
-            "id": 161,
+            "id": 212,
             "symbol": "pulsante_nc",
             "x": 396.375,
             "y": 56.5,
@@ -2231,7 +2939,7 @@
             "fields": {}
           },
           {
-            "id": 162,
+            "id": 213,
             "symbol": "pulsante_con_spia",
             "x": 462.625,
             "y": 56.5,
@@ -2245,7 +2953,7 @@
             "fields": {}
           },
           {
-            "id": 163,
+            "id": 214,
             "symbol": "rele_passo_passo",
             "x": 528.875,
             "y": 56.5,
@@ -2259,7 +2967,7 @@
             "fields": {}
           },
           {
-            "id": 164,
+            "id": 215,
             "symbol": "rele",
             "x": 65.125,
             "y": 105.5,
@@ -2273,7 +2981,7 @@
             "fields": {}
           },
           {
-            "id": 165,
+            "id": 216,
             "symbol": "temporizzatore",
             "x": 131.375,
             "y": 105.5,
@@ -2287,7 +2995,7 @@
             "fields": {}
           },
           {
-            "id": 166,
+            "id": 217,
             "symbol": "interruttore_crepuscolare",
             "x": 197.625,
             "y": 105.5,
@@ -2301,7 +3009,7 @@
             "fields": {}
           },
           {
-            "id": 167,
+            "id": 218,
             "symbol": "sensore_movimento",
             "x": 263.875,
             "y": 105.5,
@@ -2315,7 +3023,7 @@
             "fields": {}
           },
           {
-            "id": 168,
+            "id": 219,
             "symbol": "fotocellula",
             "x": 330.125,
             "y": 105.5,
@@ -2329,7 +3037,7 @@
             "fields": {}
           },
           {
-            "id": 169,
+            "id": 220,
             "symbol": "dimmer",
             "x": 396.375,
             "y": 105.5,
@@ -2343,7 +3051,7 @@
             "fields": {}
           },
           {
-            "id": 170,
+            "id": 221,
             "symbol": "campanello",
             "x": 462.625,
             "y": 105.5,
@@ -2357,7 +3065,7 @@
             "fields": {}
           },
           {
-            "id": 171,
+            "id": 222,
             "symbol": "ronzatore",
             "x": 528.875,
             "y": 105.5,
@@ -2371,7 +3079,7 @@
             "fields": {}
           },
           {
-            "id": 172,
+            "id": 223,
             "symbol": "citofono",
             "x": 65.125,
             "y": 154.5,
@@ -2385,7 +3093,7 @@
             "fields": {}
           },
           {
-            "id": 173,
+            "id": 224,
             "symbol": "videocitofono",
             "x": 131.375,
             "y": 154.5,
@@ -2399,7 +3107,7 @@
             "fields": {}
           },
           {
-            "id": 174,
+            "id": 225,
             "symbol": "apriporta",
             "x": 197.625,
             "y": 154.5,
@@ -2413,7 +3121,7 @@
             "fields": {}
           },
           {
-            "id": 175,
+            "id": 226,
             "symbol": "trasformatore_campanelli",
             "x": 263.875,
             "y": 154.5,
@@ -2427,7 +3135,7 @@
             "fields": {}
           },
           {
-            "id": 176,
+            "id": 227,
             "symbol": "termostato",
             "x": 330.125,
             "y": 154.5,
@@ -2441,7 +3149,7 @@
             "fields": {}
           },
           {
-            "id": 177,
+            "id": 228,
             "symbol": "valvola_termostatica",
             "x": 396.375,
             "y": 154.5,
@@ -2455,7 +3163,7 @@
             "fields": {}
           },
           {
-            "id": 178,
+            "id": 229,
             "symbol": "pulsantiera",
             "x": 462.625,
             "y": 154.5,
@@ -2467,31 +3175,45 @@
             "notes": "",
             "label_offset": null,
             "fields": {}
+          },
+          {
+            "id": 230,
+            "symbol": "chiave",
+            "x": 528.875,
+            "y": 154.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "chiave",
+            "label": "Chiave (interruttore a chiave)",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
           }
         ],
         "wires": [],
         "texts": [
           {
-            "id": 179,
+            "id": 231,
             "x": 32.0,
             "y": 354.0,
-            "text": "COMANDI CIVILI · 23 simboli · id stabili e univoci (usati nei file .ecsch)",
+            "text": "COMANDI CIVILI · 24 simboli · id stabili e univoci (usati nei file .ecsch)",
             "size": 2.4,
             "bold": true
           }
         ]
       },
       {
-        "id": 180,
+        "id": 232,
         "title": "Catalogo · Impianti e strutture",
         "kind": "funzionale",
         "paper": "a2",
         "landscape": true,
         "revision": "A",
-        "description": "Catalogo simboli: Impianti e strutture (16 simboli) · riferimenti CEI 3-14/3-15/3-19/3-20/3-23",
+        "description": "Catalogo simboli: Impianti e strutture (18 simboli) · riferimenti CEI 3-14/3-15/3-19/3-20/3-23",
         "elements": [
           {
-            "id": 181,
+            "id": 233,
             "symbol": "quadro_elettrico",
             "x": 65.125,
             "y": 56.5,
@@ -2505,7 +3227,7 @@
             "fields": {}
           },
           {
-            "id": 182,
+            "id": 234,
             "symbol": "quadro_principale",
             "x": 131.375,
             "y": 56.5,
@@ -2519,7 +3241,7 @@
             "fields": {}
           },
           {
-            "id": 183,
+            "id": 235,
             "symbol": "sottoquadro",
             "x": 197.625,
             "y": 56.5,
@@ -2533,7 +3255,7 @@
             "fields": {}
           },
           {
-            "id": 184,
+            "id": 236,
             "symbol": "quadro_macchina",
             "x": 263.875,
             "y": 56.5,
@@ -2547,7 +3269,7 @@
             "fields": {}
           },
           {
-            "id": 185,
+            "id": 237,
             "symbol": "cassetta_derivazione",
             "x": 330.125,
             "y": 56.5,
@@ -2561,7 +3283,7 @@
             "fields": {}
           },
           {
-            "id": 186,
+            "id": 238,
             "symbol": "scatola_incasso",
             "x": 396.375,
             "y": 56.5,
@@ -2575,7 +3297,7 @@
             "fields": {}
           },
           {
-            "id": 187,
+            "id": 239,
             "symbol": "scatola_parete",
             "x": 462.625,
             "y": 56.5,
@@ -2589,7 +3311,7 @@
             "fields": {}
           },
           {
-            "id": 188,
+            "id": 240,
             "symbol": "pozzetto",
             "x": 528.875,
             "y": 56.5,
@@ -2603,7 +3325,7 @@
             "fields": {}
           },
           {
-            "id": 189,
+            "id": 241,
             "symbol": "canalina",
             "x": 65.125,
             "y": 105.5,
@@ -2617,7 +3339,7 @@
             "fields": {}
           },
           {
-            "id": 190,
+            "id": 242,
             "symbol": "passerella",
             "x": 131.375,
             "y": 105.5,
@@ -2631,7 +3353,7 @@
             "fields": {}
           },
           {
-            "id": 191,
+            "id": 243,
             "symbol": "linea_aerea",
             "x": 197.625,
             "y": 105.5,
@@ -2645,7 +3367,7 @@
             "fields": {}
           },
           {
-            "id": 192,
+            "id": 244,
             "symbol": "cavo_interrato",
             "x": 263.875,
             "y": 105.5,
@@ -2659,7 +3381,7 @@
             "fields": {}
           },
           {
-            "id": 193,
+            "id": 245,
             "symbol": "barra_terra",
             "x": 330.125,
             "y": 105.5,
@@ -2673,7 +3395,7 @@
             "fields": {}
           },
           {
-            "id": 194,
+            "id": 246,
             "symbol": "nodo_equipotenziale",
             "x": 396.375,
             "y": 105.5,
@@ -2687,7 +3409,7 @@
             "fields": {}
           },
           {
-            "id": 195,
+            "id": 247,
             "symbol": "dispersore_terra",
             "x": 462.625,
             "y": 105.5,
@@ -2701,7 +3423,7 @@
             "fields": {}
           },
           {
-            "id": 196,
+            "id": 248,
             "symbol": "collegamento_terra",
             "x": 528.875,
             "y": 105.5,
@@ -2713,22 +3435,50 @@
             "notes": "",
             "label_offset": null,
             "fields": {}
+          },
+          {
+            "id": 249,
+            "symbol": "terra_protezione",
+            "x": 65.125,
+            "y": 154.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "terra_protezione",
+            "label": "Terra di protezione (PE)",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 250,
+            "symbol": "estraibile",
+            "x": 131.375,
+            "y": 154.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "estraibile",
+            "label": "Simbolo di estraibile",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
           }
         ],
         "wires": [],
         "texts": [
           {
-            "id": 197,
+            "id": 251,
             "x": 32.0,
             "y": 354.0,
-            "text": "IMPIANTI E STRUTTURE · 16 simboli · id stabili e univoci (usati nei file .ecsch)",
+            "text": "IMPIANTI E STRUTTURE · 18 simboli · id stabili e univoci (usati nei file .ecsch)",
             "size": 2.4,
             "bold": true
           }
         ]
       },
       {
-        "id": 198,
+        "id": 252,
         "title": "Catalogo · Rivelazione e sicurezza",
         "kind": "funzionale",
         "paper": "a2",
@@ -2737,7 +3487,7 @@
         "description": "Catalogo simboli: Rivelazione e sicurezza (16 simboli) · riferimenti CEI 3-14/3-15/3-19/3-20/3-23",
         "elements": [
           {
-            "id": 199,
+            "id": 253,
             "symbol": "rilevatore_fumo",
             "x": 65.125,
             "y": 56.5,
@@ -2751,7 +3501,7 @@
             "fields": {}
           },
           {
-            "id": 200,
+            "id": 254,
             "symbol": "rilevatore_calore",
             "x": 131.375,
             "y": 56.5,
@@ -2765,7 +3515,7 @@
             "fields": {}
           },
           {
-            "id": 201,
+            "id": 255,
             "symbol": "rilevatore_gas",
             "x": 197.625,
             "y": 56.5,
@@ -2779,7 +3529,7 @@
             "fields": {}
           },
           {
-            "id": 202,
+            "id": 256,
             "symbol": "rilevatore_allagamento",
             "x": 263.875,
             "y": 56.5,
@@ -2793,7 +3543,7 @@
             "fields": {}
           },
           {
-            "id": 203,
+            "id": 257,
             "symbol": "contatto_magnetico",
             "x": 330.125,
             "y": 56.5,
@@ -2807,7 +3557,7 @@
             "fields": {}
           },
           {
-            "id": 204,
+            "id": 258,
             "symbol": "sirena",
             "x": 396.375,
             "y": 56.5,
@@ -2821,7 +3571,7 @@
             "fields": {}
           },
           {
-            "id": 205,
+            "id": 259,
             "symbol": "centrale_antifurto",
             "x": 462.625,
             "y": 56.5,
@@ -2835,7 +3585,7 @@
             "fields": {}
           },
           {
-            "id": 206,
+            "id": 260,
             "symbol": "centrale_antincendio",
             "x": 528.875,
             "y": 56.5,
@@ -2849,7 +3599,7 @@
             "fields": {}
           },
           {
-            "id": 207,
+            "id": 261,
             "symbol": "pulsante_allarme",
             "x": 65.125,
             "y": 105.5,
@@ -2863,7 +3613,7 @@
             "fields": {}
           },
           {
-            "id": 208,
+            "id": 262,
             "symbol": "tastiera",
             "x": 131.375,
             "y": 105.5,
@@ -2877,7 +3627,7 @@
             "fields": {}
           },
           {
-            "id": 209,
+            "id": 263,
             "symbol": "sensore_volumetrico",
             "x": 197.625,
             "y": 105.5,
@@ -2891,7 +3641,7 @@
             "fields": {}
           },
           {
-            "id": 210,
+            "id": 264,
             "symbol": "telecamera",
             "x": 263.875,
             "y": 105.5,
@@ -2905,7 +3655,7 @@
             "fields": {}
           },
           {
-            "id": 211,
+            "id": 265,
             "symbol": "controllo_accessi",
             "x": 330.125,
             "y": 105.5,
@@ -2919,7 +3669,7 @@
             "fields": {}
           },
           {
-            "id": 212,
+            "id": 266,
             "symbol": "altoparlante",
             "x": 396.375,
             "y": 105.5,
@@ -2933,7 +3683,7 @@
             "fields": {}
           },
           {
-            "id": 213,
+            "id": 267,
             "symbol": "diffusore",
             "x": 462.625,
             "y": 105.5,
@@ -2947,7 +3697,7 @@
             "fields": {}
           },
           {
-            "id": 214,
+            "id": 268,
             "symbol": "pulsante_evacuazione",
             "x": 528.875,
             "y": 105.5,
@@ -2964,7 +3714,7 @@
         "wires": [],
         "texts": [
           {
-            "id": 215,
+            "id": 269,
             "x": 32.0,
             "y": 354.0,
             "text": "RIVELAZIONE E SICUREZZA · 16 simboli · id stabili e univoci (usati nei file .ecsch)",
@@ -2974,16 +3724,16 @@
         ]
       },
       {
-        "id": 216,
-        "title": "Catalogo · Automazione industriale",
+        "id": 270,
+        "title": "Catalogo · Automazione industriale (1/2)",
         "kind": "funzionale",
         "paper": "a2",
         "landscape": true,
         "revision": "A",
-        "description": "Catalogo simboli: Automazione industriale (25 simboli) · riferimenti CEI 3-14/3-15/3-19/3-20/3-23",
+        "description": "Catalogo simboli: Automazione industriale (53 simboli) · riferimenti CEI 3-14/3-15/3-19/3-20/3-23",
         "elements": [
           {
-            "id": 217,
+            "id": 271,
             "symbol": "contatto_na",
             "x": 65.125,
             "y": 56.5,
@@ -2997,7 +3747,7 @@
             "fields": {}
           },
           {
-            "id": 218,
+            "id": 272,
             "symbol": "contatto_nc",
             "x": 131.375,
             "y": 56.5,
@@ -3011,7 +3761,7 @@
             "fields": {}
           },
           {
-            "id": 219,
+            "id": 273,
             "symbol": "contatto_cambio",
             "x": 197.625,
             "y": 56.5,
@@ -3025,7 +3775,7 @@
             "fields": {}
           },
           {
-            "id": 220,
+            "id": 274,
             "symbol": "selettore_2pos",
             "x": 263.875,
             "y": 56.5,
@@ -3039,7 +3789,7 @@
             "fields": {}
           },
           {
-            "id": 221,
+            "id": 275,
             "symbol": "selettore_3pos",
             "x": 330.125,
             "y": 56.5,
@@ -3053,7 +3803,7 @@
             "fields": {}
           },
           {
-            "id": 222,
+            "id": 276,
             "symbol": "fine_corsa",
             "x": 396.375,
             "y": 56.5,
@@ -3067,7 +3817,7 @@
             "fields": {}
           },
           {
-            "id": 223,
+            "id": 277,
             "symbol": "pressostato",
             "x": 462.625,
             "y": 56.5,
@@ -3081,7 +3831,7 @@
             "fields": {}
           },
           {
-            "id": 224,
+            "id": 278,
             "symbol": "flussostato",
             "x": 528.875,
             "y": 56.5,
@@ -3095,7 +3845,7 @@
             "fields": {}
           },
           {
-            "id": 225,
+            "id": 279,
             "symbol": "galleggiante",
             "x": 65.125,
             "y": 105.5,
@@ -3109,7 +3859,7 @@
             "fields": {}
           },
           {
-            "id": 226,
+            "id": 280,
             "symbol": "bobina_rele",
             "x": 131.375,
             "y": 105.5,
@@ -3123,7 +3873,7 @@
             "fields": {}
           },
           {
-            "id": 227,
+            "id": 281,
             "symbol": "bobina_contattore",
             "x": 197.625,
             "y": 105.5,
@@ -3137,7 +3887,7 @@
             "fields": {}
           },
           {
-            "id": 228,
+            "id": 282,
             "symbol": "rele_temporizzato",
             "x": 263.875,
             "y": 105.5,
@@ -3151,7 +3901,7 @@
             "fields": {}
           },
           {
-            "id": 229,
+            "id": 283,
             "symbol": "plc",
             "x": 330.125,
             "y": 105.5,
@@ -3165,7 +3915,7 @@
             "fields": {}
           },
           {
-            "id": 230,
+            "id": 284,
             "symbol": "modulo_io",
             "x": 396.375,
             "y": 105.5,
@@ -3179,7 +3929,7 @@
             "fields": {}
           },
           {
-            "id": 231,
+            "id": 285,
             "symbol": "hmi",
             "x": 462.625,
             "y": 105.5,
@@ -3193,7 +3943,7 @@
             "fields": {}
           },
           {
-            "id": 232,
+            "id": 286,
             "symbol": "bus_campo",
             "x": 528.875,
             "y": 105.5,
@@ -3207,7 +3957,7 @@
             "fields": {}
           },
           {
-            "id": 233,
+            "id": 287,
             "symbol": "sensore_pt100",
             "x": 65.125,
             "y": 154.5,
@@ -3221,7 +3971,7 @@
             "fields": {}
           },
           {
-            "id": 234,
+            "id": 288,
             "symbol": "trasduttore_pressione",
             "x": 131.375,
             "y": 154.5,
@@ -3235,7 +3985,7 @@
             "fields": {}
           },
           {
-            "id": 235,
+            "id": 289,
             "symbol": "trasduttore_livello",
             "x": 197.625,
             "y": 154.5,
@@ -3249,7 +3999,7 @@
             "fields": {}
           },
           {
-            "id": 236,
+            "id": 290,
             "symbol": "trasduttore_portata",
             "x": 263.875,
             "y": 154.5,
@@ -3263,7 +4013,7 @@
             "fields": {}
           },
           {
-            "id": 237,
+            "id": 291,
             "symbol": "elettrovalvola",
             "x": 330.125,
             "y": 154.5,
@@ -3277,7 +4027,7 @@
             "fields": {}
           },
           {
-            "id": 238,
+            "id": 292,
             "symbol": "serranda_motorizzata",
             "x": 396.375,
             "y": 154.5,
@@ -3291,7 +4041,7 @@
             "fields": {}
           },
           {
-            "id": 239,
+            "id": 293,
             "symbol": "servomotore",
             "x": 462.625,
             "y": 154.5,
@@ -3305,7 +4055,7 @@
             "fields": {}
           },
           {
-            "id": 240,
+            "id": 294,
             "symbol": "encoder",
             "x": 528.875,
             "y": 154.5,
@@ -3319,7 +4069,7 @@
             "fields": {}
           },
           {
-            "id": 241,
+            "id": 295,
             "symbol": "resistenza_riscaldante",
             "x": 65.125,
             "y": 203.5,
@@ -3331,31 +4081,445 @@
             "notes": "",
             "label_offset": null,
             "fields": {}
+          },
+          {
+            "id": 296,
+            "symbol": "bobina_comando",
+            "x": 131.375,
+            "y": 203.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "bobina_comando",
+            "label": "Bobina o dispositivo di comando",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 297,
+            "symbol": "rele_aggancio_meccanico",
+            "x": 197.625,
+            "y": 203.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "rele_aggancio_meccanico",
+            "label": "Bobina relè ad aggancio meccanico",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 298,
+            "symbol": "rele_rimanenza",
+            "x": 263.875,
+            "y": 203.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "rele_rimanenza",
+            "label": "Bobina relè a rimanenza",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 299,
+            "symbol": "rele_orologio",
+            "x": 330.125,
+            "y": 203.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "rele_orologio",
+            "label": "Bobina relè ad orologio",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 300,
+            "symbol": "comando_motorizzato",
+            "x": 396.375,
+            "y": 203.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "comando_motorizzato",
+            "label": "Comando motorizzato",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 301,
+            "symbol": "attuatore_rotativo",
+            "x": 462.625,
+            "y": 203.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "attuatore_rotativo",
+            "label": "Attuatore che si aziona ruotando",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 302,
+            "symbol": "interruttore_orario",
+            "x": 528.875,
+            "y": 203.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "interruttore_orario",
+            "label": "Interruttore orario",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 303,
+            "symbol": "contatti_ausiliari_1na_1nc",
+            "x": 65.125,
+            "y": 252.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "contatti_ausiliari_1na_1nc",
+            "label": "Contatti ausiliari 1NA e 1NC",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 304,
+            "symbol": "contatti_ausiliari_2na",
+            "x": 131.375,
+            "y": 252.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "contatti_ausiliari_2na",
+            "label": "Contatti ausiliari 2NA",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 305,
+            "symbol": "contatti_ausiliari_2nc",
+            "x": 197.625,
+            "y": 252.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "contatti_ausiliari_2nc",
+            "label": "Contatti ausiliari 2NC",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 306,
+            "symbol": "contatti_ausiliari_2sc",
+            "x": 263.875,
+            "y": 252.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "contatti_ausiliari_2sc",
+            "label": "Contatti ausiliari 2SC",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 307,
+            "symbol": "contatti_ausiliari_3na",
+            "x": 330.125,
+            "y": 252.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "contatti_ausiliari_3na",
+            "label": "Contatti ausiliari 3NA",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 308,
+            "symbol": "contatti_ausiliari_3nc",
+            "x": 396.375,
+            "y": 252.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "contatti_ausiliari_3nc",
+            "label": "Contatti ausiliari 3NC",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 309,
+            "symbol": "contatti_ausiliari_4na",
+            "x": 462.625,
+            "y": 252.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "contatti_ausiliari_4na",
+            "label": "Contatti ausiliari 4NA",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 310,
+            "symbol": "contatti_ausiliari_4nc",
+            "x": 528.875,
+            "y": 252.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "contatti_ausiliari_4nc",
+            "label": "Contatti ausiliari 4NC",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 311,
+            "symbol": "alimentatore_knx",
+            "x": 65.125,
+            "y": 301.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "alimentatore_knx",
+            "label": "Alimentatore bus KNX",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 312,
+            "symbol": "accoppiatore_knx",
+            "x": 131.375,
+            "y": 301.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "accoppiatore_knx",
+            "label": "Accoppiatore KNX / linea bus",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 313,
+            "symbol": "gateway_knx",
+            "x": 197.625,
+            "y": 301.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "gateway_knx",
+            "label": "Gateway KNX",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 314,
+            "symbol": "gateway_dali",
+            "x": 263.875,
+            "y": 301.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "gateway_dali",
+            "label": "Gateway DALI",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 315,
+            "symbol": "contatti_ausiliari_1na_2nc",
+            "x": 330.125,
+            "y": 301.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "contatti_ausiliari_1na_2nc",
+            "label": "Contatti ausiliari 1NA e 2NC",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 316,
+            "symbol": "contatti_ausiliari_2na_1nc",
+            "x": 396.375,
+            "y": 301.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "contatti_ausiliari_2na_1nc",
+            "label": "Contatti ausiliari 2NA e 1NC",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 317,
+            "symbol": "contatti_ausiliari_2na_2nc",
+            "x": 462.625,
+            "y": 301.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "contatti_ausiliari_2na_2nc",
+            "label": "Contatti ausiliari 2NA e 2NC",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 318,
+            "symbol": "contatti_ausiliari_3na_1nc",
+            "x": 528.875,
+            "y": 301.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "contatti_ausiliari_3na_1nc",
+            "label": "Contatti ausiliari 3NA e 1NC",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
           }
         ],
         "wires": [],
         "texts": [
           {
-            "id": 242,
+            "id": 319,
             "x": 32.0,
             "y": 354.0,
-            "text": "AUTOMAZIONE INDUSTRIALE · 25 simboli · id stabili e univoci (usati nei file .ecsch)",
+            "text": "AUTOMAZIONE INDUSTRIALE · 53 simboli · id stabili e univoci (usati nei file .ecsch)",
             "size": 2.4,
             "bold": true
           }
         ]
       },
       {
-        "id": 243,
+        "id": 320,
+        "title": "Catalogo · Automazione industriale (2/2)",
+        "kind": "funzionale",
+        "paper": "a2",
+        "landscape": true,
+        "revision": "A",
+        "description": "Catalogo simboli: Automazione industriale (53 simboli) · riferimenti CEI 3-14/3-15/3-19/3-20/3-23",
+        "elements": [
+          {
+            "id": 321,
+            "symbol": "contatti_ausiliari_4na_4nc",
+            "x": 65.125,
+            "y": 56.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "contatti_ausiliari_4na_4nc",
+            "label": "Contatti ausiliari 4NA e 4NC",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 322,
+            "symbol": "contatti_ausiliari_8na",
+            "x": 131.375,
+            "y": 56.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "contatti_ausiliari_8na",
+            "label": "Contatti ausiliari 8NA",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 323,
+            "symbol": "contatti_ausiliari_8na_8nc",
+            "x": 197.625,
+            "y": 56.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "contatti_ausiliari_8na_8nc",
+            "label": "Contatti ausiliari 8NA e 8NC",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 324,
+            "symbol": "contatti_ausiliari_1sc_1na",
+            "x": 263.875,
+            "y": 56.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "contatti_ausiliari_1sc_1na",
+            "label": "Contatti ausiliari 1SC e 1NA",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 325,
+            "symbol": "contatti_ausiliari_1sc_1na_1nc",
+            "x": 330.125,
+            "y": 56.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "contatti_ausiliari_1sc_1na_1nc",
+            "label": "Contatti ausiliari 1SC, 1NA e 1NC",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          }
+        ],
+        "wires": [],
+        "texts": [
+          {
+            "id": 326,
+            "x": 32.0,
+            "y": 354.0,
+            "text": "AUTOMAZIONE INDUSTRIALE · 53 simboli · id stabili e univoci (usati nei file .ecsch)",
+            "size": 2.4,
+            "bold": true
+          }
+        ]
+      },
+      {
+        "id": 327,
         "title": "Catalogo · Terra, connessioni e schema",
         "kind": "funzionale",
         "paper": "a2",
         "landscape": true,
         "revision": "A",
-        "description": "Catalogo simboli: Terra, connessioni e schema (7 simboli) · riferimenti CEI 3-14/3-15/3-19/3-20/3-23",
+        "description": "Catalogo simboli: Terra, connessioni e schema (9 simboli) · riferimenti CEI 3-14/3-15/3-19/3-20/3-23",
         "elements": [
           {
-            "id": 244,
+            "id": 328,
             "symbol": "giunzione",
             "x": 65.125,
             "y": 56.5,
@@ -3369,7 +4533,7 @@
             "fields": {}
           },
           {
-            "id": 245,
+            "id": 329,
             "symbol": "morsetto",
             "x": 131.375,
             "y": 56.5,
@@ -3383,7 +4547,7 @@
             "fields": {}
           },
           {
-            "id": 246,
+            "id": 330,
             "symbol": "morsettiera",
             "x": 197.625,
             "y": 56.5,
@@ -3397,7 +4561,7 @@
             "fields": {}
           },
           {
-            "id": 247,
+            "id": 331,
             "symbol": "connettore",
             "x": 263.875,
             "y": 56.5,
@@ -3411,7 +4575,7 @@
             "fields": {}
           },
           {
-            "id": 248,
+            "id": 332,
             "symbol": "riferimento_pagina",
             "x": 330.125,
             "y": 56.5,
@@ -3425,7 +4589,7 @@
             "fields": {}
           },
           {
-            "id": 249,
+            "id": 333,
             "symbol": "punto_misura",
             "x": 396.375,
             "y": 56.5,
@@ -3439,7 +4603,7 @@
             "fields": {}
           },
           {
-            "id": 250,
+            "id": 334,
             "symbol": "etichetta_funzionale",
             "x": 462.625,
             "y": 56.5,
@@ -3451,22 +4615,50 @@
             "notes": "",
             "label_offset": null,
             "fields": {}
+          },
+          {
+            "id": 335,
+            "symbol": "conduttura_trifase",
+            "x": 528.875,
+            "y": 56.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "conduttura_trifase",
+            "label": "Conduttura trifase con conduttore di neutro",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
+          },
+          {
+            "id": 336,
+            "symbol": "classe_ii",
+            "x": 65.125,
+            "y": 105.5,
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "tag": "classe_ii",
+            "label": "Componente o apparecchio di classe II",
+            "notes": "",
+            "label_offset": null,
+            "fields": {}
           }
         ],
         "wires": [],
         "texts": [
           {
-            "id": 251,
+            "id": 337,
             "x": 32.0,
             "y": 354.0,
-            "text": "TERRA, CONNESSIONI E SCHEMA · 7 simboli · id stabili e univoci (usati nei file .ecsch)",
+            "text": "TERRA, CONNESSIONI E SCHEMA · 9 simboli · id stabili e univoci (usati nei file .ecsch)",
             "size": 2.4,
             "bold": true
           }
         ]
       }
     ],
-    "next_id": 252,
+    "next_id": 338,
     "notes": ""
   }
 }

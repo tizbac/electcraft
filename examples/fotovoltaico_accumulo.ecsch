@@ -205,7 +205,7 @@
           {
             "id": 27,
             "symbol": "mtd_2p",
-            "x": 282.0,
+            "x": 280.0,
             "y": 330.0,
             "rotation": 0.0,
             "scale_x": 1.0,
@@ -219,7 +219,7 @@
           {
             "id": 28,
             "symbol": "quadro_principale",
-            "x": 282.0,
+            "x": 280.0,
             "y": 385.0,
             "rotation": 0.0,
             "scale_x": 1.0,
@@ -509,7 +509,7 @@
             "id": 29,
             "from": {
               "type": "point",
-              "x": 282.0,
+              "x": 280.0,
               "y": 290.0
             },
             "to": {
@@ -682,7 +682,7 @@
             "id": 47,
             "symbol": "collegamento_terra",
             "x": 210.0,
-            "y": 262.0,
+            "y": 260.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -737,7 +737,7 @@
           {
             "id": 56,
             "symbol": "mtd_2p",
-            "x": 272.0,
+            "x": 270.0,
             "y": 225.0,
             "rotation": 0.0,
             "scale_x": 1.0,
@@ -751,7 +751,7 @@
           {
             "id": 57,
             "symbol": "quadro_principale",
-            "x": 272.0,
+            "x": 270.0,
             "y": 275.0,
             "rotation": 0.0,
             "scale_x": 1.0,
@@ -967,7 +967,7 @@
             "id": 58,
             "from": {
               "type": "point",
-              "x": 272.0,
+              "x": 270.0,
               "y": 170.0
             },
             "to": {
@@ -1054,7 +1054,7 @@
             "id": 64,
             "symbol": "quadro_dc",
             "x": 80.0,
-            "y": 112.0,
+            "y": 110.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -1068,7 +1068,7 @@
             "id": 65,
             "symbol": "spd_dc",
             "x": 35.0,
-            "y": 112.0,
+            "y": 110.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -1207,7 +1207,7 @@
           {
             "id": 87,
             "symbol": "spd_tipo2",
-            "x": 178.0,
+            "x": 180.0,
             "y": 315.0,
             "rotation": 0.0,
             "scale_x": 1.0,
@@ -1221,7 +1221,7 @@
           {
             "id": 88,
             "symbol": "collegamento_terra",
-            "x": 178.0,
+            "x": 180.0,
             "y": 350.0,
             "rotation": 0.0,
             "scale_x": 1.0,
@@ -1507,7 +1507,7 @@
             },
             "to": {
               "type": "point",
-              "x": 178.0,
+              "x": 180.0,
               "y": 260.0
             },
             "waypoints": [],

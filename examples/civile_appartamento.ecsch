@@ -23,7 +23,7 @@
           {
             "id": 2,
             "symbol": "rete_bt",
-            "x": 72.0,
+            "x": 75.0,
             "y": 35.0,
             "rotation": 0.0,
             "scale_x": 1.0,
@@ -37,7 +37,7 @@
           {
             "id": 3,
             "symbol": "contatore",
-            "x": 72.0,
+            "x": 75.0,
             "y": 85.0,
             "rotation": 0.0,
             "scale_x": 1.0,
@@ -51,7 +51,7 @@
           {
             "id": 4,
             "symbol": "mtd_2p",
-            "x": 72.0,
+            "x": 75.0,
             "y": 140.0,
             "rotation": 0.0,
             "scale_x": 1.0,
@@ -65,7 +65,7 @@
           {
             "id": 5,
             "symbol": "sbarra_bt",
-            "x": 297.0,
+            "x": 300.0,
             "y": 195.0,
             "rotation": 0.0,
             "scale_x": 9.0,
@@ -107,7 +107,7 @@
           {
             "id": 13,
             "symbol": "magnetotermico_2p",
-            "x": 117.0,
+            "x": 120.0,
             "y": 255.0,
             "rotation": 0.0,
             "scale_x": 1.0,
@@ -121,7 +121,7 @@
           {
             "id": 14,
             "symbol": "lampada",
-            "x": 117.0,
+            "x": 120.0,
             "y": 315.0,
             "rotation": 0.0,
             "scale_x": 1.0,
@@ -135,7 +135,7 @@
           {
             "id": 15,
             "symbol": "mtd_2p",
-            "x": 162.0,
+            "x": 165.0,
             "y": 255.0,
             "rotation": 0.0,
             "scale_x": 1.0,
@@ -149,7 +149,7 @@
           {
             "id": 16,
             "symbol": "presa_16a",
-            "x": 162.0,
+            "x": 165.0,
             "y": 315.0,
             "rotation": 0.0,
             "scale_x": 1.0,
@@ -163,7 +163,7 @@
           {
             "id": 17,
             "symbol": "mtd_2p",
-            "x": 207.0,
+            "x": 210.0,
             "y": 255.0,
             "rotation": 0.0,
             "scale_x": 1.0,
@@ -177,7 +177,7 @@
           {
             "id": 18,
             "symbol": "lampada_parete",
-            "x": 207.0,
+            "x": 210.0,
             "y": 315.0,
             "rotation": 0.0,
             "scale_x": 1.0,
@@ -191,7 +191,7 @@
           {
             "id": 19,
             "symbol": "mtd_2p",
-            "x": 252.0,
+            "x": 255.0,
             "y": 255.0,
             "rotation": 0.0,
             "scale_x": 1.0,
@@ -205,8 +205,8 @@
           {
             "id": 20,
             "symbol": "lavatrice",
-            "x": 252.0,
-            "y": 314.0,
+            "x": 255.0,
+            "y": 315.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -219,7 +219,7 @@
           {
             "id": 21,
             "symbol": "mtd_2p",
-            "x": 297.0,
+            "x": 300.0,
             "y": 255.0,
             "rotation": 0.0,
             "scale_x": 1.0,
@@ -233,8 +233,8 @@
           {
             "id": 22,
             "symbol": "condizionatore",
-            "x": 297.0,
-            "y": 314.0,
+            "x": 300.0,
+            "y": 315.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -247,7 +247,7 @@
           {
             "id": 23,
             "symbol": "mtd_2p",
-            "x": 342.0,
+            "x": 345.0,
             "y": 255.0,
             "rotation": 0.0,
             "scale_x": 1.0,
@@ -261,8 +261,8 @@
           {
             "id": 24,
             "symbol": "piano_cottura",
-            "x": 342.0,
-            "y": 314.0,
+            "x": 345.0,
+            "y": 315.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -275,7 +275,7 @@
           {
             "id": 25,
             "symbol": "mtd_2p",
-            "x": 387.0,
+            "x": 390.0,
             "y": 255.0,
             "rotation": 0.0,
             "scale_x": 1.0,
@@ -289,8 +289,8 @@
           {
             "id": 26,
             "symbol": "caldaia",
-            "x": 387.0,
-            "y": 314.0,
+            "x": 390.0,
+            "y": 315.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -303,7 +303,7 @@
           {
             "id": 27,
             "symbol": "mtd_2p",
-            "x": 432.0,
+            "x": 435.0,
             "y": 255.0,
             "rotation": 0.0,
             "scale_x": 1.0,
@@ -317,7 +317,7 @@
           {
             "id": 28,
             "symbol": "presa_bipasso",
-            "x": 432.0,
+            "x": 435.0,
             "y": 315.0,
             "rotation": 0.0,
             "scale_x": 1.0,
@@ -331,7 +331,7 @@
           {
             "id": 29,
             "symbol": "magnetotermico_2p",
-            "x": 477.0,
+            "x": 480.0,
             "y": 255.0,
             "rotation": 0.0,
             "scale_x": 1.0,
@@ -345,8 +345,8 @@
           {
             "id": 30,
             "symbol": "plafoniera",
-            "x": 477.0,
-            "y": 314.0,
+            "x": 480.0,
+            "y": 315.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -359,7 +359,7 @@
           {
             "id": 31,
             "symbol": "mtd_2p",
-            "x": 522.0,
+            "x": 525.0,
             "y": 255.0,
             "rotation": 0.0,
             "scale_x": 1.0,
@@ -373,7 +373,7 @@
           {
             "id": 32,
             "symbol": "presa_16a",
-            "x": 522.0,
+            "x": 525.0,
             "y": 315.0,
             "rotation": 0.0,
             "scale_x": 1.0,
@@ -457,7 +457,7 @@
             },
             "waypoints": [
               [
-                27.0,
+                30.0,
                 234.0
               ]
             ],
@@ -923,7 +923,7 @@
             "id": 59,
             "symbol": "morsetto",
             "x": 40.0,
-            "y": 32.0,
+            "y": 30.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -937,7 +937,7 @@
             "id": 60,
             "symbol": "morsetto",
             "x": 390.0,
-            "y": 32.0,
+            "y": 30.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -951,7 +951,7 @@
             "id": 61,
             "symbol": "interruttore_unipolare",
             "x": 40.0,
-            "y": 78.0,
+            "y": 80.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,

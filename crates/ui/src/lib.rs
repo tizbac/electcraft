@@ -205,6 +205,7 @@ pub(crate) enum SnapKind {
         name: String,
     },
     Endpoint,
+    Wire,
     Grid,
     Free,
 }
@@ -315,6 +316,8 @@ pub struct ElectApp {
     pub(crate) drag: Option<DragState>,
     pub(crate) hover_snap: Option<Snap>,
     pub(crate) last_pointer_world: Option<Pt>,
+    pub(crate) drag_guide_x: Option<f32>,
+    pub(crate) drag_guide_y: Option<f32>,
     pub(crate) clipboard: Option<Element>,
     pub(crate) dialog: Option<DialogKind>,
     pub(crate) calc: CalcState,
@@ -383,6 +386,8 @@ impl ElectApp {
             drag: None,
             hover_snap: None,
             last_pointer_world: None,
+            drag_guide_x: None,
+            drag_guide_y: None,
             clipboard: None,
             dialog: None,
             calc,
@@ -1886,6 +1891,7 @@ impl ElectApp {
                             let text = match &snap.kind {
                                 SnapKind::Pin { tag, name, .. } => format!("Snap pin {tag}·{name}"),
                                 SnapKind::Endpoint => "Snap estremità cavo".to_string(),
+                                SnapKind::Wire => "Snap cavo (griglia)".to_string(),
                                 SnapKind::Grid => "Snap griglia".to_string(),
                                 SnapKind::Free => String::new(),
                             };

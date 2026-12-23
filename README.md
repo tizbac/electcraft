@@ -8,7 +8,7 @@
 
 - **Progetti multi-tavola**: ogni progetto contiene più schede (unifilare, multifilare, funzionale, planimetria, cabina MT/BT, fotovoltaico, legenda simboli, distinta componenti) con schede in alto per creare, duplicare, eliminare, riordinare e cambiare tavola. Tutte le tavole sono salvate in un unico file `.ecsch`.
 - **Formato `.ecsch` versionato** (JSON UTF-8, `format: "ecsch"`, `version: 1`): caricamento, salvataggio, salva con nome, validazione, compatibilità retroattiva e **id simbolo stabili e univoci** (aggiungere simboli non rompe i file esistenti). Specifica completa in [docs/formato_ecsch.md](docs/formato_ecsch.md).
-- **Libreria di 231 simboli CEI** in 9 categorie: rete e distribuzione MT/BT, protezioni (magnetotermici 1P…4P, magnetotermici differenziali, differenziali puri, MCCB, ACB, fusibili, sezionatori, contattori, relè termici, SPD tipo 1/2/1+2/3/DC, rifasamento, UPS, generatore/ATS), fotovoltaico e accumulo (moduli, stringhe, quadro DC, fusibili gPV, sezionatori/interruttori DC, inverter mono/trifase/ibrido/batteria, batterie e BMS, M1/M2, SPI/DDI CEI 0-21, ottimizzatore), utilizzatori civili e industriali (lampade, prese 10/16 A, Schuko, bipasso, industriali 3P+T/3P+N+T/CEE, wallbox, motori, pompe, ventilatori, elettrodomestici, condizionatori), comandi civili (interruttore, bipolare, deviatore, invertitore, pulsanti, relè passo-passo, temporizzatore, crepuscolare, PIR, fotocellula, dimmer, citofono, termostato), impianti e strutture, rivelazione e sicurezza, automazione industriale (contatti, selettori, PLC, HMI, moduli I/O, bus di campo, PT100, trasduttori 4–20 mA, elettrovalvole, serrande, encoder) e terra/connessioni. Elenco completo in [docs/simboli.md](docs/simboli.md).
+- **Libreria di 313 simboli CEI** in 9 categorie: rete e distribuzione MT/BT, protezioni (magnetotermici 1P…4P, magnetotermici differenziali, differenziali puri, MCCB, ACB, fusibili, sezionatori, contattori, relè termici, SPD tipo 1/2/1+2/3/DC, rifasamento, UPS, generatore/ATS), fotovoltaico e accumulo (moduli, stringhe, quadro DC, fusibili gPV, sezionatori/interruttori DC, inverter mono/trifase/ibrido/batteria, batterie e BMS, M1/M2, SPI/DDI CEI 0-21, ottimizzatore), utilizzatori civili e industriali (lampade, prese 10/16 A, Schuko, bipasso, industriali 3P+T/3P+N+T/CEE, wallbox, motori, pompe, ventilatori, elettrodomestici, condizionatori), comandi civili (interruttore, bipolare, deviatore, invertitore, pulsanti, relè passo-passo, temporizzatore, crepuscolare, PIR, fotocellula, dimmer, citofono, termostato), impianti e strutture, rivelazione e sicurezza, automazione industriale (contatti, selettori, PLC, HMI, moduli I/O, bus di campo, PT100, trasduttori 4–20 mA, elettrovalvole, serrande, encoder) e terra/connessioni. Elenco completo in [docs/simboli.md](docs/simboli.md).
 - **Disegno unifilare e multifilare**: una pagina multifilare disegna i poli dei dispositivi separati e i cavi multipolari come conduttori paralleli affiancati ed etichettati (L1/L2/L3/N/PE, DC+/DC−) con colori per ruolo.
 - **Collegamento cavi con snap**: strumento Cavo con aggancio automatico a **pin dei simboli**, **estremità/waypoint dei cavi** e **griglia 5 mm**, anteprima live, indicatore di snap con nome del pin (`Q1 · top`), instradamento ortogonale con gomito automatico, waypoint intermedi (`Shift+clic`), chiusura con `Enter` o su pin, `Esc` per annullare. I cavi agganciati ai pin **seguono automaticamente** l'elemento quando viene spostato o ruotato. In Proprietà si cambiano tipo (AC, DC+, DC−, neutro, PE, comando, dati, terra, segnale), numero di conduttori 1–32, sezione, circuito e fasi.
 - **Etichette indipendenti**: la descrizione di ogni componente (es. `C16 2P · Prese`) è posizionata **di lato** al simbolo per default (destra, poi sinistra/alto/basso evitando collisioni) e può essere **trascinata da sola** sulla tavola; l'offset è salvato nel `.ecsch` e si ripristina con *Ripristina auto* in Proprietà. Le tavole di esempio hanno spaziatura ampia (A2/A1) per etichette leggibili.
@@ -30,6 +30,8 @@
 | ![Industriale](docs/screenshots/industriale.png) | ![Fotovoltaico](docs/screenshots/fotovoltaico.png) |
 | **Calcolo sezioni e corto circuito** | **Stampa** |
 | ![Calcolo](docs/screenshots/calcolo.png) | ![Stampa](docs/screenshots/stampa.png) |
+| **Quadro generale edificio universitario** | **Illuminazione KNX/DALI** |
+| ![Università](docs/screenshots/universita.png) | ![KNX/DALI](docs/screenshots/universita_knx.png) |
 
 ## Compilazione ed esecuzione
 
@@ -101,7 +103,8 @@ I simboli sono referenziati da **id stringa stabili** (`magnetotermico_2p`, `mtd
 | `examples/civile_appartamento.ecsch` | 4 | Unifilare A2 appartamento (10 linee, DG MTD 32 A 30 mA tipo A, sbarra, SPD tipo 2, dispersore); multifilare luce commutata a 3 punti (interruttore, deviatore, invertitore, deviatore) + presa L/N/PE; legenda; distinta. |
 | `examples/industriale_quadro.ecsch` | 6 | Cabina MT/BT 20/0,4 kV 630 kVA uk 6% con sezionatore/interruttore MT, TA/TV, ACB 2000 A, 10 partenze (A1); multifilare avvio diretto motore con comando 230 V e autoritenuta; multifilare inversione di marcia con interblocco elettrico; schema funzionale PLC/HMI/modulo I/O e strumentazione di campo; legenda; distinta. |
 | `examples/fotovoltaico_accumulo.ecsch` | 5 | FV residenziale 4 kWp con inverter ibrido 6 kW, accumulo LFP 10 kWh, SPD DC/AC, MTD tipo B, SPI/DDI CEI 0-21, M2/M1, DG; retrofit AC-coupled con inverter batteria separato; FV trifase 100 kW con cabina MT/BT 0,4/20 kV; legenda; distinta. |
-| `examples/catalogo_simboli.ecsch` | 10 | Tutti i 231 simboli ordinati per categoria, con id stabile e nome. |
+| `examples/universita_quadro.ecsch` | 4 | Esempio ispirato a un edificio universitario: quadro generale BT con partenza fornitura, contatore ente, QG0, misure (V, A con TA, Hz con TA, multimetro), SPD tipo 1+2, sgancio di emergenza (fusibile + bobina + pulsante fungo), partenze illuminazione/FM/UTA/ascensore/presa/UPS, gruppo elettrogeno con interblocco meccanico e chiave; quadro illuminazione KNX/DALI con alimentatore, accoppiatore, gateway KNX/DALI, attuatore, interruttore orario e crepuscolare; legenda; distinta. |
+| `examples/catalogo_simboli.ecsch` | 12 | Tutti i 313 simboli ordinati per categoria, con id stabile e nome. |
 
 Rigenerare gli esempi: `electcraft-cli examples --out examples`.
 Altri esempi unifilari CEI 0-21 e CEI 0-16 sono disponibili nelle fonti citate in [docs/ricerca_CEI.md](docs/ricerca_CEI.md).
@@ -171,7 +174,7 @@ electcraft-cli calc --system trifase --power-kw 18.5 --cos-phi 0.86 --efficiency
 ## Architettura
 
 ```text
-crates/core/     electcraft-core: modello dati, libreria simboli (231 id stabili), rendering
+crates/core/     electcraft-core: modello dati, libreria simboli (313 id stabili), rendering
                  vettoriale condiviso, .ecsch, export SVG/PDF/DXF, calcoli, validazione, esempi
 crates/ui/       electcraft-ui: editor egui/eframe condiviso desktop/web, canvas, palette,
                  proprietà, dialoghi, icone vettoriali, tema craft-theme
@@ -200,14 +203,14 @@ L'interfaccia usa le API `eframe::App::logic` / `ui`, lo stile e i colori dei to
 ## Test e verifiche
 
 ```bash
-cargo test -p electcraft-core          # 19 test di integrazione
+cargo test -p electcraft-core          # 21 test di integrazione
 cargo test --workspace
 cargo build --release -p electcraft -p electcraft-cli -p electcraft-web
 cargo check --target wasm32-unknown-unknown -p electcraft-web
 ./web/build-wasm.sh
 ```
 
-I test core coprono: unicità/stabilità degli id simbolo e copertura delle categorie; disegno finito di tutti i 231 simboli in modo unifilare e multifilare; round-trip `.ecsch` (multi-tavola, pin, waypoint, etichette manuali); rifiuto di formato/versione/simboli sconosciuti; trascinamento logico degli estremi pin quando l'elemento si muove/ruota; duplicazione tavola con rimappatura dei pin; validazione dei 4 esempi e del catalogo; etichette di lato senza sovrapposizioni; struttura SVG/PDF multi-pagina/DXF; conversioni e calcoli elettrici (trasformatore, cavo, Icc trifase/fase-neutro, portata, fattori di correzione, caduta di tensione, PE, soglia magnetica, adiabatica).
+I test core coprono: unicità/stabilità degli id simbolo e copertura delle categorie; disegno finito di tutti i 313 simboli in modo unifilare e multifilare; round-trip `.ecsch` (multi-tavola, pin, waypoint, etichette manuali); rifiuto di formato/versione/simboli sconosciuti; trascinamento logico degli estremi pin quando l'elemento si muove/ruota; duplicazione tavola con rimappatura dei pin; validazione dei 5 esempi e del catalogo; etichette di lato senza sovrapposizioni; struttura SVG/PDF multi-pagina/DXF; conversioni e calcoli elettrici (trasformatore, cavo, Icc trifase/fase-neutro, portata, fattori di correzione, caduta di tensione, PE, soglia magnetica, adiabatica).
 
 ## Licenza
 

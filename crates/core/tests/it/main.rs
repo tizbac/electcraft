@@ -63,7 +63,11 @@ fn registry_has_unique_stable_ids_and_covers_all_categories() {
         "fusibile_1p",
         "fusibile_fotovoltaico",
         "sezionatore_3p",
+        "sezionatore_rotativo",
+        "sezionatore_terra",
         "contattore_3p",
+        "interblocco_meccanico",
+        "rele_differenziale",
         "rele_termico",
         "spd_tipo2",
         "spd_dc",
@@ -91,6 +95,112 @@ fn registry_has_unique_stable_ids_and_covers_all_categories() {
     }
     assert!(search_symbols("differenziale").len() >= 6);
     assert!(search_symbols("fotovoltaic").len() >= 8);
+}
+
+#[test]
+fn legend_symbols_from_cei_en_60617_are_all_present() {
+    // Symbols covering the complete CEI / EN 60617 legend (instruments,
+    // commands, transformers, protections, auxiliary contacts, wiring).
+    for id in [
+        "voltmetro",
+        "amperometro_con_ta",
+        "frequenzimetro_con_ta",
+        "multimetro",
+        "cosfimetro",
+        "rele_differenziale",
+        "rele_passo_passo",
+        "comando_motorizzato",
+        "sgancio_libero",
+        "attuatore_rotativo",
+        "bobina_comando",
+        "rele_massima_corrente",
+        "rele_minima_corrente",
+        "rele_massima_tensione",
+        "rele_minima_tensione",
+        "sezionatore",
+        "ims",
+        "sezionatore_fusibile",
+        "sezionatore_terra",
+        "sezionatore_rotativo",
+        "trasformatore_due_avvolgimenti",
+        "trasformatore_isolamento",
+        "trasformatore_sicurezza",
+        "trasformatore_trifase",
+        "trasformatore_tre_avvolgimenti",
+        "trasformatore_ta",
+        "rele_temporizzato",
+        "rele_aggancio_meccanico",
+        "rele_rimanenza",
+        "rele_orologio",
+        "interruttore_magnetico",
+        "interruttore_termico",
+        "interruttore_magnetico_differenziale",
+        "interruttore_con_sganciatori",
+        "interruttore_termico_differenziale",
+        "interruttore_estraibile",
+        "interruttore_estraibile_differenziale",
+        "interruttore_estraibile_magnetico",
+        "blocco_termico",
+        "blocco_elettromagnetico",
+        "blocco_differenziale",
+        "presenza_tensione",
+        "terra_protezione",
+        "spd_tipo1",
+        "spd_tipo12",
+        "contatti_ausiliari_1na_1nc",
+        "contatti_ausiliari_1na_2nc",
+        "contatti_ausiliari_2na",
+        "contatti_ausiliari_2na_1nc",
+        "contatti_ausiliari_2na_2nc",
+        "contatti_ausiliari_2nc",
+        "contatti_ausiliari_2sc",
+        "contatti_ausiliari_3na",
+        "contatti_ausiliari_3na_1nc",
+        "contatti_ausiliari_3nc",
+        "contatti_ausiliari_4na",
+        "contatti_ausiliari_4na_4nc",
+        "contatti_ausiliari_4nc",
+        "contatti_ausiliari_8na",
+        "contatti_ausiliari_8na_8nc",
+        "contatti_ausiliari_1sc_1na",
+        "contatti_ausiliari_1sc_1na_1nc",
+        "contattore_1na",
+        "contattore_1na_1nc",
+        "contattore_1nc",
+        "contattore_2na",
+        "contattore_2na_2nc",
+        "contattore_2nc",
+        "contattore_3na",
+        "contattore_4na",
+        "contattore_4nc",
+        "contatto_na",
+        "contatto_nc",
+        "contatto_cambio",
+        "presa_con_pe",
+        "presa_interbloccata_tripolare",
+        "condensatore",
+        "fusibile_1p",
+        "interruttore_crepuscolare",
+        "interruttore_orario",
+        "lampada",
+        "chiave",
+        "interblocco_meccanico",
+        "commutatore",
+        "partenza_fornitura",
+        "contatore_ente",
+        "gruppo_elettrogeno",
+        "morsetto",
+        "giunzione",
+        "conduttura_trifase",
+        "classe_ii",
+        "estraibile",
+        "alimentatore_knx",
+        "accoppiatore_knx",
+        "gateway_knx",
+        "gateway_dali",
+    ] {
+        assert!(symbol(id).is_some(), "missing CEI legend symbol: {id}");
+    }
 }
 
 #[test]
@@ -779,4 +889,35 @@ fn duplicating_a_page_remaps_wire_pins_to_the_new_elements() {
     let loaded = Project::from_ecsch(&saved).unwrap();
     assert_eq!(loaded.pages.len(), 2);
     assert_eq!(loaded.pages[1].wires[0].from, Endpoint::pin(new_q, 1));
+}
+
+
+#[test]
+fn example_elements_are_on_the_5mm_snap_grid() {
+    // Elements on the snap grid let the user move breakers row by row while
+    // keeping riser taps and branch wires aligned. The catalog sheet is laid
+    // out automatically and is excluded.
+    for sample in sample_projects() {
+        if sample.id == "catalogo" {
+            continue;
+        }
+        for (pi, page) in sample.project.pages.iter().enumerate() {
+            if page.kind.is_generated() {
+                continue;
+            }
+            for el in &page.elements {
+                assert!(
+                    (el.x / 5.0 - (el.x / 5.0).round()).abs() < 1e-4
+                        && (el.y / 5.0 - (el.y / 5.0).round()).abs() < 1e-4,
+                    "{} page {} element {} ({}) off 5 mm grid: {}, {}",
+                    sample.id,
+                    pi + 1,
+                    el.tag,
+                    el.symbol,
+                    el.x,
+                    el.y
+                );
+            }
+        }
+    }
 }

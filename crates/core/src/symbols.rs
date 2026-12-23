@@ -410,6 +410,8 @@ struct BreakerCfg {
     acb: bool,
     dc: bool,
     contactor: bool,
+    thermal: bool,
+    magnetic: bool,
 }
 
 impl BreakerCfg {
@@ -420,6 +422,8 @@ impl BreakerCfg {
         acb: false,
         dc: false,
         contactor: false,
+        thermal: true,
+        magnetic: true,
     };
     const RCBO: Self = Self {
         rcd: true,
@@ -428,6 +432,8 @@ impl BreakerCfg {
     const RCD: Self = Self {
         auto: false,
         rcd: true,
+        thermal: false,
+        magnetic: false,
         ..Self::MCB
     };
     const MCCB: Self = Self {
@@ -449,6 +455,27 @@ impl BreakerCfg {
     const CONTACTOR: Self = Self {
         auto: false,
         contactor: true,
+        thermal: false,
+        magnetic: false,
+        ..Self::MCB
+    };
+    const MAGNETIC: Self = Self {
+        auto: false,
+        thermal: false,
+        magnetic: true,
+        ..Self::MCB
+    };
+    const THERMAL: Self = Self {
+        auto: false,
+        thermal: true,
+        magnetic: false,
+        ..Self::MCB
+    };
+    const MAGNETIC_RCD: Self = Self {
+        auto: false,
+        rcd: true,
+        thermal: false,
+        magnetic: true,
         ..Self::MCB
     };
 }
@@ -538,12 +565,10 @@ fn draw_breaker(ctx: &DrawCtx, poles: usize, cfg: BreakerCfg) -> Vec<Prim> {
     let blade_end_y = contact_y + 9.0;
     let box_top = blade_end_y + 0.7;
     let box_bottom = h * 0.5 - 1.1;
-    let cells: usize = if cfg.rcd && cfg.auto {
-        3
-    } else if cfg.rcd {
+    let cells: usize = if cfg.rcd && !cfg.auto {
         2
     } else {
-        2
+        ((cfg.thermal as usize) + (cfg.magnetic as usize) + (cfg.rcd as usize)).max(1)
     };
     let box_left = if multi {
         (xs[0] - 4.2).max(-w * 0.5 + 1.2)
@@ -583,23 +608,8 @@ fn draw_breaker(ctx: &DrawCtx, poles: usize, cfg: BreakerCfg) -> Vec<Prim> {
         out.push(line([box_left, y], [box_right, y]));
     }
 
-    if cfg.rcd && cfg.auto {
-        // RCBO / MTD: thermal cell, magnetic cell, IΔ cell.
-        for &x in &xs {
-            draw_thermal_path(&mut out, x, box_top, box_top + cell_h, 2.3);
-            draw_magnetic_path(&mut out, x, box_top + cell_h, box_top + 2.0 * cell_h);
-        }
-        let y0 = box_top + 2.0 * cell_h;
-        out.push(line([xs[0], y0], [xs[0], y0 + cell_h * 0.28]));
-        out.push(line([xs[xs.len() - 1], y0], [xs[xs.len() - 1], y0 + cell_h * 0.28]));
-        out.push(text_c(
-            0.0,
-            y0 + cell_h * 0.58,
-            "Id",
-            (cell_h * 0.52).clamp(1.7, 2.5),
-        ));
-    } else if cfg.rcd {
-        // Residual current device only: toroidal transformer cell + IΔ cell.
+    if cfg.rcd && !cfg.auto {
+        // Residual current device only: toroidal transformer cell + Id cell.
         let mid_top = box_top + cell_h * 0.5;
         let rx = ((box_right - box_left) * 0.36).max(3.2);
         let ry = (cell_h * 0.34).max(1.8);
@@ -617,11 +627,37 @@ fn draw_breaker(ctx: &DrawCtx, poles: usize, cfg: BreakerCfg) -> Vec<Prim> {
             (cell_h * 0.50).clamp(1.7, 2.5),
         ));
     } else {
-        // Magnetotermico / scatolato / aperto: thermal + magnetic release.
-        for &x in &xs {
-            draw_thermal_path(&mut out, x, box_top, box_top + cell_h, 2.3);
-            draw_magnetic_path(&mut out, x, box_top + cell_h, box_bottom);
+        let mut cell = 0usize;
+        if cfg.thermal {
+            let y0 = box_top + cell_h * cell as f32;
+            for &x in &xs {
+                draw_thermal_path(&mut out, x, y0, y0 + cell_h, 2.3);
+            }
+            cell += 1;
         }
+        if cfg.magnetic {
+            let y0 = box_top + cell_h * cell as f32;
+            for &x in &xs {
+                draw_magnetic_path(&mut out, x, y0, y0 + cell_h);
+            }
+            cell += 1;
+        }
+        if cfg.rcd {
+            let y0 = box_top + cell_h * cell as f32;
+            out.push(line([xs[0], y0], [xs[0], y0 + cell_h * 0.30]));
+            out.push(line(
+                [xs[xs.len() - 1], y0],
+                [xs[xs.len() - 1], y0 + cell_h * 0.30],
+            ));
+            out.push(text_c(
+                0.0,
+                y0 + cell_h * 0.60,
+                "Id",
+                (cell_h * 0.52).clamp(1.7, 2.5),
+            ));
+            cell += 1;
+        }
+        let _ = cell;
     }
 
     // Bottom leads from the release box to the bottom pins.
@@ -1979,6 +2015,477 @@ fn draw_sign(ctx: &DrawCtx, text_label: &str, kind: &str) -> Vec<Prim> {
         }
     }
     let _ = h;
+    out
+}
+
+// ---------------------------------------------------------------------------
+// Additional CEI / EN 60617 symbols (instruments, relays, transformers,
+// auxiliary contacts, building automation, drawout and mechanical symbols)
+// ---------------------------------------------------------------------------
+
+fn draw_instrument(ctx: &DrawCtx, abbr: &str, with_ta: bool) -> Vec<Prim> {
+    let w = ctx.w;
+    let h = ctx.h;
+    let r = (w.min(h) * 0.24).clamp(4.4, 6.6);
+    let mut out = vec![
+        line([0.0, -h * 0.5], [0.0, -r]),
+        circle(0.0, 0.0, r),
+        line([0.0, r], [0.0, h * 0.5]),
+        text_c(0.0, 0.0, abbr, 2.0),
+    ];
+    if with_ta {
+        out.push(ellipse(0.0, -h * 0.30, 2.9, 1.45));
+    }
+    out
+}
+
+fn draw_relay_box(ctx: &DrawCtx, label: &str) -> Vec<Prim> {
+    let w = ctx.w;
+    let h = ctx.h;
+    let bw = (w * 0.36).clamp(5.2, 8.0);
+    let bh = h * 0.25;
+    vec![
+        line([0.0, -h * 0.5], [0.0, -bh]),
+        rect(-bw, -bh, bw, bh),
+        line([0.0, bh], [0.0, h * 0.5]),
+        text_c(0.0, 0.0, label, 1.9),
+    ]
+}
+
+fn draw_clock_device(ctx: &DrawCtx) -> Vec<Prim> {
+    let w = ctx.w;
+    let h = ctx.h;
+    let bw = (w * 0.34).clamp(5.2, 7.8);
+    let bh = h * 0.25;
+    let r = (bh * 0.72).max(2.2);
+    vec![
+        line([0.0, -h * 0.5], [0.0, -bh]),
+        rect(-bw, -bh, bw, bh),
+        circle(0.0, 0.0, r),
+        line([0.0, 0.0], [0.0, -r * 0.65]),
+        line([0.0, 0.0], [r * 0.55, r * 0.30]),
+        line([0.0, bh], [0.0, h * 0.5]),
+    ]
+}
+
+fn draw_relay_latch(ctx: &DrawCtx, kind: &str) -> Vec<Prim> {
+    let w = ctx.w;
+    let h = ctx.h;
+    let bw = (w * 0.30).clamp(4.8, 6.6);
+    let bh = h * 0.22;
+    let mut out = vec![
+        line([0.0, -h * 0.5], [0.0, -bh]),
+        rect(-bw, -bh, bw, bh),
+        line([0.0, bh], [0.0, h * 0.5]),
+        text_c(0.0, 0.0, "K", 1.9),
+    ];
+    match kind {
+        "aggancio" => {
+            out.push(line([bw, -bh], [bw + 2.0, -bh - 2.0]));
+            out.push(line([bw + 2.0, -bh - 2.0], [bw + 1.0, -bh - 3.2]));
+            out.push(dashed([bw + 1.0, -bh - 3.2], [bw - 1.5, -bh - 1.0]));
+        }
+        "rimanenza" => {
+            out.push(fill_rect(-bw - 3.0, -bh * 0.6, -bw - 1.4, bh * 0.6));
+            out.push(line([-bw, 0.0], [-bw - 1.4, 0.0]));
+        }
+        "orologio" => {
+            out.push(circle(0.0, 0.0, bh * 0.62));
+            out.push(line([0.0, 0.0], [0.0, -bh * 0.42]));
+            out.push(line([0.0, 0.0], [bh * 0.30, bh * 0.18]));
+        }
+        _ => {}
+    }
+    out
+}
+
+fn draw_sezionatore_terra(ctx: &DrawCtx) -> Vec<Prim> {
+    let h = ctx.h;
+    let bar_y = -h * 0.5 + 6.0;
+    let blade_end = bar_y + 8.0;
+    vec![
+        line([0.0, -h * 0.5], [0.0, bar_y]),
+        line([-3.0, bar_y], [3.0, bar_y]),
+        line([-3.2, bar_y + 4.2], [0.0, blade_end]),
+        line([0.0, blade_end], [0.0, h * 0.5 - 5.5]),
+        line([-4.6, h * 0.5 - 5.5], [4.6, h * 0.5 - 5.5]),
+        line([-3.1, h * 0.5 - 3.8], [3.1, h * 0.5 - 3.8]),
+        line([-1.6, h * 0.5 - 2.1], [1.6, h * 0.5 - 2.1]),
+    ]
+}
+
+fn draw_sezionatore_rotativo(ctx: &DrawCtx) -> Vec<Prim> {
+    let h = ctx.h;
+    let top_c = -h * 0.5 + 7.0;
+    let bot_c = h * 0.5 - 7.0;
+    let mut out = vec![
+        line([0.0, -h * 0.5], [0.0, top_c]),
+        dot(0.0, top_c, 0.85),
+        line([0.0, top_c], [4.6, bot_c - 0.6]),
+        dot(0.0, bot_c, 0.85),
+        line([0.0, bot_c], [0.0, h * 0.5]),
+        arc(0.0, 0.0, 7.4, 205.0, 335.0),
+    ];
+    // rotation arrow on the arc
+    out.push(line([4.2, -6.2], [6.4, -6.6]));
+    out.push(line([4.2, -6.2], [5.2, -4.3]));
+    out
+}
+
+fn draw_actuator_switch(ctx: &DrawCtx, kind: &str) -> Vec<Prim> {
+    let w = ctx.w;
+    let h = ctx.h;
+    let top_c = -h * 0.5 + 7.0;
+    let bot_c = h * 0.5 - 7.0;
+    let mut out = vec![
+        line([0.0, -h * 0.5], [0.0, top_c]),
+        dot(0.0, top_c, 0.85),
+        line([0.0, top_c], [4.2, bot_c - 0.6]),
+        dot(0.0, bot_c, 0.85),
+        line([0.0, bot_c], [0.0, h * 0.5]),
+    ];
+    match kind {
+        "motorizzato" => {
+            out.push(dashed([0.0, top_c], [w * 0.26, 0.0]));
+            out.push(circle(w * 0.26, 0.0, 2.8));
+            out.push(text_c(w * 0.26, 0.0, "M", 1.9));
+        }
+        "sgancio_libero" => {
+            out.push(line([-3.6, top_c + 3.6], [-1.4, top_c + 1.2]));
+            out.push(line([-1.4, top_c + 1.2], [-2.4, top_c + 0.2]));
+            out.push(line([-2.4, top_c + 0.2], [-4.2, top_c + 2.2]));
+            out.push(line([-4.2, top_c + 2.2], [-2.8, top_c + 4.0]));
+        }
+        "rotativo" => {
+            out.push(arc(0.0, 0.0, 7.2, 205.0, 335.0));
+            out.push(line([4.0, -6.0], [6.2, -6.5]));
+            out.push(line([4.0, -6.0], [5.0, -4.1]));
+        }
+        _ => {}
+    }
+    out
+}
+
+fn draw_transformer_safety(ctx: &DrawCtx) -> Vec<Prim> {
+    let w = ctx.w;
+    let h = ctx.h;
+    let r = (w.min(h) * 0.22).clamp(3.8, 6.2);
+    let mut out = vec![
+        line([0.0, -h * 0.5], [0.0, -r * 0.95]),
+        circle(0.0, -r * 0.45, r * 0.72),
+        circle(0.0, r * 0.45, r * 0.72),
+        line([0.0, r * 0.95], [0.0, h * 0.5]),
+        dashed([-r * 1.1, 0.0], [r * 1.1, 0.0]),
+        dashed([-r * 1.1, 1.5], [r * 1.1, 1.5]),
+    ];
+    // protective screen earth
+    let ex = r + 3.0;
+    out.push(line([r * 1.1, 0.75], [ex, 0.75]));
+    out.push(line([ex, 0.75], [ex, 2.2]));
+    out.push(line([ex - 1.8, 2.2], [ex + 1.8, 2.2]));
+    out.push(line([ex - 1.1, 3.4], [ex + 1.1, 3.4]));
+    out.push(line([ex - 0.5, 4.6], [ex + 0.5, 4.6]));
+    out
+}
+
+fn draw_transformer_trifase(ctx: &DrawCtx) -> Vec<Prim> {
+    let w = ctx.w;
+    let h = ctx.h;
+    let r = (w.min(h) * 0.23).clamp(4.0, 6.4);
+    let cy_top = -r * 0.5;
+    let cy_bot = r * 0.5;
+    let mut out = vec![
+        line([0.0, -h * 0.5], [0.0, cy_top - r * 0.75]),
+        circle(0.0, cy_top, r * 0.72),
+        circle(0.0, cy_bot, r * 0.72),
+        line([0.0, cy_bot + r * 0.75], [0.0, h * 0.5]),
+    ];
+    // delta winding in the upper circle
+    let k = r * 0.34;
+    out.push(polygon(vec![
+        [-k, cy_top + k * 0.55],
+        [k, cy_top + k * 0.55],
+        [0.0, cy_top - k * 0.65],
+    ]));
+    // star winding in the lower circle
+    for i in 0..3 {
+        let a = (i as f32 * 120.0 - 90.0).to_radians();
+        out.push(line(
+            [0.0, cy_bot],
+            [k * 0.9 * a.cos(), cy_bot + k * 0.9 * a.sin()],
+        ));
+    }
+    out.push(line([0.0, cy_bot], [0.0, cy_bot + k * 0.9]));
+    out
+}
+
+fn draw_block_unit(ctx: &DrawCtx, kind: &str) -> Vec<Prim> {
+    let w = ctx.w;
+    let h = ctx.h;
+    let bw = (w * 0.30).clamp(3.5, 5.0);
+    let bh = h * 0.24;
+    let mut out = vec![
+        line([0.0, -h * 0.5], [0.0, -bh]),
+        rect(-bw, -bh, bw, bh),
+        line([0.0, bh], [0.0, h * 0.5]),
+    ];
+    match kind {
+        "termico" => draw_thermal_path(&mut out, 0.0, -bh, bh, bw * 0.55),
+        "elettromagnetico" => draw_magnetic_path(&mut out, 0.0, -bh, bh),
+        "differenziale" => out.push(text_c(0.0, 0.0, "Id", 1.9)),
+        _ => {}
+    }
+    out
+}
+
+fn draw_presenza_tensione(ctx: &DrawCtx) -> Vec<Prim> {
+    let r = (ctx.w.min(ctx.h) * 0.23).clamp(4.4, 6.4);
+    vec![
+        line([0.0, -ctx.h * 0.5], [0.0, -r]),
+        circle(0.0, 0.0, r),
+        text_c(0.0, 0.0, "V", 2.1),
+        line([0.0, r], [0.0, ctx.h * 0.5]),
+    ]
+}
+
+fn draw_terra_protezione(ctx: &DrawCtx) -> Vec<Prim> {
+    let r = (ctx.w.min(ctx.h) * 0.30).clamp(5.5, 7.5);
+    vec![
+        line([0.0, -ctx.h * 0.5], [0.0, -r]),
+        circle(0.0, 0.0, r),
+        line([0.0, -r * 0.55], [0.0, r * 0.15]),
+        line([-r * 0.48, r * 0.15], [r * 0.48, r * 0.15]),
+        line([-r * 0.30, r * 0.38], [r * 0.30, r * 0.38]),
+        line([-r * 0.14, r * 0.60], [r * 0.14, r * 0.60]),
+        line([0.0, r], [0.0, ctx.h * 0.5]),
+    ]
+}
+
+fn draw_chiave(ctx: &DrawCtx) -> Vec<Prim> {
+    let w = ctx.w;
+    let h = ctx.h;
+    let top_c = -h * 0.5 + 7.0;
+    let bot_c = h * 0.5 - 7.0;
+    let kx = w * 0.24;
+    vec![
+        line([0.0, -h * 0.5], [0.0, top_c]),
+        dot(0.0, top_c, 0.85),
+        line([0.0, top_c], [4.0, bot_c - 0.6]),
+        dot(0.0, bot_c, 0.85),
+        line([0.0, bot_c], [0.0, h * 0.5]),
+        dashed([0.0, top_c], [kx, 0.0]),
+        circle(kx, 0.0, 2.2),
+        line([kx, 2.2], [kx, 5.2]),
+        line([kx, 4.4], [kx + 1.6, 4.4]),
+        line([kx, 5.2], [kx + 1.2, 5.2]),
+    ]
+}
+
+fn draw_interblocco_meccanico(ctx: &DrawCtx) -> Vec<Prim> {
+    let w = ctx.w;
+    let h = ctx.h;
+    let xs = [-w * 0.22, w * 0.22];
+    let top_c = -h * 0.5 + 8.0;
+    let bot_c = h * 0.5 - 8.0;
+    let mut out = Vec::new();
+    for &x in &xs {
+        out.push(line([x, -h * 0.5], [x, top_c]));
+        out.push(dot(x, top_c, 0.85));
+        out.push(line([x, top_c], [x + 4.0, bot_c - 0.7]));
+        out.push(dot(x, bot_c, 0.85));
+        out.push(line([x, bot_c], [x, h * 0.5]));
+    }
+    out.push(dashed([xs[0], top_c + 2.0], [xs[1], top_c + 2.0]));
+    // mechanical lock between the two switches
+    out.push(rect(-2.0, top_c - 5.2, 2.0, top_c - 1.4));
+    out.push(arc(0.0, top_c - 5.2, 1.4, 180.0, 360.0));
+    out
+}
+
+fn draw_commutatore(ctx: &DrawCtx) -> Vec<Prim> {
+    let w = ctx.w;
+    let h = ctx.h;
+    let top_c = -h * 0.5 + 8.0;
+    let bot_c = h * 0.5 - 7.0;
+    let lx = -w * 0.26;
+    let rx = w * 0.26;
+    vec![
+        line([lx, -h * 0.5], [lx, top_c]),
+        line([rx, -h * 0.5], [rx, top_c]),
+        dot(lx, top_c, 0.9),
+        dot(rx, top_c, 0.9),
+        line([lx, top_c], [rx, bot_c - 0.8]),
+        line([rx, top_c], [lx, bot_c - 0.8]),
+        dot(0.0, (top_c + bot_c) * 0.5, 0.9),
+        line([0.0, (top_c + bot_c) * 0.5], [0.0, h * 0.5]),
+        dashed([lx, top_c - 2.6], [rx, top_c - 2.6]),
+    ]
+}
+
+fn draw_partenza_fornitura(ctx: &DrawCtx) -> Vec<Prim> {
+    let w = ctx.w;
+    let h = ctx.h;
+    let x0 = -w * 0.38;
+    let x1 = w * 0.38;
+    let y0 = -h * 0.28;
+    let y1 = h * 0.28;
+    vec![
+        line([0.0, -h * 0.5], [0.0, y0]),
+        rect(x0, y0, x1, y1),
+        line([x0 + 2.0, 0.0], [x1 - 2.0, 0.0]),
+        line([x1 - 6.0, -2.6], [x1 - 2.0, 0.0]),
+        line([x1 - 6.0, 2.6], [x1 - 2.0, 0.0]),
+        line([0.0, y1], [0.0, h * 0.5]),
+    ]
+}
+
+fn draw_conduttura_trifase(ctx: &DrawCtx) -> Vec<Prim> {
+    let h = ctx.h;
+    let mut out = vec![line([0.0, -h * 0.5], [0.0, h * 0.5])];
+    for i in 0..3 {
+        let y = -3.0 + i as f32 * 2.0;
+        out.push(line([-1.8, y + 1.2], [1.8, y - 1.2]));
+    }
+    out.push(line([0.0, 3.5], [4.2, 3.5]));
+    out.push(circle(4.8, 3.5, 1.1));
+    out.push(text(6.2, 3.5, "N", 1.6, TextAlign::Start));
+    out
+}
+
+fn draw_classe_ii(ctx: &DrawCtx) -> Vec<Prim> {
+    let w = ctx.w;
+    let h = ctx.h;
+    let s = (w.min(h) * 0.26).clamp(4.5, 7.0);
+    vec![
+        line([0.0, -h * 0.5], [0.0, -s]),
+        rect(-s, -s, s, s),
+        rect(-s * 0.68, -s * 0.68, s * 0.68, s * 0.68),
+        line([0.0, s], [0.0, h * 0.5]),
+    ]
+}
+
+fn draw_estraibile(ctx: &DrawCtx) -> Vec<Prim> {
+    let w = ctx.w;
+    let h = ctx.h;
+    let mut out = vec![line([0.0, -h * 0.5], [0.0, h * 0.5])];
+    let y1 = -h * 0.24;
+    let y2 = h * 0.24;
+    for y in [y1, y2] {
+        out.push(line([-w * 0.26, y], [w * 0.26, y]));
+        out.push(line([-4.0, y - 4.0], [0.0, y]));
+        out.push(line([4.0, y - 4.0], [0.0, y]));
+        out.push(line([-4.0, y + 4.0], [0.0, y]));
+        out.push(line([4.0, y + 4.0], [0.0, y]));
+    }
+    out
+}
+
+fn draw_aux_contacts(ctx: &DrawCtx, na: usize, nc: usize, sc: usize) -> Vec<Prim> {
+    let w = ctx.w;
+    let h = ctx.h;
+    let total = (na + nc + sc).max(1);
+    let mut kinds: Vec<char> = Vec::new();
+    kinds.extend(std::iter::repeat_n('a', na));
+    kinds.extend(std::iter::repeat_n('c', nc));
+    kinds.extend(std::iter::repeat_n('s', sc));
+    let mut out = Vec::new();
+    let x0 = -w * 0.38;
+    let x1 = w * 0.38;
+    let step = if total > 1 {
+        (x1 - x0) / (total - 1) as f32
+    } else {
+        0.0
+    };
+    let top_c = -h * 0.5 + 10.0;
+    let bot_c = h * 0.5 - 8.0;
+    out.push(text_c(
+        0.0,
+        -h * 0.5 + 3.0,
+        &format!("{total}X"),
+        1.55,
+    ));
+    for (i, kind) in kinds.iter().enumerate() {
+        let x = if total > 1 {
+            x0 + i as f32 * step
+        } else {
+            0.0
+        };
+        out.push(line([x, -h * 0.5 + 5.0], [x, top_c]));
+        out.push(dot(x, top_c, if total > 2 { 0.6 } else { 0.8 }));
+        out.push(dot(x, bot_c, if total > 2 { 0.6 } else { 0.8 }));
+        out.push(line([x, bot_c], [x, h * 0.5]));
+        match kind {
+            'a' => out.push(line([x, top_c], [x + 2.6, bot_c - 0.6])),
+            'c' => {
+                out.push(line([x, top_c], [x, bot_c]));
+                out.push(line([x, (top_c + bot_c) * 0.5], [x + 2.2, (top_c + bot_c) * 0.5]));
+            }
+            _ => {
+                out.push(line([x, top_c], [x + 2.6, bot_c - 0.6]));
+                out.push(line([x, top_c], [x - 2.6, bot_c - 0.6]));
+            }
+        }
+    }
+    if total > 1 {
+        out.push(dashed(
+            [x0, (top_c + bot_c) * 0.5],
+            [x0 + (total - 1) as f32 * step, (top_c + bot_c) * 0.5],
+        ));
+    }
+    out
+}
+
+fn draw_contattore_aux(ctx: &DrawCtx, na: usize, nc: usize) -> Vec<Prim> {
+    let w = ctx.w;
+    let h = ctx.h;
+    let top_c = -h * 0.5 + 8.0;
+    let bot_c = h * 0.5 - 9.0;
+    let mut out = vec![
+        line([0.0, -h * 0.5], [0.0, top_c]),
+        dot(0.0, top_c, 0.85),
+        line([0.0, top_c], [4.2, bot_c - 0.6]),
+        dot(0.0, bot_c, 0.85),
+        line([0.0, bot_c], [0.0, h * 0.5]),
+        arc(0.0, top_c, 2.2, 20.0, 160.0),
+    ];
+    let bx = w * 0.26;
+    out.push(rect(bx - 4.0, -4.5, bx + 4.0, 4.5));
+    out.push(text_c(bx, 0.0, "K", 1.9));
+    out.push(dashed([0.0, top_c], [bx - 4.0, 0.0]));
+    let label = match (na, nc) {
+        (1, 0) => "1NA",
+        (0, 1) => "1NC",
+        (2, 0) => "2NA",
+        (0, 2) => "2NC",
+        _ => "1NA+1NC",
+    };
+    out.push(text_c(0.0, h * 0.5 - 2.6, label, 1.35));
+    out
+}
+
+fn draw_withdrawable(ctx: &DrawCtx, poles: usize, cfg: BreakerCfg) -> Vec<Prim> {
+    let w = ctx.w;
+    let h = ctx.h;
+    let mut out = draw_breaker(ctx, poles, cfg);
+    // drawout chevrons above and below the breaker
+    let cw = (w * 0.26).min(5.0);
+    for (y, dir) in [(-h * 0.5 + 1.4, 1.0f32), (h * 0.5 - 1.4, -1.0f32)] {
+        out.push(line([-cw, y - 1.6 * dir], [0.0, y]));
+        out.push(line([cw, y - 1.6 * dir], [0.0, y]));
+    }
+    out
+}
+
+fn draw_mt_protezione(ctx: &DrawCtx) -> Vec<Prim> {
+    let w = ctx.w;
+    let h = ctx.h;
+    let mut out = draw_mt_breaker(ctx);
+    let bx = w * 0.26;
+    for (i, label) in ["50", "51", "51N"].iter().enumerate() {
+        let y = -h * 0.28 + i as f32 * (h * 0.28);
+        out.push(rect(bx - 4.5, y - 3.6, bx + 4.5, y + 3.6));
+        out.push(text_c(bx, y, label, 1.25));
+    }
     out
 }
 
@@ -4946,6 +5453,820 @@ fn build_symbols() -> Vec<SymbolDef> {
         28.0,
         24.0,
         |c| draw_simple_box(c, "F", None),
+    ));
+
+    // ===================== Extended CEI / EN 60617 symbols =====================
+    // Instruments and measurement
+    v.push(std(
+        "frequenzimetro",
+        "Frequenzimetro",
+        Distribution,
+        "CEI 3-20",
+        "frequenzimetro hz frequenza misura",
+        "Hz",
+        22.0,
+        26.0,
+        |c| draw_instrument(c, "Hz", false),
+    ));
+    v.push(std(
+        "frequenzimetro_con_ta",
+        "Frequenzimetro con trasformatore amperometrico",
+        Distribution,
+        "CEI 3-20",
+        "frequenzimetro hz trasformatore amperometrico ta",
+        "Hz",
+        24.0,
+        28.0,
+        |c| draw_instrument(c, "Hz", true),
+    ));
+    v.push(std(
+        "amperometro_con_ta",
+        "Amperometro con trasformatore amperometrico",
+        Distribution,
+        "CEI 3-20",
+        "amperometro trasformatore amperometrico ta corrente",
+        "A",
+        24.0,
+        28.0,
+        |c| draw_instrument(c, "A", true),
+    ));
+    v.push(std(
+        "multimetro",
+        "Multimetro",
+        Distribution,
+        "CEI 3-20",
+        "multimetro tester misura v a ohm",
+        "Mult",
+        26.0,
+        26.0,
+        |c| device_box(c, "Mult", None),
+    ));
+    v.push(std(
+        "rele_differenziale",
+        "Relè differenziale con toroide",
+        Protection,
+        "CEI 3-19",
+        "rele differenziale toroide id rcd",
+        "Id",
+        28.0,
+        30.0,
+        |c| {
+            let h = c.h;
+            vec![
+                line([0.0, -h * 0.5], [0.0, h * 0.5]),
+                ellipse(0.0, 0.0, 3.4, 5.2),
+                line([3.4, 0.0], [7.0, 0.0]),
+                rect(7.0, -3.2, 13.2, 3.2),
+                text_c(10.1, 0.0, "Id", 1.7),
+            ]
+        },
+    ));
+    v.push(std(
+        "rele_massima_corrente",
+        "Dispositivo di comando relè a massima corrente (I>)",
+        Protection,
+        "CEI 3-19",
+        "rele massima corrente i> soglia",
+        "K",
+        22.0,
+        28.0,
+        |c| draw_relay_box(c, "I>"),
+    ));
+    v.push(std(
+        "rele_minima_corrente",
+        "Dispositivo di comando relè a minima corrente (I<)",
+        Protection,
+        "CEI 3-19",
+        "rele minima corrente i< soglia",
+        "K",
+        22.0,
+        28.0,
+        |c| draw_relay_box(c, "I<"),
+    ));
+    v.push(std(
+        "rele_massima_tensione",
+        "Dispositivo di comando relè a massima tensione (U>)",
+        Protection,
+        "CEI 3-19",
+        "rele massima tensione u> sovratensione",
+        "KV",
+        22.0,
+        28.0,
+        |c| draw_relay_box(c, "U>"),
+    ));
+    v.push(std(
+        "rele_minima_tensione",
+        "Dispositivo di comando relè a minima tensione (U<)",
+        Protection,
+        "CEI 3-19",
+        "rele minima tensione u< mancanza tensione",
+        "KV",
+        22.0,
+        28.0,
+        |c| draw_relay_box(c, "U<"),
+    ));
+    v.push(std(
+        "bobina_comando",
+        "Bobina o dispositivo di comando",
+        Automation,
+        "CEI 3-19",
+        "bobina comando dispositivo comando relay coil",
+        "Y",
+        20.0,
+        28.0,
+        |c| draw_coil(c, "Y"),
+    ));
+    v.push(std(
+        "rele_aggancio_meccanico",
+        "Bobina relè ad aggancio meccanico",
+        Automation,
+        "CEI 3-19",
+        "bobina rele aggancio meccanico latch",
+        "K",
+        22.0,
+        30.0,
+        |c| draw_relay_latch(c, "aggancio"),
+    ));
+    v.push(std(
+        "rele_rimanenza",
+        "Bobina relè a rimanenza",
+        Automation,
+        "CEI 3-19",
+        "bobina rele rimanenza memoria magnetic latch",
+        "K",
+        22.0,
+        30.0,
+        |c| draw_relay_latch(c, "rimanenza"),
+    ));
+    v.push(std(
+        "rele_orologio",
+        "Bobina relè ad orologio",
+        Automation,
+        "CEI 3-19",
+        "bobina rele orologio clock timer",
+        "KT",
+        22.0,
+        30.0,
+        |c| draw_relay_latch(c, "orologio"),
+    ));
+    // Isolators and actuators
+    v.push(std(
+        "sezionatore_terra",
+        "Sezionatore di terra",
+        Protection,
+        "CEI 3-19",
+        "sezionatore terra messa a terra grounding switch",
+        "QS",
+        24.0,
+        32.0,
+        draw_sezionatore_terra,
+    ));
+    v.push(std(
+        "sezionatore_rotativo",
+        "Sezionatore rotativo",
+        Protection,
+        "CEI 3-19",
+        "sezionatore rotativo rotante comando rotativo",
+        "QS",
+        24.0,
+        30.0,
+        draw_sezionatore_rotativo,
+    ));
+    v.push(std(
+        "comando_motorizzato",
+        "Comando motorizzato",
+        Automation,
+        "CEI 3-19",
+        "comando motorizzato motore attuatore sezionatore",
+        "M",
+        28.0,
+        28.0,
+        |c| draw_actuator_switch(c, "motorizzato"),
+    ));
+    v.push(std(
+        "sgancio_libero",
+        "Meccanismo a sgancio libero",
+        Protection,
+        "CEI 3-19",
+        "meccanismo sgancio libero trip free",
+        "Q",
+        24.0,
+        28.0,
+        |c| draw_actuator_switch(c, "sgancio_libero"),
+    ));
+    v.push(std(
+        "attuatore_rotativo",
+        "Attuatore che si aziona ruotando",
+        Automation,
+        "CEI 3-19",
+        "attuatore rotativo rotazione comando",
+        "S",
+        24.0,
+        28.0,
+        |c| draw_actuator_switch(c, "rotativo"),
+    ));
+    v.push(std(
+        "chiave",
+        "Chiave (interruttore a chiave)",
+        CivilControls,
+        "CEI 3-19",
+        "chiave interruttore a chiave key switch",
+        "S",
+        28.0,
+        28.0,
+        draw_chiave,
+    ));
+    v.push(std(
+        "interruttore_orario",
+        "Interruttore orario",
+        Automation,
+        "CEI 3-19",
+        "interruttore orario timer clock programmatore",
+        "S",
+        22.0,
+        28.0,
+        draw_clock_device,
+    ));
+    v.push(
+        std(
+            "interblocco_meccanico",
+            "Interblocco meccanico tra rete e GE",
+            Distribution,
+            "CEI 3-19",
+            "interblocco meccanico rete generatore ge lockswitch",
+            "Q",
+            40.0,
+            32.0,
+            draw_interblocco_meccanico,
+        )
+        .with_custom_pins(pins(&[
+            ("in1", -8.8, -16.0),
+            ("in2", 8.8, -16.0),
+            ("out1", -8.8, 16.0),
+            ("out2", 8.8, 16.0),
+        ])),
+    );
+    v.push(
+        std(
+            "commutatore",
+            "Commutatore",
+            Distribution,
+            "CEI 3-19",
+            "commutatore selettore cambio sorgente",
+            "S",
+            26.0,
+            32.0,
+            draw_commutatore,
+        )
+        .with_custom_pins(pins(&[
+            ("in1", -6.76, -16.0),
+            ("in2", 6.76, -16.0),
+            ("out", 0.0, 16.0),
+        ])),
+    );
+    // Transformers
+    v.push(std(
+        "trasformatore_due_avvolgimenti",
+        "Trasformatore a due avvolgimenti",
+        Distribution,
+        "CEI 3-18",
+        "trasformatore due avvolgimenti generico",
+        "T",
+        28.0,
+        34.0,
+        |c| draw_transformer(c, "generic"),
+    ));
+    v.push(std(
+        "trasformatore_sicurezza",
+        "Trasformatore di sicurezza",
+        Distribution,
+        "CEI 3-18 · CEI 61558",
+        "trasformatore sicurezza isolamento schermo",
+        "T",
+        28.0,
+        34.0,
+        draw_transformer_safety,
+    ));
+    v.push(std(
+        "trasformatore_trifase",
+        "Trasformatore trifase (D/Y) con neutro",
+        Distribution,
+        "CEI 3-18",
+        "trasformatore trifase triangolo stella dyn neutro",
+        "T",
+        30.0,
+        36.0,
+        draw_transformer_trifase,
+    ));
+    v.push(std(
+        "trasformatore_tre_avvolgimenti",
+        "Trasformatore a tre avvolgimenti",
+        Distribution,
+        "CEI 3-18",
+        "trasformatore tre avvolgimenti terziario",
+        "T",
+        32.0,
+        34.0,
+        |c| draw_transformer(c, "three"),
+    ));
+    // Protection blocks and variants
+    v.push(std(
+        "interruttore_magnetico",
+        "Interruttore automatico con relè magnetico",
+        Protection,
+        "CEI 3-19",
+        "interruttore automatico magnetico solo relè magnetico",
+        "Q",
+        16.0,
+        30.0,
+        |c| draw_breaker(c, 1, BreakerCfg::MAGNETIC),
+    ));
+    v.push(std(
+        "interruttore_termico",
+        "Interruttore automatico con relè termico",
+        Protection,
+        "CEI 3-19",
+        "interruttore automatico termico solo relè termico",
+        "Q",
+        16.0,
+        30.0,
+        |c| draw_breaker(c, 1, BreakerCfg::THERMAL),
+    ));
+    v.push(std(
+        "interruttore_magnetico_differenziale",
+        "Interruttore automatico magnetico differenziale",
+        Protection,
+        "CEI 3-19",
+        "interruttore magnetico differenziale id",
+        "Q",
+        20.0,
+        34.0,
+        |c| draw_breaker(c, 2, BreakerCfg::MAGNETIC_RCD),
+    ));
+    v.push(std(
+        "interruttore_estraibile",
+        "Interruttore automatico magnetotermico estraibile",
+        Protection,
+        "CEI 3-19",
+        "interruttore estraibile sganciabile carrello",
+        "Q",
+        22.0,
+        38.0,
+        |c| draw_withdrawable(c, 3, BreakerCfg::MCB),
+    ));
+    v.push(std(
+        "interruttore_estraibile_differenziale",
+        "Interruttore automatico magnetotermico differenziale estraibile",
+        Protection,
+        "CEI 3-19",
+        "interruttore estraibile differenziale carrello id",
+        "Q",
+        24.0,
+        40.0,
+        |c| draw_withdrawable(c, 3, BreakerCfg::RCBO),
+    ));
+    v.push(std(
+        "interruttore_mt_protezione",
+        "Interruttore automatico MT con protezioni 50/51/51N",
+        Distribution,
+        "CEI 0-16",
+        "interruttore mt protezione 50 51 51n rele",
+        "Q",
+        38.0,
+        38.0,
+        draw_mt_protezione,
+    ));
+    v.push(std(
+        "blocco_termico",
+        "Blocco termico",
+        Protection,
+        "CEI 3-19",
+        "blocco termico sganciatore termico",
+        "F",
+        18.0,
+        26.0,
+        |c| draw_block_unit(c, "termico"),
+    ));
+    v.push(std(
+        "blocco_elettromagnetico",
+        "Blocco elettromagnetico",
+        Protection,
+        "CEI 3-19",
+        "blocco elettromagnetico sganciatore magnetico",
+        "F",
+        18.0,
+        26.0,
+        |c| draw_block_unit(c, "elettromagnetico"),
+    ));
+    v.push(std(
+        "blocco_differenziale",
+        "Blocco differenziale",
+        Protection,
+        "CEI 3-19",
+        "blocco differenziale id",
+        "F",
+        18.0,
+        26.0,
+        |c| draw_block_unit(c, "differenziale"),
+    ));
+    v.push(std(
+        "presenza_tensione",
+        "Presenza tensione",
+        Distribution,
+        "CEI 3-20",
+        "presenza tensione voltmetro spia v",
+        "V",
+        22.0,
+        26.0,
+        draw_presenza_tensione,
+    ));
+    v.push(std(
+        "terra_protezione",
+        "Terra di protezione (PE)",
+        Installations,
+        "CEI 3-15 · CEI 64-8",
+        "terra protezione pe massa circuito",
+        "PE",
+        22.0,
+        28.0,
+        draw_terra_protezione,
+    ));
+    // Auxiliary contacts and contactor combinations
+    let aux_defs: [(&str, &str, usize, usize, usize, &str); 8] = [
+        ("contatti_ausiliari_1na_1nc", "Contatti ausiliari 1NA e 1NC", 1, 1, 0, "contatti ausiliari 1na 1nc"),
+        ("contatti_ausiliari_2na", "Contatti ausiliari 2NA", 2, 0, 0, "contatti ausiliari 2na"),
+        ("contatti_ausiliari_2nc", "Contatti ausiliari 2NC", 0, 2, 0, "contatti ausiliari 2nc"),
+        ("contatti_ausiliari_2sc", "Contatti ausiliari 2SC", 0, 0, 2, "contatti ausiliari 2sc scambio"),
+        ("contatti_ausiliari_3na", "Contatti ausiliari 3NA", 3, 0, 0, "contatti ausiliari 3na"),
+        ("contatti_ausiliari_3nc", "Contatti ausiliari 3NC", 0, 3, 0, "contatti ausiliari 3nc"),
+        ("contatti_ausiliari_4na", "Contatti ausiliari 4NA", 4, 0, 0, "contatti ausiliari 4na"),
+        ("contatti_ausiliari_4nc", "Contatti ausiliari 4NC", 0, 4, 0, "contatti ausiliari 4nc"),
+    ];
+    for (id, name, na, nc, sc, kw) in aux_defs {
+        let width = 14.0 + (na + nc + sc) as f32 * 4.5;
+        let draw: DrawFn = match (na, nc, sc) {
+            (1, 1, 0) => |c| draw_aux_contacts(c, 1, 1, 0),
+            (2, 0, 0) => |c| draw_aux_contacts(c, 2, 0, 0),
+            (0, 2, 0) => |c| draw_aux_contacts(c, 0, 2, 0),
+            (0, 0, 2) => |c| draw_aux_contacts(c, 0, 0, 2),
+            (3, 0, 0) => |c| draw_aux_contacts(c, 3, 0, 0),
+            (0, 3, 0) => |c| draw_aux_contacts(c, 0, 3, 0),
+            (4, 0, 0) => |c| draw_aux_contacts(c, 4, 0, 0),
+            _ => |c| draw_aux_contacts(c, 0, 4, 0),
+        };
+        v.push(std(
+            id,
+            name,
+            Automation,
+            "CEI 3-19 · CEI 3-39",
+            kw,
+            "KA",
+            width.clamp(24.0, 76.0),
+            28.0,
+            draw,
+        ));
+    }
+    v.push(std(
+        "contattore_1na",
+        "Contattore con contatti 1NA",
+        Protection,
+        "CEI 3-19",
+        "contattore con contatti 1na ausiliari",
+        "KM",
+        30.0,
+        30.0,
+        |c| draw_contattore_aux(c, 1, 0),
+    ));
+    v.push(std(
+        "contattore_1na_1nc",
+        "Contattore con contatti 1NA e 1NC",
+        Protection,
+        "CEI 3-19",
+        "contattore con contatti 1na 1nc ausiliari",
+        "KM",
+        30.0,
+        30.0,
+        |c| draw_contattore_aux(c, 1, 1),
+    ));
+    v.push(std(
+        "contattore_1nc",
+        "Contattore con contatti 1NC",
+        Protection,
+        "CEI 3-19",
+        "contattore con contatti 1nc ausiliari",
+        "KM",
+        30.0,
+        30.0,
+        |c| draw_contattore_aux(c, 0, 1),
+    ));
+    v.push(std(
+        "contattore_2na",
+        "Contattore con contatti 2NA",
+        Protection,
+        "CEI 3-19",
+        "contattore con contatti 2na ausiliari",
+        "KM",
+        30.0,
+        30.0,
+        |c| draw_contattore_aux(c, 2, 0),
+    ));
+    v.push(std(
+        "contattore_2nc",
+        "Contattore con contatti 2NC",
+        Protection,
+        "CEI 3-19",
+        "contattore con contatti 2nc ausiliari",
+        "KM",
+        30.0,
+        30.0,
+        |c| draw_contattore_aux(c, 0, 2),
+    ));
+    // Wiring, supply and building automation symbols
+    v.push(std(
+        "partenza_fornitura",
+        "Partenza fornitura distributore",
+        Distribution,
+        "CEI 0-21",
+        "partenza fornitura distributore allaccio pod",
+        "POD",
+        28.0,
+        24.0,
+        draw_partenza_fornitura,
+    ));
+    v.push(std(
+        "contatore_ente",
+        "Contatore dell'ente distributore",
+        Distribution,
+        "CEI 0-21",
+        "contatore ente distributore m1 kwh rete",
+        "M1",
+        28.0,
+        32.0,
+        |c| device_box(c, "kWh", Some("RETE")),
+    ));
+    v.push(std(
+        "conduttura_trifase",
+        "Conduttura trifase con conduttore di neutro",
+        Connections,
+        "CEI 3-15",
+        "conduttura trifase neutro tre fasi n cavo",
+        "W",
+        26.0,
+        22.0,
+        draw_conduttura_trifase,
+    ));
+    v.push(std(
+        "classe_ii",
+        "Componente o apparecchio di classe II",
+        Connections,
+        "CEI 64-8",
+        "classe ii doppio isolamento componente",
+        "X",
+        22.0,
+        24.0,
+        draw_classe_ii,
+    ));
+    v.push(std(
+        "estraibile",
+        "Simbolo di estraibile",
+        Installations,
+        "CEI 3-19",
+        "estraibile carrello sfilabile apparecchio",
+        "Q",
+        22.0,
+        26.0,
+        draw_estraibile,
+    ));
+    v.push(std(
+        "condensatore",
+        "Condensatore",
+        Distribution,
+        "CEI 3-16",
+        "condensatore capacita rifasamento",
+        "C",
+        22.0,
+        26.0,
+        draw_capacitor,
+    ));
+    v.push(std(
+        "alimentatore_knx",
+        "Alimentatore bus KNX",
+        Automation,
+        "CEI 3-38",
+        "alimentatore knx bus 30v dc edificio",
+        "A",
+        30.0,
+        32.0,
+        |c| draw_simple_box(c, "KNX", Some("30V DC")),
+    ));
+    v.push(std(
+        "accoppiatore_knx",
+        "Accoppiatore KNX / linea bus",
+        Automation,
+        "CEI 3-38",
+        "accoppiatore knx linea bus accoppiatore",
+        "A",
+        30.0,
+        30.0,
+        |c| draw_simple_box(c, "KNX", Some("ACC")),
+    ));
+    v.push(std(
+        "gateway_knx",
+        "Gateway KNX",
+        Automation,
+        "CEI 3-38",
+        "gateway knx supervisione edificio",
+        "A",
+        32.0,
+        32.0,
+        |c| draw_simple_box(c, "GATEWAY", Some("KNX")),
+    ));
+    v.push(std(
+        "gateway_dali",
+        "Gateway DALI",
+        Automation,
+        "CEI 3-38",
+        "gateway dali illuminazione bus",
+        "A",
+        32.0,
+        32.0,
+        |c| draw_simple_box(c, "GATEWAY", Some("DALI")),
+    ));
+    // Further auxiliary contact combinations from the CEI / EN 60617 legend
+    let aux_extra: [(&str, &str, usize, usize, usize, &str); 9] = [
+        ("contatti_ausiliari_1na_2nc", "Contatti ausiliari 1NA e 2NC", 1, 2, 0, "contatti ausiliari 1na 2nc"),
+        ("contatti_ausiliari_2na_1nc", "Contatti ausiliari 2NA e 1NC", 2, 1, 0, "contatti ausiliari 2na 1nc"),
+        ("contatti_ausiliari_2na_2nc", "Contatti ausiliari 2NA e 2NC", 2, 2, 0, "contatti ausiliari 2na 2nc"),
+        ("contatti_ausiliari_3na_1nc", "Contatti ausiliari 3NA e 1NC", 3, 1, 0, "contatti ausiliari 3na 1nc"),
+        ("contatti_ausiliari_4na_4nc", "Contatti ausiliari 4NA e 4NC", 4, 4, 0, "contatti ausiliari 4na 4nc"),
+        ("contatti_ausiliari_8na", "Contatti ausiliari 8NA", 8, 0, 0, "contatti ausiliari 8na"),
+        ("contatti_ausiliari_8na_8nc", "Contatti ausiliari 8NA e 8NC", 8, 8, 0, "contatti ausiliari 8na 8nc"),
+        ("contatti_ausiliari_1sc_1na", "Contatti ausiliari 1SC e 1NA", 1, 0, 1, "contatti ausiliari 1sc 1na"),
+        ("contatti_ausiliari_1sc_1na_1nc", "Contatti ausiliari 1SC, 1NA e 1NC", 1, 1, 1, "contatti ausiliari 1sc 1na 1nc"),
+    ];
+    for (id, name, na, nc, sc, kw) in aux_extra {
+        let width = (14.0 + (na + nc + sc) as f32 * 4.5).clamp(24.0, 76.0);
+        let draw: DrawFn = match (na, nc, sc) {
+            (1, 2, 0) => |c| draw_aux_contacts(c, 1, 2, 0),
+            (2, 1, 0) => |c| draw_aux_contacts(c, 2, 1, 0),
+            (2, 2, 0) => |c| draw_aux_contacts(c, 2, 2, 0),
+            (3, 1, 0) => |c| draw_aux_contacts(c, 3, 1, 0),
+            (8, 0, 0) => |c| draw_aux_contacts(c, 8, 0, 0),
+            (8, 8, 0) => |c| draw_aux_contacts(c, 8, 8, 0),
+            (1, 0, 1) => |c| draw_aux_contacts(c, 1, 0, 1),
+            (1, 1, 1) => |c| draw_aux_contacts(c, 1, 1, 1),
+            _ => |c| draw_aux_contacts(c, 4, 4, 0),
+        };
+        v.push(std(
+            id,
+            name,
+            Automation,
+            "CEI 3-19 · CEI 3-39",
+            kw,
+            "KA",
+            width,
+            28.0,
+            draw,
+        ));
+    }
+    let contattori_extra: [(&str, &str, usize, usize, &str); 4] = [
+        ("contattore_2na_2nc", "Contattore con contatti 2NA e 2NC", 2, 2, "contattore con contatti 2na 2nc"),
+        ("contattore_3na", "Contattore con contatti 3NA", 3, 0, "contattore con contatti 3na"),
+        ("contattore_4na", "Contattore con contatti 4NA", 4, 0, "contattore con contatti 4na"),
+        ("contattore_4nc", "Contattore con contatti 4NC", 0, 4, "contattore con contatti 4nc"),
+    ];
+    for (id, name, na, nc, kw) in contattori_extra {
+        let draw: DrawFn = match (na, nc) {
+            (3, 0) => |c| draw_contattore_aux(c, 3, 0),
+            (4, 0) => |c| draw_contattore_aux(c, 4, 0),
+            (0, 4) => |c| draw_contattore_aux(c, 0, 4),
+            _ => |c| draw_contattore_aux(c, 2, 2),
+        };
+        v.push(std(
+            id,
+            name,
+            Protection,
+            "CEI 3-19",
+            kw,
+            "KM",
+            32.0,
+            30.0,
+            draw,
+        ));
+    }
+    v.push(std(
+        "interruttore_con_sganciatori",
+        "Interruttore automatico magnetotermico con relè o sganciatori",
+        Protection,
+        "CEI 3-19",
+        "interruttore magnetotermico rele sganciatori",
+        "Q",
+        24.0,
+        30.0,
+        |c| {
+            let mut out = draw_breaker(c, 1, BreakerCfg::MCB);
+            out.push(rect(5.0, -5.5, 10.4, 5.5));
+            out.push(text_c(7.7, 0.0, "R", 1.7));
+            out
+        },
+    ));
+    v.push(std(
+        "interruttore_termico_differenziale",
+        "Interruttore automatico con sganciatore termico differenziale",
+        Protection,
+        "CEI 3-19",
+        "interruttore termico differenziale id",
+        "Q",
+        22.0,
+        34.0,
+        |c| draw_breaker(c, 2, BreakerCfg::RCBO),
+    ));
+    v.push(std(
+        "interruttore_estraibile_magnetico",
+        "Interruttore automatico magnetico estraibile",
+        Protection,
+        "CEI 3-19",
+        "interruttore magnetico estraibile carrello",
+        "Q",
+        22.0,
+        38.0,
+        |c| draw_withdrawable(c, 3, BreakerCfg::MAGNETIC),
+    ));
+    v.push(
+        std(
+            "presa_con_pe",
+            "Presa con contatto di protezione (2P+T)",
+            Loads,
+            "CEI 3-23",
+            "presa contatto protezione 2p+t pe terra",
+            "P",
+            24.0,
+            26.0,
+            |c| draw_socket(c, "2P+T", false),
+        )
+        .with_pins(
+            two_pins(26.0),
+            pins(&[("L", 0.0, -13.0), ("N", 0.0, 13.0), ("PE", 12.0, 0.0)]),
+        ),
+    );
+    v.push(std(
+        "interruttore_automatico",
+        "Interruttore automatico",
+        Protection,
+        "CEI 3-19",
+        "interruttore automatico generico magnetotermico",
+        "Q",
+        16.0,
+        30.0,
+        |c| draw_breaker(c, 1, BreakerCfg::MCB),
+    ));
+    v.push(std(
+        "interruttore_differenziale",
+        "Interruttore differenziale",
+        Protection,
+        "CEI 3-19",
+        "interruttore differenziale rcd id",
+        "Q",
+        20.0,
+        34.0,
+        |c| draw_breaker(c, 2, BreakerCfg::RCD),
+    ));
+    v.push(std(
+        "sezionatore",
+        "Sezionatore",
+        Protection,
+        "CEI 3-19",
+        "sezionatore generico interruttore sezionatore",
+        "QS",
+        16.0,
+        28.0,
+        |c| draw_isolator(c, 1, false, false),
+    ));
+    v.push(std(
+        "trasformatore_amperometrico",
+        "Trasformatore amperometrico (TA)",
+        Distribution,
+        "CEI 3-18",
+        "trasformatore amperometrico ta corrente",
+        "TA",
+        24.0,
+        30.0,
+        |c| draw_transformer(c, "ta"),
+    ));
+    v.push(std(
+        "presa_interbloccata_tripolare",
+        "Presa interbloccata tripolare",
+        Loads,
+        "CEI 3-23",
+        "presa interbloccata tripolare 3p+t",
+        "P",
+        24.0,
+        28.0,
+        |c| {
+            let mut out = draw_socket(c, "3P+T", true);
+            out.push(rect(-9.0, -8.0, 9.0, 8.0));
+            out
+        },
     ));
 
     v

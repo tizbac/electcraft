@@ -17,6 +17,62 @@ use crate::{
     Action, DragKind, DragState, ElectApp, Selection, Snap, SnapKind, Tool, WireDraft,
 };
 
+/// Nearest point on segment a-b to p, clamped to the segment.
+fn nearest_on_segment(p: Pt, a: Pt, b: Pt) -> (Pt, f32) {
+    let dx = b[0] - a[0];
+    let dy = b[1] - a[1];
+    let len2 = dx * dx + dy * dy;
+    if len2 < 1e-6 {
+        return (a, dist(p, a));
+    }
+    let t = (((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / len2).clamp(0.0, 1.0);
+    let q = [a[0] + dx * t, a[1] + dy * t];
+    (q, dist(p, q))
+}
+
+/// Snap point onto a wire segment. For horizontal/vertical wires the free
+/// coordinate is rounded to the grid (5 mm) while the fixed coordinate is
+/// kept on the wire, so taps on a riser stay on the grid and on the wire.
+fn snap_on_segment(p: Pt, a: Pt, b: Pt, step: f32, snap_grid: bool) -> Option<Pt> {
+    let (proj, d) = nearest_on_segment(p, a, b);
+    if d > 1e9 {
+        return None;
+    }
+    if !snap_grid {
+        return Some(proj);
+    }
+    let dx = (b[0] - a[0]).abs();
+    let dy = (b[1] - a[1]).abs();
+    if dy < 0.05 {
+        let minx = a[0].min(b[0]);
+        let maxx = a[0].max(b[0]);
+        if maxx - minx < 0.05 {
+            return Some([proj[0], proj[1]]);
+        }
+        let x = ((proj[0] / step).round() * step).clamp(minx, maxx);
+        Some([x, a[1]])
+    } else if dx < 0.05 {
+        let miny = a[1].min(b[1]);
+        let maxy = a[1].max(b[1]);
+        if maxy - miny < 0.05 {
+            return Some([proj[0], proj[1]]);
+        }
+        let y = ((proj[1] / step).round() * step).clamp(miny, maxy);
+        Some([a[0], y])
+    } else {
+        // Diagonal wire: keep the projection on the wire, rounded to grid only
+        // if that does not move it off the wire.
+        let rx = (proj[0] / step).round() * step;
+        let ry = (proj[1] / step).round() * step;
+        let (q, qd) = nearest_on_segment([rx, ry], a, b);
+        if qd < 0.35 {
+            Some(q)
+        } else {
+            Some(proj)
+        }
+    }
+}
+
 fn snap_grid(pt: Pt, step: f32) -> Pt {
     [
         (pt[0] / step).round() * step,
@@ -173,6 +229,29 @@ impl ElectApp {
                 return Snap {
                     point: p,
                     kind: SnapKind::Endpoint,
+                };
+            }
+            // Snap to a point on an existing wire (e.g. a tap on the riser),
+            // rounded to the grid along the wire.
+            let segment_threshold = 11.0 / scale;
+            let mut best_seg: Option<(f32, Pt)> = None;
+            for wire in &page.wires {
+                let pts = wire_path(page, wire);
+                for seg in pts.windows(2) {
+                    let (_, d) = nearest_on_segment(world, seg[0], seg[1]);
+                    if d <= segment_threshold
+                        && best_seg.as_ref().map(|b| d < b.0).unwrap_or(true)
+                    {
+                        if let Some(sp) = snap_on_segment(world, seg[0], seg[1], 5.0, true) {
+                            best_seg = Some((d, sp));
+                        }
+                    }
+                }
+            }
+            if let Some((_, p)) = best_seg {
+                return Snap {
+                    point: p,
+                    kind: SnapKind::Wire,
                 };
             }
             // Orthogonal constraint relative to the previous wire point.
@@ -526,6 +605,7 @@ impl ElectApp {
                         format!("Aggancio pin {tag} · {name}")
                     }
                     SnapKind::Endpoint => "Aggancio estremità cavo".to_string(),
+                    SnapKind::Wire => "Aggancio sul cavo (griglia)".to_string(),
                     SnapKind::Grid => "Griglia 5 mm".to_string(),
                     SnapKind::Free => String::new(),
                 };
@@ -561,6 +641,8 @@ impl ElectApp {
         }
 
         if primary_pressed && !panning {
+            self.drag_guide_x = None;
+            self.drag_guide_y = None;
             if let Some(world) = pointer_world {
                 match self.tool.clone() {
                     Tool::Select => {
@@ -682,18 +764,55 @@ impl ElectApp {
                             DragKind::Element => {
                                 let mut nx = drag.orig_x + (world[0] - drag.world_start[0]);
                                 let mut ny = drag.orig_y + (world[1] - drag.world_start[1]);
+                                let mut guide_x = None;
+                                let mut guide_y = None;
                                 if self.snap_enabled {
                                     nx = (nx / 5.0).round() * 5.0;
                                     ny = (ny / 5.0).round() * 5.0;
+                                    // Alignment snap to other symbols: keeps rows and
+                                    // columns straight even if a symbol sits off-grid.
+                                    let mut best_dx: Option<(f32, f32)> = None;
+                                    let mut best_dy: Option<(f32, f32)> = None;
+                                    if let Some(page) = self.page() {
+                                        for other in &page.elements {
+                                            if other.id == drag.element_id {
+                                                continue;
+                                            }
+                                            let dx = (nx - other.x).abs();
+                                            if dx <= 2.0 && best_dx.map(|b| dx < b.0).unwrap_or(true) {
+                                                best_dx = Some((dx, other.x));
+                                            }
+                                            let dy = (ny - other.y).abs();
+                                            if dy <= 2.0 && best_dy.map(|b| dy < b.0).unwrap_or(true) {
+                                                best_dy = Some((dy, other.y));
+                                            }
+                                        }
+                                    }
+                                    if let Some((_, x)) = best_dx {
+                                        nx = x;
+                                        guide_x = Some(x);
+                                    }
+                                    if let Some((_, y)) = best_dy {
+                                        ny = y;
+                                        guide_y = Some(y);
+                                    }
                                 }
+                                self.drag_guide_x = guide_x;
+                                self.drag_guide_y = guide_y;
                                 if let Some(page) = self.project.page_mut(drag.page) {
                                     if let Some(el) = page.elements.iter_mut().find(|e| e.id == drag.element_id) {
                                         el.x = nx;
                                         el.y = ny;
                                         self.dirty = true;
+                                        let align = if guide_x.is_some() || guide_y.is_some() {
+                                            " · allineato"
+                                        } else {
+                                            ""
+                                        };
                                         self.status = format!(
-                                            "{} spostato a x {:.1}, y {:.1} mm (i cavi collegati ai pin seguono)",
-                                            el.tag, el.x, el.y
+                                            "{} spostato a x {:.1}, y {:.1} mm{}{} ",
+                                            el.tag, el.x, el.y, align,
+                                            ""
                                         );
                                     }
                                 }
@@ -717,10 +836,60 @@ impl ElectApp {
                     self.last_edit_coalesce = None;
                     self.dirty = true;
                 }
+                self.drag_guide_x = None;
+                self.drag_guide_y = None;
             }
         }
         if panning && self.drag.is_some() {
             self.drag = None;
+        }
+
+        // Alignment guides while dragging a symbol.
+        if let Some(gx) = self.drag_guide_x {
+            let x = origin.x + gx * scale;
+            let stroke = Stroke::new(1.0, accent.gamma_multiply(0.75));
+            dashed_line(
+                &painter,
+                pos2(x, origin.y),
+                pos2(x, origin.y + ph * scale),
+                stroke,
+                6.0,
+                4.0,
+            );
+        }
+        if let Some(gy) = self.drag_guide_y {
+            let y = origin.y + gy * scale;
+            let stroke = Stroke::new(1.0, accent.gamma_multiply(0.75));
+            dashed_line(
+                &painter,
+                pos2(origin.x, y),
+                pos2(origin.x + pw * scale, y),
+                stroke,
+                6.0,
+                4.0,
+            );
+        }
+        // Non-pin snap marker (wire segment / endpoint / grid) in wire mode.
+        if matches!(self.tool, Tool::Wire) {
+            if let Some(snap) = &snap {
+                match &snap.kind {
+                    SnapKind::Wire | SnapKind::Endpoint => {
+                        let sp = to_screen(origin, scale, snap.point);
+                        painter.circle_stroke(sp, 6.5, Stroke::new(2.0, accent));
+                        painter.circle_filled(sp, 2.4, accent);
+                    }
+                    SnapKind::Grid => {
+                        let sp = to_screen(origin, scale, snap.point);
+                        painter.rect_stroke(
+                            Rect::from_center_size(sp, vec2(7.0, 7.0)),
+                            1.0,
+                            Stroke::new(1.2, accent),
+                            StrokeKind::Inside,
+                        );
+                    }
+                    _ => {}
+                }
+            }
         }
 
         // Selection overlay.
@@ -830,4 +999,31 @@ fn paint_chip(painter: &egui::Painter, pos: Pos2, text: &str, palette: &crate::t
         StrokeKind::Inside,
     );
     painter.galley(rect.min + pad, galley, palette.text);
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn snapping_on_vertical_riser_keeps_wire_x_and_snaps_y_to_grid() {
+        let a = [117.0, 10.0];
+        let b = [117.0, 200.0];
+        let p = snap_on_segment([120.0, 67.3], a, b, 5.0, true).unwrap();
+        assert!((p[0] - 117.0).abs() < 1e-4);
+        assert!((p[1] - 65.0).abs() < 1e-4);
+    }
+
+    #[test]
+    fn snapping_on_horizontal_bus_keeps_y_and_snaps_x_to_grid() {
+        let a = [20.0, 150.0];
+        let b = [300.0, 150.0];
+        let p = snap_on_segment([123.4, 153.0], a, b, 5.0, true).unwrap();
+        assert!((p[0] - 125.0).abs() < 1e-4);
+        assert!((p[1] - 150.0).abs() < 1e-4);
+        // Clamping at the end of the segment.
+        let q = snap_on_segment([315.0, 151.0], a, b, 5.0, true).unwrap();
+        assert!((q[0] - 300.0).abs() < 1e-4);
+    }
 }
