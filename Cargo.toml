@@ -30,6 +30,7 @@ electcraft-ui = { path = "crates/ui" }
 # the same immutable revision so every build is reproducible.
 craft-theme = { git = "https://github.com/storytold/craft-libs", rev = "4be7bed28a06e3b2725c44e2ba59058a7bb6044c" }
 craft-host = { git = "https://github.com/storytold/craft-libs", rev = "4be7bed28a06e3b2725c44e2ba59058a7bb6044c" }
+craft-web-host = { git = "https://github.com/storytold/craft-libs", rev = "4be7bed28a06e3b2725c44e2ba59058a7bb6044c" }
 
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }
@@ -71,4 +72,4 @@ egui_glow = { git = "https://github.com/storytold/egui.git", rev = "3825167ffcd8
 egui_kittest = { git = "https://github.com/storytold/egui.git", rev = "3825167ffcd80f99c1c72993f084d7cd86c50ba9" }
 eframe = { git = "https://github.com/storytold/egui.git", rev = "3825167ffcd80f99c1c72993f084d7cd86c50ba9" }
 winit = { git = "https://github.com/storytold/winit.git", rev = "60d49bec0ab21a0f085dd0f89587771d42fdeda4" }
-skrifa = { path = "/tmp/opencode/craft-libs/vendor/skrifa" }
+skrifa = { git = "https://github.com/storytold/craft-libs", rev = "4be7bed28a06e3b2725c44e2ba59058a7bb6044c" }

@@ -95,6 +95,10 @@ pub trait Platform {
     /// the browser `beforeunload` guard; desktop handles window close via
     /// egui viewport close requests).
     fn set_unsaved(&mut self, _unsaved: bool) {}
+    /// Whether the hosting page asked for a save since the last frame.
+    fn take_save_request(&mut self) -> bool {
+        false
+    }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -3107,6 +3111,9 @@ impl eframe::App for ElectApp {
         }
         if let Some(file) = self.backend.poll_open() {
             self.load_opened(file);
+        }
+        if self.backend.take_save_request() {
+            let _ = self.save(false);
         }
         let actions = self.handle_shortcuts(ctx);
         if !actions.is_empty() {
