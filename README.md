@@ -7,6 +7,7 @@
 ## Funzionalità
 
 - **Progetti multi-tavola**: ogni progetto contiene più schede (unifilare, multifilare, funzionale, planimetria, cabina MT/BT, fotovoltaico, legenda simboli, distinta componenti) con schede in alto per creare, duplicare, eliminare, riordinare e cambiare tavola. Tutte le tavole sono salvate in un unico file `.ecsch`.
+- **Chiusura protetta**: se il progetto contiene modifiche non salvate, la chiusura della finestra (X / Alt+F4), il menu **File → Esci** e `Ctrl+Q` mostrano una richiesta di conferma con **Salva**, **Non salvare** e **Annulla**; sul web il browser chiede conferma prima di chiudere o ricaricare la scheda (`beforeunload`).
 - **Formato `.ecsch` versionato** (JSON UTF-8, `format: "ecsch"`, `version: 1`): caricamento, salvataggio, salva con nome, validazione, compatibilità retroattiva e **id simbolo stabili e univoci** (aggiungere simboli non rompe i file esistenti). Specifica completa in [docs/formato_ecsch.md](docs/formato_ecsch.md).
 - **Libreria di 313 simboli CEI** in 9 categorie: rete e distribuzione MT/BT, protezioni (magnetotermici 1P…4P, magnetotermici differenziali, differenziali puri, MCCB, ACB, fusibili, sezionatori, contattori, relè termici, SPD tipo 1/2/1+2/3/DC, rifasamento, UPS, generatore/ATS), fotovoltaico e accumulo (moduli, stringhe, quadro DC, fusibili gPV, sezionatori/interruttori DC, inverter mono/trifase/ibrido/batteria, batterie e BMS, M1/M2, SPI/DDI CEI 0-21, ottimizzatore), utilizzatori civili e industriali (lampade, prese 10/16 A, Schuko, bipasso, industriali 3P+T/3P+N+T/CEE, wallbox, motori, pompe, ventilatori, elettrodomestici, condizionatori), comandi civili (interruttore, bipolare, deviatore, invertitore, pulsanti, relè passo-passo, temporizzatore, crepuscolare, PIR, fotocellula, dimmer, citofono, termostato), impianti e strutture, rivelazione e sicurezza, automazione industriale (contatti, selettori, PLC, HMI, moduli I/O, bus di campo, PT100, trasduttori 4–20 mA, elettrovalvole, serrande, encoder) e terra/connessioni. Elenco completo in [docs/simboli.md](docs/simboli.md).
 - **Disegno unifilare e multifilare**: una pagina multifilare disegna i poli dei dispositivi separati e i cavi multipolari come conduttori paralleli affiancati ed etichettati (L1/L2/L3/N/PE, DC+/DC−) con colori per ruolo.
@@ -222,4 +223,4 @@ I test core coprono: unicità/stabilità degli id simbolo e copertura delle cate
 
 ## Licenza
 
-MIT OR Apache-2.0 (vedi `Cargo.toml`).
+**GPL-3.0-or-later** — GNU General Public License v3.0 (o versione successiva). Testo completo in [`LICENSE`](LICENSE).
