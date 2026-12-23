@@ -5,7 +5,8 @@ use electcraft_core::model::{
     DrawMode, Element, Endpoint, PageKind, PaperSize, Project, Wire, WireKind,
 };
 use electcraft_core::render::{
-    RenderOptions, element_label_layouts, element_pins_world, render_page, resolve_endpoint,
+    CharField, RenderOptions, TABLE_ROWS, characteristics_table_layout, element_label_layouts,
+    element_pins_world, render_page, resolve_endpoint,
 };
 use electcraft_core::samples::{catalog_project, sample_projects};
 use electcraft_core::symbols::{
@@ -920,4 +921,60 @@ fn example_elements_are_on_the_5mm_snap_grid() {
             }
         }
     }
+}
+
+
+#[test]
+fn characteristic_table_matches_reference_layout_and_shows_circuit_values() {
+    assert_eq!(TABLE_ROWS.len(), 24);
+    let labels: Vec<&str> = TABLE_ROWS.iter().map(|r| r.label).collect();
+    assert_eq!(labels[0], "Sigla utenza");
+    assert_eq!(labels[1], "Descrizione");
+    assert_eq!(labels[2], "POTENZA CONTEMPORANEA");
+    assert_eq!(labels[6], "SCHEMA FUNZIONALE");
+    assert_eq!(labels[7], "MARCA");
+    assert_eq!(labels[13], "P.d.I. / Curva");
+    assert_eq!(labels[14], "Id max/min/Reg./Classe");
+    assert_eq!(labels[22], "Sezione");
+    assert_eq!(labels[23], "Portata (Iz)");
+    let unit_switches: Vec<(u8, &str)> = TABLE_ROWS
+        .iter()
+        .filter(|r| r.group == "PROTEZIONE")
+        .map(|r| (r.field as u8, r.group))
+        .collect();
+    assert_eq!(unit_switches.len(), 8);
+    assert_eq!(TABLE_ROWS[15].group, "DISTRIBUZIONE");
+    assert_eq!(TABLE_ROWS[18].group, "LINEA");
+
+    let sample = sample_projects()
+        .into_iter()
+        .find(|s| s.id == "universita")
+        .expect("universita sample");
+    let page = &sample.project.pages[0];
+    assert!(page.show_characteristics);
+    let opts = RenderOptions::default();
+    let layout = characteristics_table_layout(page, &opts).expect("table layout");
+    let (_, h) = page.dimensions_mm();
+    // The table sits directly on top of the title block.
+    assert!((layout.rect_mm[3] - (h - 56.0)).abs() < 0.01);
+    assert!((layout.rect_mm[0] - 10.0).abs() < 0.01);
+    let cell = |tag: &str, field: CharField| -> String {
+        let el = page.elements.iter().find(|e| e.tag == tag).unwrap();
+        layout
+            .cells
+            .iter()
+            .find(|c| c.element_id == el.id && c.field == field)
+            .unwrap()
+            .display
+            .clone()
+    };
+    assert_eq!(cell("QG0", CharField::PdiCurva), "36 / N.C.");
+    assert_eq!(cell("QG0", CharField::In), "320/256/320");
+    assert_eq!(cell("QG0", CharField::Tipologia), "MagnetoTermico");
+    assert_eq!(cell("F0", CharField::PdiCurva), "25 / ---");
+    assert_eq!(cell("Q1", CharField::IdClasse), "---/---/0,03 - Cl. A");
+    assert_eq!(cell("F1", CharField::PdiCurva), "50 / gG");
+    // 9 circuits on the A2 sheet: QG0, F0, Q1..Q6 and F1.
+    assert_eq!(layout.n_cols, 9);
+    assert!(!layout.truncated);
 }

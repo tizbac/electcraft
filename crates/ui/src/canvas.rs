@@ -7,14 +7,15 @@ use electcraft_core::model::{
     DrawMode, Element, Endpoint, Id, Pt, TextNote, element_bounds, transform_point,
 };
 use electcraft_core::render::{
-    Shape as RShape, element_label_layouts, element_pins_world, render_page, resolve_endpoint,
-    wire_path,
+    Shape as RShape, characteristics_table_layout, characteristic_edit_value, element_label_layouts,
+    element_pins_world, render_page, resolve_endpoint, wire_path,
 };
 use electcraft_core::symbols;
 
 use crate::paint;
 use crate::{
-    Action, DragKind, DragState, ElectApp, Selection, Snap, SnapKind, Tool, WireDraft,
+    Action, CellEditState, DragKind, DragState, ElectApp, Selection, Snap, SnapKind, Tool,
+    WireDraft,
 };
 
 /// Nearest point on segment a-b to p, clamped to the segment.
@@ -398,6 +399,9 @@ impl ElectApp {
             return;
         };
         let (pw, ph) = page.dimensions_mm();
+        let render_options = self.render_options();
+        let table_layout = characteristics_table_layout(&page, &render_options);
+        let editing_now = self.cell_edit.is_some();
         if self.view.needs_fit {
             let margin = 34.0f32;
             let scale = ((rect.width() - margin) / pw.max(1.0))
@@ -438,7 +442,7 @@ impl ElectApp {
         let origin = rect.min + self.view.offset;
 
         // Render page (WYSIWYG with exports).
-        let rendered = render_page(&self.project, self.current_page, &self.render_options());
+        let rendered = render_page(&self.project, self.current_page, &render_options);
         paint::paint_rendered(&painter, origin, scale, &rendered);
 
         let label_layouts = element_label_layouts(&page);
@@ -449,6 +453,16 @@ impl ElectApp {
             .filter(|p| rect.contains(*p));
         let pointer_world = hover_pos.map(|p| [(p.x - origin.x) / scale, (p.y - origin.y) / scale]);
         self.last_pointer_world = pointer_world;
+        let hover_cell = if matches!(self.tool, Tool::Select) && !editing_now {
+            pointer_world.and_then(|w| {
+                table_layout
+                    .as_ref()
+                    .and_then(|l| l.cell_at(w))
+                    .cloned()
+            })
+        } else {
+            None
+        };
 
         // Snap for the current tool.
         let last_path = self.wire_draft.as_ref().and_then(|d| {
@@ -640,10 +654,35 @@ impl ElectApp {
             }
         }
 
-        if primary_pressed && !panning {
+        if primary_pressed && !panning && !editing_now {
             self.drag_guide_x = None;
             self.drag_guide_y = None;
             if let Some(world) = pointer_world {
+                let mut table_consumed = false;
+                if matches!(self.tool, Tool::Select) {
+                    if let Some(cell) = table_layout.as_ref().and_then(|l| l.cell_at(world)).cloned() {
+                        if let Some(el) = page.elements.iter().find(|e| e.id == cell.element_id).cloned() {
+                            self.selection = Selection::Element(el.id);
+                            self.drag = None;
+                            self.cell_edit = Some(CellEditState {
+                                element_id: el.id,
+                                field: cell.field,
+                                buffer: characteristic_edit_value(&page, &el, cell.field),
+                                cell_rect_mm: cell.rect_mm,
+                                row_label: cell.field.label_it().to_string(),
+                                tag: el.tag.clone(),
+                                focused: false,
+                            });
+                            self.status = format!(
+                                "Modifica {} di {} — Invio conferma, Esc annulla",
+                                cell.field.label_it(),
+                                if el.tag.is_empty() { "elemento" } else { el.tag.as_str() }
+                            );
+                            table_consumed = true;
+                        }
+                    }
+                }
+                if !table_consumed {
                 match self.tool.clone() {
                     Tool::Select => {
                         // Description labels are independently draggable and take
@@ -728,6 +767,7 @@ impl ElectApp {
                             self.status = "Testo inserito: modifica il contenuto nel pannello Proprietà".to_string();
                         }
                     }
+                }
                 }
             }
         }
@@ -842,6 +882,20 @@ impl ElectApp {
         }
         if panning && self.drag.is_some() {
             self.drag = None;
+        }
+
+        // Characteristic table: hover highlight and cell edit highlight.
+        if let Some(cell) = &hover_cell {
+            let sr = rect_to_screen(origin, scale, cell.rect_mm);
+            painter.rect_stroke(sr, 1.0, Stroke::new(1.3, accent), StrokeKind::Inside);
+            if let Some(hp) = hover_pos {
+                let text = format!("{} · clic per modificare", cell.field.label_it());
+                paint_chip(&painter, hp + vec2(14.0, -14.0), &text, &self.palette);
+            }
+        }
+        if let Some(edit) = &self.cell_edit {
+            let sr = rect_to_screen(origin, scale, edit.cell_rect_mm);
+            painter.rect_stroke(sr.expand(1.5), 1.0, Stroke::new(2.0, accent), StrokeKind::Outside);
         }
 
         // Alignment guides while dragging a symbol.
@@ -968,6 +1022,71 @@ impl ElectApp {
         };
         let _ = draw_mode_helper(page.mode());
         let _ = transform_point;
+
+        // Inline cell editor over the characteristic table (in the canvas).
+        if let Some(mut edit) = self.cell_edit.take() {
+            let sr = rect_to_screen(origin, scale, edit.cell_rect_mm);
+            let width = sr.width().max(150.0);
+            let mut pos = sr.left_top();
+            if let Some(r) = self.view.last_rect {
+                if pos.x + width + 8.0 > r.max.x {
+                    pos.x = (r.max.x - width - 8.0).max(r.min.x + 4.0);
+                }
+                if pos.y < r.min.y + 4.0 {
+                    pos.y = r.min.y + 4.0;
+                }
+            }
+            let mut commit = false;
+            let mut cancel = false;
+            let ctx = ui.ctx().clone();
+            egui::Area::new(egui::Id::new("electcraft_cell_editor"))
+                .order(egui::Order::Foreground)
+                .fixed_pos(pos)
+                .show(&ctx, |ui| {
+                    egui::Frame::new()
+                        .fill(self.palette.raised)
+                        .stroke(Stroke::new(1.5, accent))
+                        .inner_margin(egui::Margin::same(3))
+                        .show(ui, |ui| {
+                            ui.horizontal(|ui| {
+                                ui.label(
+                                    egui::RichText::new(format!("{} · {}", edit.tag, edit.row_label))
+                                        .small()
+                                        .color(self.palette.muted),
+                                );
+                            });
+                            let resp = ui.add(
+                                egui::TextEdit::singleline(&mut edit.buffer)
+                                    .desired_width(width)
+                                    .hint_text("valore (vuoto = automatico)"),
+                            );
+                            if !edit.focused {
+                                resp.request_focus();
+                                edit.focused = true;
+                            }
+                            let enter = ui.input(|i| i.key_pressed(egui::Key::Enter));
+                            let esc = ui.input(|i| i.key_pressed(egui::Key::Escape));
+                            if esc {
+                                cancel = true;
+                            } else if enter {
+                                commit = true;
+                            } else if edit.focused && resp.lost_focus() {
+                                commit = true;
+                            }
+                        });
+                });
+            if cancel {
+                self.cell_edit = None;
+                self.status = "Modifica caratteristica annullata".to_string();
+            } else if commit {
+                let eid = edit.element_id;
+                let field = edit.field;
+                let buf = edit.buffer.clone();
+                self.apply_cell_edit(eid, field, buf);
+            } else {
+                self.cell_edit = Some(edit);
+            }
+        }
     }
 }
 

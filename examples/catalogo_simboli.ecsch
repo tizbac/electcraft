@@ -19,6 +19,7 @@
         "landscape": true,
         "revision": "A",
         "description": "Catalogo simboli: Rete e distribuzione (50 simboli) · riferimenti CEI 3-14/3-15/3-19/3-20/3-23",
+        "show_characteristics": false,
         "elements": [
           {
             "id": 2,
@@ -713,6 +714,7 @@
         "landscape": true,
         "revision": "A",
         "description": "Catalogo simboli: Rete e distribuzione (50 simboli) · riferimenti CEI 3-14/3-15/3-19/3-20/3-23",
+        "show_characteristics": false,
         "elements": [
           {
             "id": 52,
@@ -763,6 +765,7 @@
         "landscape": true,
         "revision": "A",
         "description": "Catalogo simboli: Protezioni e interruttori (82 simboli) · riferimenti CEI 3-14/3-15/3-19/3-20/3-23",
+        "show_characteristics": false,
         "elements": [
           {
             "id": 56,
@@ -1457,6 +1460,7 @@
         "landscape": true,
         "revision": "A",
         "description": "Catalogo simboli: Protezioni e interruttori (82 simboli) · riferimenti CEI 3-14/3-15/3-19/3-20/3-23",
+        "show_characteristics": false,
         "elements": [
           {
             "id": 106,
@@ -1955,6 +1959,7 @@
         "landscape": true,
         "revision": "A",
         "description": "Catalogo simboli: Fotovoltaico e accumulo (20 simboli) · riferimenti CEI 3-14/3-15/3-19/3-20/3-23",
+        "show_characteristics": false,
         "elements": [
           {
             "id": 142,
@@ -2257,6 +2262,7 @@
         "landscape": true,
         "revision": "A",
         "description": "Catalogo simboli: Utilizzatori e carichi (41 simboli) · riferimenti CEI 3-14/3-15/3-19/3-20/3-23",
+        "show_characteristics": false,
         "elements": [
           {
             "id": 164,
@@ -2853,6 +2859,7 @@
         "landscape": true,
         "revision": "A",
         "description": "Catalogo simboli: Comandi civili (24 simboli) · riferimenti CEI 3-14/3-15/3-19/3-20/3-23",
+        "show_characteristics": false,
         "elements": [
           {
             "id": 207,
@@ -3211,6 +3218,7 @@
         "landscape": true,
         "revision": "A",
         "description": "Catalogo simboli: Impianti e strutture (18 simboli) · riferimenti CEI 3-14/3-15/3-19/3-20/3-23",
+        "show_characteristics": false,
         "elements": [
           {
             "id": 233,
@@ -3485,6 +3493,7 @@
         "landscape": true,
         "revision": "A",
         "description": "Catalogo simboli: Rivelazione e sicurezza (16 simboli) · riferimenti CEI 3-14/3-15/3-19/3-20/3-23",
+        "show_characteristics": false,
         "elements": [
           {
             "id": 253,
@@ -3731,6 +3740,7 @@
         "landscape": true,
         "revision": "A",
         "description": "Catalogo simboli: Automazione industriale (53 simboli) · riferimenti CEI 3-14/3-15/3-19/3-20/3-23",
+        "show_characteristics": false,
         "elements": [
           {
             "id": 271,
@@ -4425,6 +4435,7 @@
         "landscape": true,
         "revision": "A",
         "description": "Catalogo simboli: Automazione industriale (53 simboli) · riferimenti CEI 3-14/3-15/3-19/3-20/3-23",
+        "show_characteristics": false,
         "elements": [
           {
             "id": 321,
@@ -4517,6 +4528,7 @@
         "landscape": true,
         "revision": "A",
         "description": "Catalogo simboli: Terra, connessioni e schema (9 simboli) · riferimenti CEI 3-14/3-15/3-19/3-20/3-23",
+        "show_characteristics": false,
         "elements": [
           {
             "id": 328,

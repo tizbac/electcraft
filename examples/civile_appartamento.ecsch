@@ -19,6 +19,7 @@
         "landscape": true,
         "revision": "A",
         "description": "Distribuzione da contatore M1 (230 V): DG MTD 2P 32 A 30 mA tipo A, sbarra, 10 linee, SPD tipo 2 e dispersore di terra.",
+        "show_characteristics": false,
         "elements": [
           {
             "id": 2,
@@ -918,6 +919,7 @@
         "landscape": true,
         "revision": "A",
         "description": "Schema multifilare didattico: comando luce da 3 punti (interruttore, deviatore, invertitore, deviatore) e presa 2P+T con conduttori L, N e PE separati.",
+        "show_characteristics": false,
         "elements": [
           {
             "id": 59,
@@ -1406,6 +1408,7 @@
         "landscape": true,
         "revision": "A",
         "description": "Legenda generata automaticamente dai simboli utilizzati nelle tavole del progetto",
+        "show_characteristics": false,
         "elements": [],
         "wires": [],
         "texts": []
@@ -1418,6 +1421,7 @@
         "landscape": true,
         "revision": "A",
         "description": "Distinta componenti generata automaticamente dalle tavole del progetto",
+        "show_characteristics": false,
         "elements": [],
         "wires": [],
         "texts": []

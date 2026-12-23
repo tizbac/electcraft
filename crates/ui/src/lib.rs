@@ -14,7 +14,9 @@ use electcraft_core::model::{
     DrawMode, Element, Endpoint, Id, Page, PageKind, PaperSize, Project, Pt, TextNote, Wire,
     WireKind,
 };
-use electcraft_core::render::{RenderOptions, element_pins_world, resolve_endpoint};
+use electcraft_core::render::{
+    CharField, RenderOptions, TABLE_ROWS, element_pins_world, resolve_endpoint,
+};
 use electcraft_core::samples::{empty_project, sample_project, sample_projects};
 use electcraft_core::symbols::{self, Category};
 use electcraft_core::validate::{Severity, ValidationReport, validate_project};
@@ -170,6 +172,17 @@ impl Default for PrintState {
 }
 
 #[derive(Clone)]
+pub(crate) struct CellEditState {
+    pub element_id: Id,
+    pub field: CharField,
+    pub buffer: String,
+    pub cell_rect_mm: [f32; 4],
+    pub row_label: String,
+    pub tag: String,
+    pub focused: bool,
+}
+
+#[derive(Clone)]
 pub(crate) struct WireDraft {
     pub from: Endpoint,
     pub points: Vec<Pt>,
@@ -274,6 +287,7 @@ pub(crate) enum Action {
     ToggleLabels,
     ToggleNotes,
     ToggleTitleBlock,
+    ToggleCharacteristics,
     ToggleSnap,
     ToggleOrtho,
     ToggleDark,
@@ -318,6 +332,7 @@ pub struct ElectApp {
     pub(crate) last_pointer_world: Option<Pt>,
     pub(crate) drag_guide_x: Option<f32>,
     pub(crate) drag_guide_y: Option<f32>,
+    pub(crate) cell_edit: Option<CellEditState>,
     pub(crate) clipboard: Option<Element>,
     pub(crate) dialog: Option<DialogKind>,
     pub(crate) calc: CalcState,
@@ -334,6 +349,7 @@ pub struct ElectApp {
     pub(crate) page_dialog_landscape: bool,
     pub(crate) page_dialog_revision: String,
     pub(crate) page_dialog_description: String,
+    pub(crate) page_dialog_show_characteristics: bool,
 }
 
 impl ElectApp {
@@ -388,6 +404,7 @@ impl ElectApp {
             last_pointer_world: None,
             drag_guide_x: None,
             drag_guide_y: None,
+            cell_edit: None,
             clipboard: None,
             dialog: None,
             calc,
@@ -404,6 +421,7 @@ impl ElectApp {
             page_dialog_landscape: true,
             page_dialog_revision: "A".to_string(),
             page_dialog_description: String::new(),
+            page_dialog_show_characteristics: false,
         };
         app
     }
@@ -1013,6 +1031,7 @@ impl ElectApp {
                         self.page_dialog_landscape = p.landscape;
                         self.page_dialog_revision = p.revision.clone();
                         self.page_dialog_description = p.description.clone();
+                        self.page_dialog_show_characteristics = p.show_characteristics;
                     }
                     self.dialog = Some(DialogKind::PageSettings);
                 }
@@ -1048,6 +1067,21 @@ impl ElectApp {
                 Action::ToggleLabels => self.show_labels = !self.show_labels,
                 Action::ToggleNotes => self.show_notes = !self.show_notes,
                 Action::ToggleTitleBlock => self.show_title_block = !self.show_title_block,
+                Action::ToggleCharacteristics => {
+                    if let Some(page) = self.page() {
+                        let new_value = !page.show_characteristics;
+                        let time = ctx.input(|i| i.time);
+                        self.coalesce_undo("page-characteristics", time);
+                        if let Some(page) = self.project.page_mut(self.current_page) {
+                            page.show_characteristics = new_value;
+                            self.dirty = true;
+                            self.status = format!(
+                                "Tabella caratteristiche nel cartiglio {}",
+                                if new_value { "attivata" } else { "disattivata" }
+                            );
+                        }
+                    }
+                }
                 Action::ToggleSnap => {
                     self.snap_enabled = !self.snap_enabled;
                     self.status = format!("Snap {}", if self.snap_enabled { "attivo" } else { "disattivato" });
@@ -1326,6 +1360,42 @@ impl ElectApp {
         }
     }
 
+    pub(crate) fn apply_cell_edit(&mut self, element_id: Id, field: CharField, value: String) {
+        self.begin_undo("Modifica caratteristica circuito");
+        let value = value.trim().to_string();
+        if let Some(page) = self.project.page_mut(self.current_page) {
+            if let Some(el) = page.elements.iter_mut().find(|e| e.id == element_id) {
+                let label = field.label_it().to_string();
+                match field {
+                    CharField::Tag => el.tag = value,
+                    CharField::Label => {
+                        // Keep the symbol description label separate from the
+                        // per-circuit description shown in the table.
+                        set_field_value(&mut el.fields, "Descrizione", &value);
+                    }
+                    CharField::PdiCurva => {
+                        if value.is_empty() {
+                            set_field_value(&mut el.fields, "P.d.I.", "");
+                            set_field_value(&mut el.fields, "Curva", "");
+                        } else if let Some((pdi, curva)) = value.split_once('/') {
+                            set_field_value(&mut el.fields, "P.d.I.", pdi);
+                            set_field_value(&mut el.fields, "Curva", curva);
+                        } else {
+                            set_field_value(&mut el.fields, "P.d.I.", &value);
+                        }
+                    }
+                    _ => {
+                        if let Some(key) = field.field_key() {
+                            set_field_value(&mut el.fields, key, &value);
+                        }
+                    }
+                }
+                self.dirty = true;
+                self.status = format!("{} · {} aggiornato nella tabella caratteristiche", el.tag, label);
+            }
+        }
+    }
+
     pub(crate) fn apply_page_edit(&mut self, new_page: Page, ctx: &egui::Context) {
         let Some(cur) = self.project.pages.get(self.current_page) else {
             return;
@@ -1335,7 +1405,8 @@ impl ElectApp {
             || cur.paper != new_page.paper
             || cur.landscape != new_page.landscape
             || cur.revision != new_page.revision
-            || cur.description != new_page.description;
+            || cur.description != new_page.description
+            || cur.show_characteristics != new_page.show_characteristics;
         if !changed {
             return;
         }
@@ -1348,6 +1419,7 @@ impl ElectApp {
             page.landscape = new_page.landscape;
             page.revision = new_page.revision;
             page.description = new_page.description;
+            page.show_characteristics = new_page.show_characteristics;
             self.dirty = true;
             // When the page changes between unifilare and multifilare the number
             // of pins of multipole symbols changes: clamp wire references so the
@@ -1435,6 +1507,10 @@ impl ElectApp {
         let snap_enabled = self.snap_enabled;
         let ortho_enabled = self.ortho_enabled;
         let dark = self.dark;
+        let show_characteristics = self
+            .page()
+            .map(|pg| pg.show_characteristics)
+            .unwrap_or(false);
         egui::Panel::top("menu_bar")
             .frame(
                 egui::Frame::new()
@@ -1621,6 +1697,11 @@ impl ElectApp {
                         let icon = if show_title_block { Icon::Check } else { Icon::TitleBlock };
                         if icons::menu_action(ui, icon, "Cartiglio", "", if show_title_block { "Nasconde il cartiglio della tavola" } else { "Mostra il cartiglio della tavola" }, &p) {
                             actions.push(Action::ToggleTitleBlock);
+                            ui.close();
+                        }
+                        let icon = if show_characteristics { Icon::Check } else { Icon::Notes };
+                        if icons::menu_action(ui, icon, "Tabella caratteristiche nel cartiglio", "", if show_characteristics { "Nasconde la tabella caratteristiche della tavola" } else { "Mostra la tabella caratteristiche della tavola (modificabile cliccando le celle)" }, &p) {
+                            actions.push(Action::ToggleCharacteristics);
                             ui.close();
                         }
                         let icon = if snap_enabled { Icon::Check } else { Icon::Snap };
@@ -2173,6 +2254,16 @@ impl ElectApp {
                                             }
                                             ui.end_row();
                                         });
+                                    if ui
+                                        .checkbox(
+                                            &mut new_page.show_characteristics,
+                                            "Tabella caratteristiche nel cartiglio (opzionale)",
+                                        )
+                                        .on_hover_text("Tabella per circuito con caratteristiche in italiano; clicca una cella sulla tavola per modificarla direttamente")
+                                        .changed()
+                                    {
+                                        page_changed = true;
+                                    }
                                     let (w, h) = new_page.dimensions_mm();
                                     ui.label(
                                         RichText::new(format!(
@@ -2380,6 +2471,84 @@ impl ElectApp {
                                             changed = true;
                                         }
                                     });
+                                    ui.add_space(4.0);
+                                    egui::CollapsingHeader::new("Caratteristiche circuito (cartiglio)")
+                                        .default_open(false)
+                                        .show(ui, |ui| {
+                                            egui::Grid::new("circuit_props_grid")
+                                                .num_columns(2)
+                                                .spacing([6.0, 3.0])
+                                                .show(ui, |ui| {
+                                                    for row in TABLE_ROWS.iter() {
+                                                        if row.field == CharField::Tag {
+                                                            continue;
+                                                        }
+                                                        if row.field == CharField::PdiCurva {
+                                                            let mut pdi = new_el
+                                                                .fields
+                                                                .iter()
+                                                                .find(|(k, _)| k.eq_ignore_ascii_case("P.d.I."))
+                                                                .map(|(_, v)| v.clone())
+                                                                .unwrap_or_default();
+                                                            let mut curva = new_el
+                                                                .fields
+                                                                .iter()
+                                                                .find(|(k, _)| k.eq_ignore_ascii_case("Curva"))
+                                                                .map(|(_, v)| v.clone())
+                                                                .unwrap_or_default();
+                                                            ui.label(RichText::new(row.field.label_it()).small());
+                                                            ui.horizontal(|ui| {
+                                                                if ui
+                                                                    .add(
+                                                                        egui::TextEdit::singleline(&mut pdi)
+                                                                            .hint_text("P.d.I. [kA]")
+                                                                            .desired_width(78.0),
+                                                                    )
+                                                                    .changed()
+                                                                {
+                                                                    set_field_value(&mut new_el.fields, "P.d.I.", &pdi);
+                                                                    changed = true;
+                                                                }
+                                                                ui.label("/");
+                                                                if ui
+                                                                    .add(
+                                                                        egui::TextEdit::singleline(&mut curva)
+                                                                            .hint_text("es. C")
+                                                                            .desired_width(78.0),
+                                                                    )
+                                                                    .changed()
+                                                                {
+                                                                    set_field_value(&mut new_el.fields, "Curva", &curva);
+                                                                    changed = true;
+                                                                }
+                                                            });
+                                                            ui.end_row();
+                                                            continue;
+                                                        }
+                                                        let key_opt = match row.field {
+                                                            CharField::Label => Some("Descrizione"),
+                                                            _ => row.field.field_key(),
+                                                        };
+                                                        let Some(key) = key_opt else { continue };
+                                                        let mut val = new_el
+                                                            .fields
+                                                            .iter()
+                                                            .find(|(k, _)| k.eq_ignore_ascii_case(key))
+                                                            .map(|(_, v)| v.clone())
+                                                            .unwrap_or_default();
+                                                        ui.label(RichText::new(row.field.label_it()).small());
+                                                        if ui
+                                                            .add(egui::TextEdit::singleline(&mut val).desired_width(170.0))
+                                                            .on_hover_text("Valore mostrato nella tabella caratteristiche del cartiglio; lascia vuoto per il valore automatico")
+                                                            .changed()
+                                                        {
+                                                            set_field_value(&mut new_el.fields, key, &val);
+                                                            changed = true;
+                                                        }
+                                                        ui.end_row();
+                                                    }
+                                                });
+                                        });
                                     let element_differs = new_el.tag != el.tag
                                         || new_el.label != el.label
                                         || new_el.notes != el.notes
@@ -2763,4 +2932,26 @@ pub fn role_color_public(role: electcraft_core::render::Role) -> Color32 {
 
 pub fn pin_world(page: &Page, el: &Element, pin: usize) -> Option<Pt> {
     element_pins_world(page, el).get(pin).copied()
+}
+
+
+/// Insert, update (case-insensitive key match) or remove a technical field.
+pub(crate) fn set_field_value(
+    fields: &mut std::collections::BTreeMap<String, String>,
+    key: &str,
+    value: &str,
+) {
+    let lower = key.to_lowercase();
+    let existing = fields
+        .keys()
+        .find(|k| k.to_lowercase() == lower)
+        .cloned();
+    let trimmed = value.trim();
+    if trimmed.is_empty() {
+        if let Some(k) = existing {
+            fields.remove(&k);
+        }
+    } else {
+        fields.insert(existing.unwrap_or_else(|| key.to_string()), trimmed.to_string());
+    }
 }

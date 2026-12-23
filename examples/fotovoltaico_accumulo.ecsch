@@ -19,6 +19,7 @@
         "landscape": true,
         "revision": "A",
         "description": "Stringa PV 4 kWp -> quadro DC/sezionatore -> inverter ibrido 6 kW -> accumulo LFP 10 kWh; lato AC: MTD tipo B, SPD tipo 2, SPI/DDI CEI 0-21, M2 produzione, M1 scambio, rete e quadro generale utenza.",
+        "show_characteristics": false,
         "elements": [
           {
             "id": 2,
@@ -579,6 +580,7 @@
         "landscape": true,
         "revision": "A",
         "description": "Inverter FV esistente + inverter batteria separato (AC coupled): due sorgenti in parallelo sul quadro utenza, contatori M2/M1 e protezioni dedicate.",
+        "show_characteristics": false,
         "elements": [
           {
             "id": 35,
@@ -1021,6 +1023,7 @@
         "landscape": true,
         "revision": "A",
         "description": "Campo FV 100 kWp con due stringhe da 50 kWp, quadro DC, inverter trifase 100 kW, MTD, SPI/DDI, M2/M1, trasformatore 0.4/20 kV 125 kVA e cabina MT.",
+        "show_characteristics": false,
         "elements": [
           {
             "id": 62,
@@ -1556,6 +1559,7 @@
         "landscape": true,
         "revision": "A",
         "description": "Legenda generata automaticamente dai simboli utilizzati nelle tavole del progetto",
+        "show_characteristics": false,
         "elements": [],
         "wires": [],
         "texts": []
@@ -1568,6 +1572,7 @@
         "landscape": true,
         "revision": "A",
         "description": "Distinta componenti generata automaticamente dalle tavole del progetto",
+        "show_characteristics": false,
         "elements": [],
         "wires": [],
         "texts": []

@@ -169,6 +169,9 @@ pub struct Page {
     pub landscape: bool,
     pub revision: String,
     pub description: String,
+    /// Optional characteristic table (circuit schedule) drawn in the title
+    /// block area of this sheet.
+    pub show_characteristics: bool,
     pub elements: Vec<Element>,
     pub wires: Vec<Wire>,
     pub texts: Vec<TextNote>,
@@ -184,6 +187,7 @@ impl Default for Page {
             landscape: true,
             revision: "A".to_string(),
             description: String::new(),
+            show_characteristics: false,
             elements: Vec::new(),
             wires: Vec::new(),
             texts: Vec::new(),
@@ -205,6 +209,7 @@ impl Page {
             landscape: true,
             revision: "A".to_string(),
             description: String::new(),
+            show_characteristics: false,
             elements: Vec::new(),
             wires: Vec::new(),
             texts: Vec::new(),

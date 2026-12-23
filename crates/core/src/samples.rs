@@ -112,6 +112,20 @@ fn txt(p: &mut Project, pi: usize, x: f32, y: f32, text: &str, size: f32, bold: 
     .unwrap_or(0)
 }
 
+fn set_fields(p: &mut Project, pi: usize, tag: &str, fields: &[(&str, &str)]) {
+    if let Some(page) = p.page_mut(pi) {
+        if let Some(el) = page.elements.iter_mut().find(|e| e.tag == tag) {
+            for (k, v) in fields {
+                if v.trim().is_empty() {
+                    el.fields.remove(*k);
+                } else {
+                    el.fields.insert((*k).to_string(), (*v).to_string());
+                }
+            }
+        }
+    }
+}
+
 fn legend_page(p: &mut Project, title: &str, paper: PaperSize) {
     let idx = p.add_page(title, PageKind::Legenda);
     let page = p.page_mut(idx).unwrap();
@@ -885,22 +899,23 @@ fn progetto_universita() -> Project {
     {
         let page = p.page_mut(pi).unwrap();
         page.paper = PaperSize::A2;
-        page.description = "Distribuzione BT 400/230 V da partenza fornitura: contatore ente, QG0, sbarra, partenze illuminazione/FM/UTA/ascensore/presa/UPS, sgancio di emergenza, SPD, terra, gruppo elettrogeno con interblocco meccanico e misure.".to_string();
+        page.show_characteristics = true;
+        page.description = "Distribuzione BT 400/230 V da partenza fornitura: contatore ente, QG0, sbarra, partenze illuminazione/FM/UTA/ascensore/presa/UPS, sgancio di emergenza, SPD, terra, gruppo elettrogeno con interblocco meccanico, misure e tabella caratteristiche per circuito nel cartiglio.".to_string();
     }
     let p0 = add(&mut p, pi, "partenza_fornitura", "P0", "Partenza fornitura distributore", 75.0, 35.0);
-    let m0 = add(&mut p, pi, "contatore_ente", "M0", "Contatore ente distributore", 75.0, 80.0);
-    let qg0 = add(&mut p, pi, "mccb_4p", "QG0", "MCCB 4P 320 A · 36 kA", 75.0, 125.0);
-    let sb = add_scaled(&mut p, pi, "sbarra_bt", "SB1", "", 300.0, 190.0, 9.0, 1.0);
+    let m0 = add(&mut p, pi, "contatore_ente", "M0", "Contatore ente distributore", 75.0, 75.0);
+    let qg0 = add(&mut p, pi, "mccb_4p", "QG0", "MCCB 4P 320 A · 36 kA", 75.0, 110.0);
+    let sb = add_scaled(&mut p, pi, "sbarra_bt", "SB1", "", 300.0, 160.0, 9.0, 1.0);
     wire(&mut p, pi, ep_pin(p0, 1), ep_pin(m0, 0), WireKind::Ac, 3, "", "Fornitura", vec![]);
     wire(&mut p, pi, ep_pin(m0, 1), ep_pin(qg0, 0), WireKind::Ac, 4, "4x185", "", vec![]);
     wire(&mut p, pi, ep_pin(qg0, 1), ep_pin(sb, 2), WireKind::Ac, 4, "", "QG0", vec![]);
 
-    let spd = add(&mut p, pi, "spd_tipo12", "F0", "SPD T1+2 · 25 kA", 35.0, 240.0);
-    let pe1 = add(&mut p, pi, "barra_terra", "PE1", "Barra equipotenziale", 35.0, 290.0);
-    let pe2 = add(&mut p, pi, "dispersore_terra", "PE2", "Dispersore di terra", 35.0, 330.0);
+    let spd = add(&mut p, pi, "spd_tipo12", "F0", "SPD T1+2 · 25 kA", 35.0, 200.0);
+    let pe1 = add(&mut p, pi, "barra_terra", "PE1", "Barra equipotenziale", 35.0, 230.0);
+    let pe2 = add(&mut p, pi, "dispersore_terra", "PE2", "Dispersore di terra", 35.0, 260.0);
     wire(
         &mut p, pi, ep_pin(sb, 0), ep_pin(spd, 0), WireKind::Pe, 1, "", "",
-        vec![[30.0, 224.0]],
+        vec![[30.0, 185.0]],
     );
     wire(&mut p, pi, ep_pin(spd, 1), ep_pin(pe1, 0), WireKind::Pe, 1, "", "", vec![]);
     wire(&mut p, pi, ep_pin(pe1, 1), ep_pin(pe2, 0), WireKind::Pe, 1, "", "", vec![]);
@@ -914,60 +929,145 @@ fn progetto_universita() -> Project {
     txt(&mut p, pi, 410.0, 28.0, "Misure di quadro: V, A, Hz, multimetro", 2.2, true);
 
     // Partenze dai tap 1..8 (x = 120, 165, 210, 255, 300, 345, 390, 435)
-    let q1 = add(&mut p, pi, "mtd_2p", "Q1", "C16 2P 30mA tipo A", 120.0, 245.0);
-    let ql1 = add(&mut p, pi, "quadro_elettrico", "QL1", "Quadro illuminazione", 120.0, 310.0);
+    let q1 = add(&mut p, pi, "mtd_2p", "Q1", "C16 2P 30mA tipo A", 120.0, 205.0);
+    let ql1 = add(&mut p, pi, "quadro_elettrico", "QL1", "Quadro illuminazione", 120.0, 250.0);
     wire(&mut p, pi, ep_pin(sb, 3), ep_pin(q1, 0), WireKind::Ac, 3, "", "", vec![]);
     wire(&mut p, pi, ep_pin(q1, 1), ep_pin(ql1, 0), WireKind::Ac, 3, "3G6", "Illuminazione", vec![]);
 
-    let q2 = add(&mut p, pi, "mtd_2p", "Q2", "C16 2P 30mA tipo A", 165.0, 245.0);
-    let qp1 = add(&mut p, pi, "quadro_elettrico", "QP1", "Quadro FM e prese", 165.0, 310.0);
+    let q2 = add(&mut p, pi, "mtd_2p", "Q2", "C16 2P 30mA tipo A", 165.0, 205.0);
+    let qp1 = add(&mut p, pi, "quadro_elettrico", "QP1", "Quadro FM e prese", 165.0, 250.0);
     wire(&mut p, pi, ep_pin(sb, 4), ep_pin(q2, 0), WireKind::Ac, 3, "", "", vec![]);
     wire(&mut p, pi, ep_pin(q2, 1), ep_pin(qp1, 0), WireKind::Ac, 3, "3G4", "FM e prese", vec![]);
 
-    let q3 = add(&mut p, pi, "mccb_3p", "Q3", "MCCB 3P 100 A · 25 kA", 210.0, 245.0);
-    let quta = add(&mut p, pi, "quadro_elettrico", "QUTA", "Quadro UTA e fan coil", 210.0, 310.0);
+    let q3 = add(&mut p, pi, "mccb_3p", "Q3", "MCCB 3P 100 A · 25 kA", 210.0, 205.0);
+    let quta = add(&mut p, pi, "quadro_elettrico", "QUTA", "Quadro UTA e fan coil", 210.0, 250.0);
     wire(&mut p, pi, ep_pin(sb, 5), ep_pin(q3, 0), WireKind::Ac, 3, "", "", vec![]);
     wire(&mut p, pi, ep_pin(q3, 1), ep_pin(quta, 0), WireKind::Ac, 3, "3x35", "UTA", vec![]);
 
-    let q4 = add(&mut p, pi, "mccb_3p", "Q4", "MCCB 3P 63 A · 25 kA", 255.0, 245.0);
-    let mot = add(&mut p, pi, "motore_trifase", "M1", "Ascensore 15 kW · 400 V", 255.0, 310.0);
+    let q4 = add(&mut p, pi, "mccb_3p", "Q4", "MCCB 3P 63 A · 25 kA", 255.0, 205.0);
+    let mot = add(&mut p, pi, "motore_trifase", "M1", "Ascensore 15 kW · 400 V", 255.0, 250.0);
     wire(&mut p, pi, ep_pin(sb, 6), ep_pin(q4, 0), WireKind::Ac, 3, "", "", vec![]);
     wire(&mut p, pi, ep_pin(q4, 1), ep_pin(mot, 0), WireKind::Ac, 3, "3x16", "Ascensore", vec![]);
 
-    let q5 = add(&mut p, pi, "mtd_4p", "Q5", "MTD 4P 63 A 300 mA tipo A", 300.0, 245.0);
-    let presa = add(&mut p, pi, "presa_interbloccata", "P1", "Presa interbloccata 3P+N+T 63 A", 300.0, 310.0);
+    let q5 = add(&mut p, pi, "mtd_4p", "Q5", "MTD 4P 63 A 300 mA tipo A", 300.0, 205.0);
+    let presa = add(&mut p, pi, "presa_interbloccata", "P1", "Presa interbloccata 3P+N+T 63 A", 300.0, 250.0);
     wire(&mut p, pi, ep_pin(sb, 7), ep_pin(q5, 0), WireKind::Ac, 3, "", "", vec![]);
     wire(&mut p, pi, ep_pin(q5, 1), ep_pin(presa, 0), WireKind::Ac, 3, "5G16", "Presa P1", vec![]);
 
-    let q6 = add(&mut p, pi, "mccb_3p", "Q6", "MCCB 3P 125 A · 25 kA", 345.0, 245.0);
-    let ups = add(&mut p, pi, "ups", "UPS1", "UPS ausiliari 20 kVA", 345.0, 310.0);
+    let q6 = add(&mut p, pi, "mccb_3p", "Q6", "MCCB 3P 125 A · 25 kA", 345.0, 205.0);
+    let ups = add(&mut p, pi, "ups", "UPS1", "UPS ausiliari 20 kVA", 345.0, 250.0);
     wire(&mut p, pi, ep_pin(sb, 8), ep_pin(q6, 0), WireKind::Ac, 3, "", "", vec![]);
     wire(&mut p, pi, ep_pin(q6, 1), ep_pin(ups, 0), WireKind::Ac, 3, "3x25", "UPS ausiliari", vec![]);
 
-    let f1 = add(&mut p, pi, "fusibile_1p", "F1", "Fusibile 4 A · sgancio", 390.0, 240.0);
-    let y1 = add(&mut p, pi, "bobina_sgancio", "Y1", "Sgancio di emergenza", 390.0, 305.0);
-    let sb1 = add(&mut p, pi, "pulsante_emergenza", "SB1", "Pulsante fungo NC", 430.0, 305.0);
+    let f1 = add(&mut p, pi, "fusibile_1p", "F1", "Fusibile 4 A · sgancio", 390.0, 200.0);
+    let y1 = add(&mut p, pi, "bobina_sgancio", "Y1", "Sgancio di emergenza", 390.0, 245.0);
+    let sb1 = add(&mut p, pi, "pulsante_emergenza", "SB1", "Pulsante fungo NC", 430.0, 245.0);
     wire(&mut p, pi, ep_pin(sb, 9), ep_pin(f1, 0), WireKind::Ac, 1, "", "Sgancio", vec![]);
     wire(&mut p, pi, ep_pin(f1, 1), ep_pin(y1, 0), WireKind::Ac, 1, "", "", vec![]);
-    wire(&mut p, pi, ep_pin(sb1, 1), ep_pin(y1, 0), WireKind::Ac, 1, "", "", vec![[430.0, 290.0], [390.0, 290.0]]);
+    wire(&mut p, pi, ep_pin(sb1, 1), ep_pin(y1, 0), WireKind::Ac, 1, "", "", vec![[430.0, 235.0], [390.0, 235.0]]);
 
     // Gruppo elettrogeno con interblocco meccanico
-    let inter = add(&mut p, pi, "interblocco_meccanico", "Q7", "Interblocco meccanico rete/GE", 480.0, 260.0);
-    let ge = add(&mut p, pi, "gruppo_elettrogeno", "GE1", "Gruppo elettrogeno 250 kVA", 480.0, 325.0);
-    let chiave = add(&mut p, pi, "chiave", "S1", "Chiave rete/GE", 540.0, 260.0);
+    let inter = add(&mut p, pi, "interblocco_meccanico", "Q7", "Interblocco meccanico rete/GE", 480.0, 210.0);
+    let ge = add(&mut p, pi, "gruppo_elettrogeno", "GE1", "Gruppo elettrogeno 250 kVA", 480.0, 250.0);
+    let chiave = add(&mut p, pi, "chiave", "S1", "Chiave rete/GE", 540.0, 210.0);
     wire(
         &mut p, pi, ep_pin(sb, 11), ep_pin(inter, 0), WireKind::Ac, 3, "", "Rete/GE",
-        vec![[480.0, 215.0], [471.2, 215.0]],
+        vec![[480.0, 185.0], [471.2, 185.0]],
     );
     wire(
         &mut p, pi, ep_pin(inter, 2), ep_pin(ge, 0), WireKind::Ac, 3, "", "",
-        vec![[471.2, 290.0], [480.0, 290.0]],
+        vec![[471.2, 230.0], [480.0, 230.0]],
     );
     let _ = chiave;
 
-    txt(&mut p, pi, 18.0, 350.0, "Note di progetto (esempio didattico)", 2.6, true);
-    txt(&mut p, pi, 18.0, 355.5, "Quadro generale QG 400/230 V: misure, SPD tipo 1+2, sgancio di emergenza, interblocco meccanico rete/gruppo elettrogeno.", 2.0, false);
-    txt(&mut p, pi, 18.0, 360.0, "Verificare coordinamento protezioni, Icc presunta (es. 6 kA ai morsetti BT), sezioni e caduta di tensione secondo CEI 64-8.", 2.0, false);
+    // Technical fields for the optional characteristic table (Italian
+    // captions and per-circuit values, like the university single-line
+    // diagrams).
+    set_fields(&mut p, pi, "QG0", &[
+        ("Descrizione", "GENERALE DI QUADRO"),
+        ("Potenza", "136"), ("Ib", "222"), ("CosFi", "0,9"), ("Coeff. contemporaneità", "80"),
+        ("Schema funzionale", "QD"), ("Marca", "BTicino"), ("Modello", "T744F320"),
+        ("Esecuzione", "Esecuzione Fissa"), ("Tipologia", "MagnetoTermico"),
+        ("In", "320/256/320"), ("Im", "3200/1600/3200"), ("P.d.I.", "36"), ("Curva", "N.C."),
+        ("Id / Classe", "---"), ("Polarità", "Quadripolare"), ("Caduta di tensione", "0,01"),
+        ("Voltmetro/Amperometro", "V1 · A1"), ("Cavo", "---"), ("Lunghezza", "---"),
+        ("Posa", "---"), ("K correttivi", "---"), ("Sezione", "---"), ("Portata (Iz)", "---"),
+    ]);
+    set_fields(&mut p, pi, "F0", &[
+        ("Descrizione", "SCARICATORE"),
+        ("Potenza", "0"), ("Ib", "0"), ("CosFi", "---"), ("Coeff. contemporaneità", "100"),
+        ("Marca", "DEHN"), ("Modello", "Classe II - DG M TNS CI 275 Up 1.5 kV"),
+        ("Esecuzione", "Esecuzione Fissa"), ("Tipologia", "Limitatore SPD"),
+        ("In", "---"), ("Im", "---"), ("P.d.I.", "25"), ("Curva", "---"),
+        ("Id / Classe", "---"), ("Polarità", "Quadripolare"), ("Caduta di tensione", "0,01"),
+        ("Cavo", "---"), ("Lunghezza", "---"), ("Posa", "---"), ("K correttivi", "---"),
+        ("Sezione", "---"), ("Portata (Iz)", "---"),
+    ]);
+    set_fields(&mut p, pi, "Q1", &[
+        ("Descrizione", "ALIMENTAZIONE QUADRO ILLUMINAZIONE"),
+        ("Potenza", "3"), ("Ib", "14,5"), ("CosFi", "0,9"), ("Coeff. contemporaneità", "100"),
+        ("Marca", "BTicino"), ("Modello", "Btdin 2P C16 30mA A"), ("Esecuzione", "Esecuzione Fissa"),
+        ("Tipologia", "MagnetoTermicoDiff."), ("In", "---/---/16"), ("Im", "---/---/160"),
+        ("P.d.I.", "6"), ("Curva", "C"), ("Id / Classe", "0,03 - Cl. A"), ("Polarità", "Monofase"),
+        ("Caduta di tensione", "0,63"), ("Cavo", "FG16OM16"), ("Lunghezza", "20"),
+        ("Posa", "143/3M13_/30/0,8"), ("K correttivi", "0,800"), ("Sezione", "3G2,5"), ("Portata (Iz)", "24"),
+    ]);
+    set_fields(&mut p, pi, "Q2", &[
+        ("Descrizione", "FM E PRESE"),
+        ("Potenza", "3"), ("Ib", "14,5"), ("CosFi", "0,9"), ("Coeff. contemporaneità", "100"),
+        ("Marca", "BTicino"), ("Modello", "Btdin 2P C16 30mA A"), ("Esecuzione", "Esecuzione Fissa"),
+        ("Tipologia", "MagnetoTermicoDiff."), ("In", "---/---/16"), ("Im", "---/---/160"),
+        ("P.d.I.", "6"), ("Curva", "C"), ("Id / Classe", "0,03 - Cl. A"), ("Polarità", "Monofase"),
+        ("Caduta di tensione", "0,71"), ("Cavo", "FG16OM16"), ("Lunghezza", "23"),
+        ("Posa", "143/3M13_/30/0,8"), ("K correttivi", "0,800"), ("Sezione", "3G2,5"), ("Portata (Iz)", "24"),
+    ]);
+    set_fields(&mut p, pi, "Q3", &[
+        ("Descrizione", "QUADRO UTA E FAN COIL"),
+        ("Potenza", "32"), ("Ib", "53"), ("CosFi", "0,9"), ("Coeff. contemporaneità", "100"),
+        ("Marca", "BTicino"), ("Modello", "T714E100"), ("Esecuzione", "Esecuzione Fissa"),
+        ("Tipologia", "MagnetoTermico"), ("In", "100/---/100"), ("Im", "1000/---/1000"),
+        ("P.d.I.", "25"), ("Curva", "N.C."), ("Id / Classe", "---"), ("Polarità", "Trifase"),
+        ("Caduta di tensione", "0,80"), ("Cavo", "FG16OM16"), ("Lunghezza", "26"),
+        ("Posa", "143/3M13_/30/0,8"), ("K correttivi", "0,800"), ("Sezione", "3x35"), ("Portata (Iz)", "80"),
+    ]);
+    set_fields(&mut p, pi, "Q4", &[
+        ("Descrizione", "ASCENSORE"),
+        ("Potenza", "15"), ("Ib", "28"), ("CosFi", "0,85"), ("Coeff. contemporaneità", "100"),
+        ("Marca", "BTicino"), ("Modello", "T714E63"), ("Esecuzione", "Esecuzione Fissa"),
+        ("Tipologia", "MagnetoTermico"), ("In", "63/---/63"), ("Im", "630/---/630"),
+        ("P.d.I.", "25"), ("Curva", "N.C."), ("Id / Classe", "---"), ("Polarità", "Trifase"),
+        ("Caduta di tensione", "0,85"), ("Cavo", "FG16OM16"), ("Lunghezza", "29"),
+        ("Posa", "143/3M13_/30/0,8"), ("K correttivi", "0,800"), ("Sezione", "3x16"), ("Portata (Iz)", "80"),
+    ]);
+    set_fields(&mut p, pi, "Q5", &[
+        ("Descrizione", "PRESA INTERBLOCCATA"),
+        ("Potenza", "20"), ("Ib", "32"), ("CosFi", "0,9"), ("Coeff. contemporaneità", "100"),
+        ("Marca", "BTicino"), ("Modello", "Btdin 4P 63A 300mA A"), ("Esecuzione", "Esecuzione Fissa"),
+        ("Tipologia", "MagnetoTermicoDiff."), ("In", "---/---/63"), ("Im", "---/---/630"),
+        ("P.d.I.", "6"), ("Curva", "C"), ("Id / Classe", "0,3 - Cl. A"), ("Polarità", "Quadripolare"),
+        ("Caduta di tensione", "1,08"), ("Cavo", "FG16OM16"), ("Lunghezza", "35"),
+        ("Posa", "143/3M13_/30/1"), ("K correttivi", "0,800"), ("Sezione", "5G16"), ("Portata (Iz)", "80"),
+    ]);
+    set_fields(&mut p, pi, "Q6", &[
+        ("Descrizione", "UPS AUSILIARI"),
+        ("Potenza", "20"), ("Ib", "32"), ("CosFi", "0,9"), ("Coeff. contemporaneità", "100"),
+        ("Marca", "BTicino"), ("Modello", "T714E125"), ("Esecuzione", "Esecuzione Fissa"),
+        ("Tipologia", "MagnetoTermico"), ("In", "125/---/125"), ("Im", "1250/---/1250"),
+        ("P.d.I.", "25"), ("Curva", "N.C."), ("Id / Classe", "---"), ("Polarità", "Trifase"),
+        ("Caduta di tensione", "1,12"), ("Cavo", "FG16OM16"), ("Lunghezza", "40"),
+        ("Posa", "143/3M13_/30/1"), ("K correttivi", "0,800"), ("Sezione", "3x25"), ("Portata (Iz)", "80"),
+    ]);
+    set_fields(&mut p, pi, "F1", &[
+        ("Descrizione", "SGANCIO DI EMERGENZA"),
+        ("Potenza", "0"), ("Ib", "0"), ("CosFi", "---"), ("Coeff. contemporaneità", "100"),
+        ("Marca", "BTicino"), ("Modello", "Fusibile 4 A gG 10x38"), ("Esecuzione", "Esecuzione Fissa"),
+        ("Tipologia", "Fusibile"), ("In", "---/---/4"), ("Im", "---"), ("P.d.I.", "50"),
+        ("Curva", "gG"), ("Id / Classe", "---"), ("Polarità", "Monofase"),
+        ("Caduta di tensione", "0,02"), ("Cavo", "---"), ("Lunghezza", "---"),
+        ("Posa", "---"), ("K correttivi", "---"), ("Sezione", "---"), ("Portata (Iz)", "---"),
+    ]);
+
+    txt(&mut p, pi, 18.0, 275.5, "Note: QG 400/230 V · SPD T1+2 · sgancio di emergenza · interblocco rete/GE · verificare Icc, sezioni e caduta di tensione (CEI 64-8).", 1.9, false);
 
     // ---- Pagina 2: quadro illuminazione KNX/DALI (A3) ----
     let pi = p.add_page("Unifilare illuminazione KNX/DALI", PageKind::Unifilare);

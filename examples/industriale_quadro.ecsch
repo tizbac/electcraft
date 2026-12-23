@@ -19,6 +19,7 @@
         "landscape": true,
         "revision": "A",
         "description": "Cabina MT 20 kV / BT 400 V con trasformatore 630 kVA uk 6%, ACB 2000 A, sbarra principale e 10 partenze. Esempio didattico (CEI 0-16, CEI 64-8).",
+        "show_characteristics": false,
         "elements": [
           {
             "id": 2,
@@ -1178,6 +1179,7 @@
         "landscape": true,
         "revision": "A",
         "description": "Circuito di potenza trifase (L1-L2-L3) e circuito di comando 230 V con arresto, marcia, autoritenuta e consenso termico.",
+        "show_characteristics": false,
         "elements": [
           {
             "id": 74,
@@ -1932,6 +1934,7 @@
         "landscape": true,
         "revision": "A",
         "description": "Potenza con due contattori KM201/KM202 (scambio fasi L1-L3) e comando con interblocco elettrico reciproco.",
+        "show_characteristics": false,
         "elements": [
           {
             "id": 116,
@@ -2952,6 +2955,7 @@
         "landscape": true,
         "revision": "A",
         "description": "Alimentazione 24 V DC, PLC, HMI, modulo I/O remoto e strumentazione di campo su bus.",
+        "show_characteristics": false,
         "elements": [
           {
             "id": 165,
@@ -3412,6 +3416,7 @@
         "landscape": true,
         "revision": "A",
         "description": "Legenda generata automaticamente dai simboli utilizzati nelle tavole del progetto",
+        "show_characteristics": false,
         "elements": [],
         "wires": [],
         "texts": []
@@ -3424,6 +3429,7 @@
         "landscape": true,
         "revision": "A",
         "description": "Distinta componenti generata automaticamente dalle tavole del progetto",
+        "show_characteristics": false,
         "elements": [],
         "wires": [],
         "texts": []

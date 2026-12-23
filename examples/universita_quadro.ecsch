@@ -18,7 +18,8 @@
         "paper": "a2",
         "landscape": true,
         "revision": "A",
-        "description": "Distribuzione BT 400/230 V da partenza fornitura: contatore ente, QG0, sbarra, partenze illuminazione/FM/UTA/ascensore/presa/UPS, sgancio di emergenza, SPD, terra, gruppo elettrogeno con interblocco meccanico e misure.",
+        "description": "Distribuzione BT 400/230 V da partenza fornitura: contatore ente, QG0, sbarra, partenze illuminazione/FM/UTA/ascensore/presa/UPS, sgancio di emergenza, SPD, terra, gruppo elettrogeno con interblocco meccanico, misure e tabella caratteristiche per circuito nel cartiglio.",
+        "show_characteristics": true,
         "elements": [
           {
             "id": 2,
@@ -38,7 +39,7 @@
             "id": 3,
             "symbol": "contatore_ente",
             "x": 75.0,
-            "y": 80.0,
+            "y": 75.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -52,7 +53,7 @@
             "id": 4,
             "symbol": "mccb_4p",
             "x": 75.0,
-            "y": 125.0,
+            "y": 110.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -60,13 +61,38 @@
             "label": "MCCB 4P 320 A · 36 kA",
             "notes": "",
             "label_offset": null,
-            "fields": {}
+            "fields": {
+              "Caduta di tensione": "0,01",
+              "Cavo": "---",
+              "Coeff. contemporaneità": "80",
+              "CosFi": "0,9",
+              "Curva": "N.C.",
+              "Descrizione": "GENERALE DI QUADRO",
+              "Esecuzione": "Esecuzione Fissa",
+              "Ib": "222",
+              "Id / Classe": "---",
+              "Im": "3200/1600/3200",
+              "In": "320/256/320",
+              "K correttivi": "---",
+              "Lunghezza": "---",
+              "Marca": "BTicino",
+              "Modello": "T744F320",
+              "P.d.I.": "36",
+              "Polarità": "Quadripolare",
+              "Portata (Iz)": "---",
+              "Posa": "---",
+              "Potenza": "136",
+              "Schema funzionale": "QD",
+              "Sezione": "---",
+              "Tipologia": "MagnetoTermico",
+              "Voltmetro/Amperometro": "V1 · A1"
+            }
           },
           {
             "id": 5,
             "symbol": "sbarra_bt",
             "x": 300.0,
-            "y": 190.0,
+            "y": 160.0,
             "rotation": 0.0,
             "scale_x": 9.0,
             "scale_y": 1.0,
@@ -80,7 +106,7 @@
             "id": 9,
             "symbol": "spd_tipo12",
             "x": 35.0,
-            "y": 240.0,
+            "y": 200.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -88,13 +114,36 @@
             "label": "SPD T1+2 · 25 kA",
             "notes": "",
             "label_offset": null,
-            "fields": {}
+            "fields": {
+              "Caduta di tensione": "0,01",
+              "Cavo": "---",
+              "Coeff. contemporaneità": "100",
+              "CosFi": "---",
+              "Curva": "---",
+              "Descrizione": "SCARICATORE",
+              "Esecuzione": "Esecuzione Fissa",
+              "Ib": "0",
+              "Id / Classe": "---",
+              "Im": "---",
+              "In": "---",
+              "K correttivi": "---",
+              "Lunghezza": "---",
+              "Marca": "DEHN",
+              "Modello": "Classe II - DG M TNS CI 275 Up 1.5 kV",
+              "P.d.I.": "25",
+              "Polarità": "Quadripolare",
+              "Portata (Iz)": "---",
+              "Posa": "---",
+              "Potenza": "0",
+              "Sezione": "---",
+              "Tipologia": "Limitatore SPD"
+            }
           },
           {
             "id": 10,
             "symbol": "barra_terra",
             "x": 35.0,
-            "y": 290.0,
+            "y": 230.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -108,7 +157,7 @@
             "id": 11,
             "symbol": "dispersore_terra",
             "x": 35.0,
-            "y": 330.0,
+            "y": 260.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -178,7 +227,7 @@
             "id": 20,
             "symbol": "mtd_2p",
             "x": 120.0,
-            "y": 245.0,
+            "y": 205.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -186,13 +235,36 @@
             "label": "C16 2P 30mA tipo A",
             "notes": "",
             "label_offset": null,
-            "fields": {}
+            "fields": {
+              "Caduta di tensione": "0,63",
+              "Cavo": "FG16OM16",
+              "Coeff. contemporaneità": "100",
+              "CosFi": "0,9",
+              "Curva": "C",
+              "Descrizione": "ALIMENTAZIONE QUADRO ILLUMINAZIONE",
+              "Esecuzione": "Esecuzione Fissa",
+              "Ib": "14,5",
+              "Id / Classe": "0,03 - Cl. A",
+              "Im": "---/---/160",
+              "In": "---/---/16",
+              "K correttivi": "0,800",
+              "Lunghezza": "20",
+              "Marca": "BTicino",
+              "Modello": "Btdin 2P C16 30mA A",
+              "P.d.I.": "6",
+              "Polarità": "Monofase",
+              "Portata (Iz)": "24",
+              "Posa": "143/3M13_/30/0,8",
+              "Potenza": "3",
+              "Sezione": "3G2,5",
+              "Tipologia": "MagnetoTermicoDiff."
+            }
           },
           {
             "id": 21,
             "symbol": "quadro_elettrico",
             "x": 120.0,
-            "y": 310.0,
+            "y": 250.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -206,7 +278,7 @@
             "id": 24,
             "symbol": "mtd_2p",
             "x": 165.0,
-            "y": 245.0,
+            "y": 205.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -214,13 +286,36 @@
             "label": "C16 2P 30mA tipo A",
             "notes": "",
             "label_offset": null,
-            "fields": {}
+            "fields": {
+              "Caduta di tensione": "0,71",
+              "Cavo": "FG16OM16",
+              "Coeff. contemporaneità": "100",
+              "CosFi": "0,9",
+              "Curva": "C",
+              "Descrizione": "FM E PRESE",
+              "Esecuzione": "Esecuzione Fissa",
+              "Ib": "14,5",
+              "Id / Classe": "0,03 - Cl. A",
+              "Im": "---/---/160",
+              "In": "---/---/16",
+              "K correttivi": "0,800",
+              "Lunghezza": "23",
+              "Marca": "BTicino",
+              "Modello": "Btdin 2P C16 30mA A",
+              "P.d.I.": "6",
+              "Polarità": "Monofase",
+              "Portata (Iz)": "24",
+              "Posa": "143/3M13_/30/0,8",
+              "Potenza": "3",
+              "Sezione": "3G2,5",
+              "Tipologia": "MagnetoTermicoDiff."
+            }
           },
           {
             "id": 25,
             "symbol": "quadro_elettrico",
             "x": 165.0,
-            "y": 310.0,
+            "y": 250.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -234,7 +329,7 @@
             "id": 28,
             "symbol": "mccb_3p",
             "x": 210.0,
-            "y": 245.0,
+            "y": 205.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -242,13 +337,36 @@
             "label": "MCCB 3P 100 A · 25 kA",
             "notes": "",
             "label_offset": null,
-            "fields": {}
+            "fields": {
+              "Caduta di tensione": "0,80",
+              "Cavo": "FG16OM16",
+              "Coeff. contemporaneità": "100",
+              "CosFi": "0,9",
+              "Curva": "N.C.",
+              "Descrizione": "QUADRO UTA E FAN COIL",
+              "Esecuzione": "Esecuzione Fissa",
+              "Ib": "53",
+              "Id / Classe": "---",
+              "Im": "1000/---/1000",
+              "In": "100/---/100",
+              "K correttivi": "0,800",
+              "Lunghezza": "26",
+              "Marca": "BTicino",
+              "Modello": "T714E100",
+              "P.d.I.": "25",
+              "Polarità": "Trifase",
+              "Portata (Iz)": "80",
+              "Posa": "143/3M13_/30/0,8",
+              "Potenza": "32",
+              "Sezione": "3x35",
+              "Tipologia": "MagnetoTermico"
+            }
           },
           {
             "id": 29,
             "symbol": "quadro_elettrico",
             "x": 210.0,
-            "y": 310.0,
+            "y": 250.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -262,7 +380,7 @@
             "id": 32,
             "symbol": "mccb_3p",
             "x": 255.0,
-            "y": 245.0,
+            "y": 205.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -270,13 +388,36 @@
             "label": "MCCB 3P 63 A · 25 kA",
             "notes": "",
             "label_offset": null,
-            "fields": {}
+            "fields": {
+              "Caduta di tensione": "0,85",
+              "Cavo": "FG16OM16",
+              "Coeff. contemporaneità": "100",
+              "CosFi": "0,85",
+              "Curva": "N.C.",
+              "Descrizione": "ASCENSORE",
+              "Esecuzione": "Esecuzione Fissa",
+              "Ib": "28",
+              "Id / Classe": "---",
+              "Im": "630/---/630",
+              "In": "63/---/63",
+              "K correttivi": "0,800",
+              "Lunghezza": "29",
+              "Marca": "BTicino",
+              "Modello": "T714E63",
+              "P.d.I.": "25",
+              "Polarità": "Trifase",
+              "Portata (Iz)": "80",
+              "Posa": "143/3M13_/30/0,8",
+              "Potenza": "15",
+              "Sezione": "3x16",
+              "Tipologia": "MagnetoTermico"
+            }
           },
           {
             "id": 33,
             "symbol": "motore_trifase",
             "x": 255.0,
-            "y": 310.0,
+            "y": 250.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -290,7 +431,7 @@
             "id": 36,
             "symbol": "mtd_4p",
             "x": 300.0,
-            "y": 245.0,
+            "y": 205.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -298,13 +439,36 @@
             "label": "MTD 4P 63 A 300 mA tipo A",
             "notes": "",
             "label_offset": null,
-            "fields": {}
+            "fields": {
+              "Caduta di tensione": "1,08",
+              "Cavo": "FG16OM16",
+              "Coeff. contemporaneità": "100",
+              "CosFi": "0,9",
+              "Curva": "C",
+              "Descrizione": "PRESA INTERBLOCCATA",
+              "Esecuzione": "Esecuzione Fissa",
+              "Ib": "32",
+              "Id / Classe": "0,3 - Cl. A",
+              "Im": "---/---/630",
+              "In": "---/---/63",
+              "K correttivi": "0,800",
+              "Lunghezza": "35",
+              "Marca": "BTicino",
+              "Modello": "Btdin 4P 63A 300mA A",
+              "P.d.I.": "6",
+              "Polarità": "Quadripolare",
+              "Portata (Iz)": "80",
+              "Posa": "143/3M13_/30/1",
+              "Potenza": "20",
+              "Sezione": "5G16",
+              "Tipologia": "MagnetoTermicoDiff."
+            }
           },
           {
             "id": 37,
             "symbol": "presa_interbloccata",
             "x": 300.0,
-            "y": 310.0,
+            "y": 250.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -318,7 +482,7 @@
             "id": 40,
             "symbol": "mccb_3p",
             "x": 345.0,
-            "y": 245.0,
+            "y": 205.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -326,13 +490,36 @@
             "label": "MCCB 3P 125 A · 25 kA",
             "notes": "",
             "label_offset": null,
-            "fields": {}
+            "fields": {
+              "Caduta di tensione": "1,12",
+              "Cavo": "FG16OM16",
+              "Coeff. contemporaneità": "100",
+              "CosFi": "0,9",
+              "Curva": "N.C.",
+              "Descrizione": "UPS AUSILIARI",
+              "Esecuzione": "Esecuzione Fissa",
+              "Ib": "32",
+              "Id / Classe": "---",
+              "Im": "1250/---/1250",
+              "In": "125/---/125",
+              "K correttivi": "0,800",
+              "Lunghezza": "40",
+              "Marca": "BTicino",
+              "Modello": "T714E125",
+              "P.d.I.": "25",
+              "Polarità": "Trifase",
+              "Portata (Iz)": "80",
+              "Posa": "143/3M13_/30/1",
+              "Potenza": "20",
+              "Sezione": "3x25",
+              "Tipologia": "MagnetoTermico"
+            }
           },
           {
             "id": 41,
             "symbol": "ups",
             "x": 345.0,
-            "y": 310.0,
+            "y": 250.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -346,7 +533,7 @@
             "id": 44,
             "symbol": "fusibile_1p",
             "x": 390.0,
-            "y": 240.0,
+            "y": 200.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -354,13 +541,36 @@
             "label": "Fusibile 4 A · sgancio",
             "notes": "",
             "label_offset": null,
-            "fields": {}
+            "fields": {
+              "Caduta di tensione": "0,02",
+              "Cavo": "---",
+              "Coeff. contemporaneità": "100",
+              "CosFi": "---",
+              "Curva": "gG",
+              "Descrizione": "SGANCIO DI EMERGENZA",
+              "Esecuzione": "Esecuzione Fissa",
+              "Ib": "0",
+              "Id / Classe": "---",
+              "Im": "---",
+              "In": "---/---/4",
+              "K correttivi": "---",
+              "Lunghezza": "---",
+              "Marca": "BTicino",
+              "Modello": "Fusibile 4 A gG 10x38",
+              "P.d.I.": "50",
+              "Polarità": "Monofase",
+              "Portata (Iz)": "---",
+              "Posa": "---",
+              "Potenza": "0",
+              "Sezione": "---",
+              "Tipologia": "Fusibile"
+            }
           },
           {
             "id": 45,
             "symbol": "bobina_sgancio",
             "x": 390.0,
-            "y": 305.0,
+            "y": 245.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -374,7 +584,7 @@
             "id": 46,
             "symbol": "pulsante_emergenza",
             "x": 430.0,
-            "y": 305.0,
+            "y": 245.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -388,7 +598,7 @@
             "id": 50,
             "symbol": "interblocco_meccanico",
             "x": 480.0,
-            "y": 260.0,
+            "y": 210.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -402,7 +612,7 @@
             "id": 51,
             "symbol": "gruppo_elettrogeno",
             "x": 480.0,
-            "y": 325.0,
+            "y": 250.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -416,7 +626,7 @@
             "id": 52,
             "symbol": "chiave",
             "x": 540.0,
-            "y": 260.0,
+            "y": 210.0,
             "rotation": 0.0,
             "scale_x": 1.0,
             "scale_y": 1.0,
@@ -500,7 +710,7 @@
             "waypoints": [
               [
                 30.0,
-                224.0
+                185.0
               ]
             ],
             "kind": "pe",
@@ -828,11 +1038,11 @@
             "waypoints": [
               [
                 430.0,
-                290.0
+                235.0
               ],
               [
                 390.0,
-                290.0
+                235.0
               ]
             ],
             "kind": "ac",
@@ -856,11 +1066,11 @@
             "waypoints": [
               [
                 480.0,
-                215.0
+                185.0
               ],
               [
                 471.2,
-                215.0
+                185.0
               ]
             ],
             "kind": "ac",
@@ -884,11 +1094,11 @@
             "waypoints": [
               [
                 471.2,
-                290.0
+                230.0
               ],
               [
                 480.0,
-                290.0
+                230.0
               ]
             ],
             "kind": "ac",
@@ -910,40 +1120,25 @@
           {
             "id": 55,
             "x": 18.0,
-            "y": 350.0,
-            "text": "Note di progetto (esempio didattico)",
-            "size": 2.6,
-            "bold": true
-          },
-          {
-            "id": 56,
-            "x": 18.0,
-            "y": 355.5,
-            "text": "Quadro generale QG 400/230 V: misure, SPD tipo 1+2, sgancio di emergenza, interblocco meccanico rete/gruppo elettrogeno.",
-            "size": 2.0,
-            "bold": false
-          },
-          {
-            "id": 57,
-            "x": 18.0,
-            "y": 360.0,
-            "text": "Verificare coordinamento protezioni, Icc presunta (es. 6 kA ai morsetti BT), sezioni e caduta di tensione secondo CEI 64-8.",
-            "size": 2.0,
+            "y": 275.5,
+            "text": "Note: QG 400/230 V · SPD T1+2 · sgancio di emergenza · interblocco rete/GE · verificare Icc, sezioni e caduta di tensione (CEI 64-8).",
+            "size": 1.9,
             "bold": false
           }
         ]
       },
       {
-        "id": 58,
+        "id": 56,
         "title": "Unifilare illuminazione KNX/DALI",
         "kind": "unifilare",
         "paper": "a3",
         "landscape": true,
         "revision": "A",
         "description": "Quadro illuminazione con alimentatore KNX, accoppiatore, gateway KNX e DALI, attuatori, interruttore orario e crepuscolare, luci e proiettori.",
+        "show_characteristics": false,
         "elements": [
           {
-            "id": 59,
+            "id": 57,
             "symbol": "quadro_elettrico",
             "x": 70.0,
             "y": 55.0,
@@ -957,7 +1152,7 @@
             "fields": {}
           },
           {
-            "id": 60,
+            "id": 58,
             "symbol": "sbarra_bt",
             "x": 220.0,
             "y": 120.0,
@@ -971,7 +1166,7 @@
             "fields": {}
           },
           {
-            "id": 62,
+            "id": 60,
             "symbol": "alimentatore_knx",
             "x": 100.0,
             "y": 175.0,
@@ -985,7 +1180,7 @@
             "fields": {}
           },
           {
-            "id": 63,
+            "id": 61,
             "symbol": "accoppiatore_knx",
             "x": 130.0,
             "y": 175.0,
@@ -999,7 +1194,7 @@
             "fields": {}
           },
           {
-            "id": 64,
+            "id": 62,
             "symbol": "gateway_knx",
             "x": 160.0,
             "y": 175.0,
@@ -1013,7 +1208,7 @@
             "fields": {}
           },
           {
-            "id": 65,
+            "id": 63,
             "symbol": "gateway_dali",
             "x": 190.0,
             "y": 175.0,
@@ -1027,7 +1222,7 @@
             "fields": {}
           },
           {
-            "id": 70,
+            "id": 68,
             "symbol": "modulo_io",
             "x": 220.0,
             "y": 175.0,
@@ -1041,7 +1236,7 @@
             "fields": {}
           },
           {
-            "id": 71,
+            "id": 69,
             "symbol": "lampada",
             "x": 220.0,
             "y": 250.0,
@@ -1055,7 +1250,7 @@
             "fields": {}
           },
           {
-            "id": 74,
+            "id": 72,
             "symbol": "interruttore_orario",
             "x": 250.0,
             "y": 175.0,
@@ -1069,7 +1264,7 @@
             "fields": {}
           },
           {
-            "id": 75,
+            "id": 73,
             "symbol": "lampada_emergenza",
             "x": 250.0,
             "y": 250.0,
@@ -1083,7 +1278,7 @@
             "fields": {}
           },
           {
-            "id": 78,
+            "id": 76,
             "symbol": "interruttore_crepuscolare",
             "x": 280.0,
             "y": 175.0,
@@ -1097,7 +1292,7 @@
             "fields": {}
           },
           {
-            "id": 79,
+            "id": 77,
             "symbol": "faro",
             "x": 280.0,
             "y": 250.0,
@@ -1111,7 +1306,7 @@
             "fields": {}
           },
           {
-            "id": 82,
+            "id": 80,
             "symbol": "rele_differenziale",
             "x": 320.0,
             "y": 175.0,
@@ -1127,15 +1322,15 @@
         ],
         "wires": [
           {
-            "id": 61,
+            "id": 59,
             "from": {
               "type": "pin",
-              "element": 59,
+              "element": 57,
               "pin": 1
             },
             "to": {
               "type": "pin",
-              "element": 60,
+              "element": 58,
               "pin": 2
             },
             "waypoints": [],
@@ -1146,11 +1341,49 @@
             "phases": []
           },
           {
+            "id": 64,
+            "from": {
+              "type": "pin",
+              "element": 58,
+              "pin": 3
+            },
+            "to": {
+              "type": "pin",
+              "element": 60,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "control",
+            "conductors": 2,
+            "sections": "BUS",
+            "label": "KNX/DALI",
+            "phases": []
+          },
+          {
+            "id": 65,
+            "from": {
+              "type": "pin",
+              "element": 58,
+              "pin": 4
+            },
+            "to": {
+              "type": "pin",
+              "element": 61,
+              "pin": 0
+            },
+            "waypoints": [],
+            "kind": "control",
+            "conductors": 2,
+            "sections": "BUS",
+            "label": "KNX/DALI",
+            "phases": []
+          },
+          {
             "id": 66,
             "from": {
               "type": "pin",
-              "element": 60,
-              "pin": 3
+              "element": 58,
+              "pin": 5
             },
             "to": {
               "type": "pin",
@@ -1168,8 +1401,8 @@
             "id": 67,
             "from": {
               "type": "pin",
-              "element": 60,
-              "pin": 4
+              "element": 58,
+              "pin": 6
             },
             "to": {
               "type": "pin",
@@ -1184,53 +1417,15 @@
             "phases": []
           },
           {
-            "id": 68,
+            "id": 70,
             "from": {
               "type": "pin",
-              "element": 60,
-              "pin": 5
-            },
-            "to": {
-              "type": "pin",
-              "element": 64,
-              "pin": 0
-            },
-            "waypoints": [],
-            "kind": "control",
-            "conductors": 2,
-            "sections": "BUS",
-            "label": "KNX/DALI",
-            "phases": []
-          },
-          {
-            "id": 69,
-            "from": {
-              "type": "pin",
-              "element": 60,
-              "pin": 6
-            },
-            "to": {
-              "type": "pin",
-              "element": 65,
-              "pin": 0
-            },
-            "waypoints": [],
-            "kind": "control",
-            "conductors": 2,
-            "sections": "BUS",
-            "label": "KNX/DALI",
-            "phases": []
-          },
-          {
-            "id": 72,
-            "from": {
-              "type": "pin",
-              "element": 60,
+              "element": 58,
               "pin": 7
             },
             "to": {
               "type": "pin",
-              "element": 70,
+              "element": 68,
               "pin": 0
             },
             "waypoints": [],
@@ -1241,15 +1436,15 @@
             "phases": []
           },
           {
-            "id": 73,
+            "id": 71,
             "from": {
               "type": "pin",
-              "element": 70,
+              "element": 68,
               "pin": 1
             },
             "to": {
               "type": "pin",
-              "element": 71,
+              "element": 69,
               "pin": 0
             },
             "waypoints": [],
@@ -1260,15 +1455,15 @@
             "phases": []
           },
           {
-            "id": 76,
+            "id": 74,
             "from": {
               "type": "pin",
-              "element": 60,
+              "element": 58,
               "pin": 8
             },
             "to": {
               "type": "pin",
-              "element": 74,
+              "element": 72,
               "pin": 0
             },
             "waypoints": [],
@@ -1279,15 +1474,15 @@
             "phases": []
           },
           {
-            "id": 77,
+            "id": 75,
             "from": {
               "type": "pin",
-              "element": 74,
+              "element": 72,
               "pin": 1
             },
             "to": {
               "type": "pin",
-              "element": 75,
+              "element": 73,
               "pin": 0
             },
             "waypoints": [],
@@ -1298,15 +1493,15 @@
             "phases": []
           },
           {
-            "id": 80,
+            "id": 78,
             "from": {
               "type": "pin",
-              "element": 60,
+              "element": 58,
               "pin": 9
             },
             "to": {
               "type": "pin",
-              "element": 78,
+              "element": 76,
               "pin": 0
             },
             "waypoints": [],
@@ -1317,15 +1512,15 @@
             "phases": []
           },
           {
-            "id": 81,
+            "id": 79,
             "from": {
               "type": "pin",
-              "element": 78,
+              "element": 76,
               "pin": 1
             },
             "to": {
               "type": "pin",
-              "element": 79,
+              "element": 77,
               "pin": 0
             },
             "waypoints": [],
@@ -1338,7 +1533,7 @@
         ],
         "texts": [
           {
-            "id": 83,
+            "id": 81,
             "x": 18.0,
             "y": 270.0,
             "text": "Schema illuminazione: bus KNX/DALI, attuatori, comandi orario e crepuscolare, luci di emergenza.",
@@ -1346,7 +1541,7 @@
             "bold": false
           },
           {
-            "id": 84,
+            "id": 82,
             "x": 18.0,
             "y": 274.5,
             "text": "Gli apparecchi di classe II e i simboli di estraibile sono nella legenda e nella palette.",
@@ -1356,31 +1551,33 @@
         ]
       },
       {
-        "id": 85,
+        "id": 83,
         "title": "Legenda simboli",
         "kind": "legenda",
         "paper": "a2",
         "landscape": true,
         "revision": "A",
         "description": "Legenda generata automaticamente dai simboli utilizzati nelle tavole del progetto",
+        "show_characteristics": false,
         "elements": [],
         "wires": [],
         "texts": []
       },
       {
-        "id": 86,
+        "id": 84,
         "title": "Distinta componenti",
         "kind": "distinta",
         "paper": "a2",
         "landscape": true,
         "revision": "A",
         "description": "Distinta componenti generata automaticamente dalle tavole del progetto",
+        "show_characteristics": false,
         "elements": [],
         "wires": [],
         "texts": []
       }
     ],
-    "next_id": 87,
+    "next_id": 85,
     "notes": ""
   }
 }

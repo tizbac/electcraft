@@ -933,6 +933,951 @@ fn render_elements(page: &Page, options: &RenderOptions, out: &mut Vec<DrawPrim>
     }
 }
 
+fn field_ci<'a>(el: &'a Element, keys: &[&str]) -> Option<&'a str> {
+    for (k, v) in &el.fields {
+        let kl = k.to_lowercase();
+        if keys.iter().any(|want| kl == want.to_lowercase()) && !v.trim().is_empty() {
+            return Some(v.trim());
+        }
+    }
+    None
+}
+
+const DASH: &str = "---";
+
+fn strip_unit(v: &str, unit: &str) -> String {
+    let t = v.trim();
+    if unit == "%" {
+        if let Some(base) = t.strip_suffix('%') {
+            return base.trim().to_string();
+        }
+    }
+    let low = t.to_lowercase();
+    let ul = unit.to_lowercase();
+    if low.ends_with(&ul) && t.len() > unit.len() {
+        let base = t[..t.len() - unit.len()].trim_end();
+        if base
+            .chars()
+            .last()
+            .map(|c| c.is_ascii_digit() || c == ')' || c == '²')
+            .unwrap_or(false)
+        {
+            return base.to_string();
+        }
+    }
+    t.to_string()
+}
+
+fn clean_value(v: &str) -> String {
+    let t = v.trim();
+    if t.is_empty() {
+        DASH.to_string()
+    } else {
+        t.to_string()
+    }
+}
+
+fn parse_number(s: &str) -> Option<f32> {
+    let cleaned: String = s
+        .chars()
+        .filter(|c| !c.is_whitespace())
+        .collect::<String>()
+        .replace(',', ".");
+    let mut num = String::new();
+    let mut started = false;
+    let mut seen_dot = false;
+    for ch in cleaned.chars() {
+        if ch.is_ascii_digit() {
+            started = true;
+            num.push(ch);
+        } else if ch == '.' && started && !seen_dot {
+            seen_dot = true;
+            num.push(ch);
+        } else if started {
+            break;
+        }
+    }
+    num.parse().ok()
+}
+
+fn format_it_number(v: f32) -> String {
+    if (v - v.round()).abs() < 0.005 {
+        format!("{:.0}", v)
+    } else {
+        let s = format!("{:.2}", v);
+        let s = s.trim_end_matches('0').trim_end_matches('.');
+        s.replace('.', ",")
+    }
+}
+
+fn ma_to_a(v: &str) -> String {
+    let t = v.trim();
+    if t.to_lowercase().ends_with("ma") && t.len() > 2 {
+        let base = t[..t.len() - 2].trim();
+        if let Some(n) = parse_number(base) {
+            return format_it_number(n / 1000.0);
+        }
+    }
+    t.to_string()
+}
+
+fn scan_unit_number(text: &str, unit: &str) -> Option<String> {
+    let lower = text.to_lowercase();
+    let unit_lower = unit.to_lowercase();
+    let mut search_from = 0usize;
+    while let Some(pos) = lower[search_from..].find(&unit_lower) {
+        let abs = search_from + pos;
+        let before = &text[..abs];
+        let trimmed = before.trim_end();
+        let mut num_start = trimmed.len();
+        let mut seen_digit = false;
+        for (i, ch) in trimmed.char_indices().rev() {
+            if ch.is_ascii_digit() || ch == '.' || ch == ',' {
+                seen_digit = true;
+                num_start = i;
+            } else if ch == ' ' || ch == '·' || ch == '-' {
+                if seen_digit {
+                    break;
+                }
+            } else {
+                break;
+            }
+        }
+        if seen_digit {
+            let num = trimmed[num_start..].trim().replace(',', ".");
+            return Some(format!("{num} {}", unit.trim()));
+        }
+        search_from = abs + unit_lower.len();
+    }
+    None
+}
+
+/// Editable fields of the characteristic table (per circuit / device), in the
+/// order and with the Italian captions used by the reference single-line
+/// diagrams.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CharField {
+    Tag,
+    Label,
+    Potenza,
+    Ib,
+    CosFi,
+    Coeff,
+    Schema,
+    Marca,
+    Modello,
+    Esecuzione,
+    Tipologia,
+    In,
+    Im,
+    PdiCurva,
+    IdClasse,
+    Polarita,
+    Caduta,
+    Misure,
+    Cavo,
+    Lunghezza,
+    Posa,
+    K,
+    Sezione,
+    Portata,
+}
+
+impl CharField {
+    /// Canonical Italian key stored in `Element.fields` (None for tag/label
+    /// and for the combined P.d.I. / Curva cell handled explicitly).
+    pub fn field_key(self) -> Option<&'static str> {
+        match self {
+            CharField::Tag | CharField::Label | CharField::PdiCurva => None,
+            CharField::Potenza => Some("Potenza"),
+            CharField::Ib => Some("Ib"),
+            CharField::CosFi => Some("CosFi"),
+            CharField::Coeff => Some("Coeff. contemporaneità"),
+            CharField::Schema => Some("Schema funzionale"),
+            CharField::Marca => Some("Marca"),
+            CharField::Modello => Some("Modello"),
+            CharField::Esecuzione => Some("Esecuzione"),
+            CharField::Tipologia => Some("Tipologia"),
+            CharField::In => Some("In"),
+            CharField::Im => Some("Im"),
+            CharField::IdClasse => Some("Id / Classe"),
+            CharField::Polarita => Some("Polarità"),
+            CharField::Caduta => Some("Caduta di tensione"),
+            CharField::Misure => Some("Voltmetro/Amperometro"),
+            CharField::Cavo => Some("Cavo"),
+            CharField::Lunghezza => Some("Lunghezza"),
+            CharField::Posa => Some("Posa"),
+            CharField::K => Some("K correttivi"),
+            CharField::Sezione => Some("Sezione"),
+            CharField::Portata => Some("Portata (Iz)"),
+        }
+    }
+
+    pub fn label_it(self) -> &'static str {
+        match self {
+            CharField::Tag => "Sigla utenza",
+            CharField::Label => "Descrizione",
+            CharField::Potenza => "Potenza contemporanea [kW]",
+            CharField::Ib => "Corrente (Ib) [A]",
+            CharField::CosFi => "CosFi",
+            CharField::Coeff => "Coeff. di contemporaneità [%]",
+            CharField::Schema => "Schema funzionale",
+            CharField::Marca => "Marca",
+            CharField::Modello => "Modello",
+            CharField::Esecuzione => "Esecuzione",
+            CharField::Tipologia => "Tipologia",
+            CharField::In => "In max/min/Reg. [A]",
+            CharField::Im => "Im max/min/Reg. [A]",
+            CharField::PdiCurva => "P.d.I. / Curva [kA]",
+            CharField::IdClasse => "Id max/min/Reg./Classe [A]",
+            CharField::Polarita => "Polarità",
+            CharField::Caduta => "Caduta di tensione percentuale [%]",
+            CharField::Misure => "Voltmetro / Amperometro",
+            CharField::Cavo => "Sigla cavo",
+            CharField::Lunghezza => "Lunghezza [m]",
+            CharField::Posa => "Posa",
+            CharField::K => "K correttivi (K1,K2,K3,K4)",
+            CharField::Sezione => "Sezione [mm²]",
+            CharField::Portata => "Portata (Iz) [A]",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct TableRowDef {
+    pub group: &'static str,
+    pub field: CharField,
+    pub label: &'static str,
+    pub unit: &'static str,
+}
+
+pub const TABLE_ROWS: [TableRowDef; 24] = [
+    TableRowDef { group: "", field: CharField::Tag, label: "Sigla utenza", unit: "" },
+    TableRowDef { group: "", field: CharField::Label, label: "Descrizione", unit: "" },
+    TableRowDef { group: "", field: CharField::Potenza, label: "POTENZA CONTEMPORANEA", unit: "[kW]" },
+    TableRowDef { group: "", field: CharField::Ib, label: "CORRENTE (Ib)", unit: "[A]" },
+    TableRowDef { group: "", field: CharField::CosFi, label: "CosFi", unit: "" },
+    TableRowDef { group: "", field: CharField::Coeff, label: "COEFF. DI CONTEMPORANEITA'", unit: "[%]" },
+    TableRowDef { group: "", field: CharField::Schema, label: "SCHEMA FUNZIONALE", unit: "" },
+    TableRowDef { group: "PROTEZIONE", field: CharField::Marca, label: "MARCA", unit: "" },
+    TableRowDef { group: "PROTEZIONE", field: CharField::Modello, label: "MODELLO", unit: "" },
+    TableRowDef { group: "PROTEZIONE", field: CharField::Esecuzione, label: "ESECUZIONE", unit: "" },
+    TableRowDef { group: "PROTEZIONE", field: CharField::Tipologia, label: "TIPOLOGIA", unit: "" },
+    TableRowDef { group: "PROTEZIONE", field: CharField::In, label: "In max/min/Reg.", unit: "[A]" },
+    TableRowDef { group: "PROTEZIONE", field: CharField::Im, label: "Im max/min/Reg.", unit: "[A]" },
+    TableRowDef { group: "PROTEZIONE", field: CharField::PdiCurva, label: "P.d.I. / Curva", unit: "[kA]" },
+    TableRowDef { group: "PROTEZIONE", field: CharField::IdClasse, label: "Id max/min/Reg./Classe", unit: "[A]" },
+    TableRowDef { group: "DISTRIBUZIONE", field: CharField::Polarita, label: "", unit: "" },
+    TableRowDef { group: "DISTRIBUZIONE", field: CharField::Caduta, label: "CADUTA DI TENSIONE PERCENTUALE", unit: "[%]" },
+    TableRowDef { group: "DISTRIBUZIONE", field: CharField::Misure, label: "VOLTMETRO / AMPEROMETRO", unit: "" },
+    TableRowDef { group: "LINEA", field: CharField::Cavo, label: "SIGLA", unit: "" },
+    TableRowDef { group: "LINEA", field: CharField::Lunghezza, label: "LUNGHEZZA", unit: "[m]" },
+    TableRowDef { group: "LINEA", field: CharField::Posa, label: "POSA", unit: "" },
+    TableRowDef { group: "LINEA", field: CharField::K, label: "K CORRETTIVI (K1,K2,K3,K4)", unit: "" },
+    TableRowDef { group: "LINEA", field: CharField::Sezione, label: "Sezione", unit: "[mmq]" },
+    TableRowDef { group: "LINEA", field: CharField::Portata, label: "Portata (Iz)", unit: "[A]" },
+];
+
+fn table_device_selected(el: &Element) -> bool {
+    if !el.fields.is_empty() {
+        return true;
+    }
+    let Some(def) = symbols::symbol(&el.symbol) else {
+        return false;
+    };
+    if def.category != Category::Protection {
+        return false;
+    }
+    let id = el.symbol.as_str();
+    !(id.starts_with("bobina_")
+        || id.starts_with("pulsante_")
+        || id.starts_with("contatto_")
+        || id.starts_with("segnale_")
+        || id.starts_with("rele_")
+        || id.starts_with("blocco_")
+        || id.starts_with("contattore")
+        || id.starts_with("interblocco"))
+}
+
+fn token_curve_rating(text: &str) -> Option<(String, String)> {
+    for tok in text.split(|c: char| c.is_whitespace() || c == '·' || c == ',' || c == ';' || c == '|') {
+        let t = tok.trim().trim_matches(|c: char| c == '(' || c == ')' || c == '/');
+        if (2..=4).contains(&t.len()) {
+            let mut chars = t.chars();
+            if let Some(first) = chars.next() {
+                if matches!(first, 'B' | 'C' | 'D' | 'K' | 'Z' | 'b' | 'c' | 'd' | 'k' | 'z') {
+                    let rest = chars.as_str();
+                    if !rest.is_empty() && rest.chars().all(|c| c.is_ascii_digit()) {
+                        return Some((rest.to_string(), first.to_ascii_uppercase().to_string()));
+                    }
+                }
+            }
+        }
+    }
+    None
+}
+
+fn curve_from_text(text: &str) -> Option<String> {
+    if let Some((_, curve)) = token_curve_rating(text) {
+        return Some(curve);
+    }
+    for tok in text.split(|c: char| c.is_whitespace() || c == '·' || c == ',' || c == ';' || c == '|' || c == '(' || c == ')') {
+        let t = tok.trim();
+        let lower = t.to_ascii_lowercase();
+        if matches!(lower.as_str(), "gg" | "gl" | "am" | "ar" | "gr") {
+            return Some(format!("{}{}", &t[..1], &t[1..].to_ascii_lowercase()));
+        }
+    }
+    if text.to_ascii_uppercase().contains("N.C.") {
+        return Some("N.C.".to_string());
+    }
+    None
+}
+
+fn curve_multiplier(curve: &str) -> Option<f32> {
+    match curve.trim().to_ascii_uppercase().chars().next()? {
+        'B' => Some(5.0),
+        'C' => Some(10.0),
+        'D' => Some(20.0),
+        'K' => Some(14.0),
+        'Z' => Some(3.0),
+        _ => None,
+    }
+}
+
+fn parse_poles(el: &Element) -> String {
+    if let Some(v) = field_ci(el, &["Poli", "Poli [n]", "Poli dispositivo"]) {
+        return v.to_string();
+    }
+    let label = el.label.to_uppercase();
+    for pat in ["1P+N", "3P+N", "4P", "3P", "2P", "1P"] {
+        if label.contains(pat) {
+            return pat.to_string();
+        }
+    }
+    let id = el.symbol.as_str();
+    for (suffix, value) in [
+        ("_1pn", "1P+N"),
+        ("_3pn", "3P+N"),
+        ("_1p", "1P"),
+        ("_2p", "2P"),
+        ("_3p", "3P"),
+        ("_4p", "4P"),
+    ] {
+        if id.ends_with(suffix) {
+            return value.to_string();
+        }
+    }
+    "---".to_string()
+}
+
+fn derive_device_type(el: &Element) -> String {
+    if let Some(v) = field_ci(el, &["Tipologia", "Tipo dispositivo", "Tipo"]) {
+        return v.to_string();
+    }
+    let id = el.symbol.as_str();
+    if id.starts_with("mtd_") || id.starts_with("interruttore_termico_differenziale") {
+        "MagnetoTermicoDiff.".to_string()
+    } else if id.starts_with("differenziale_")
+        || id.starts_with("interruttore_differenziale")
+        || id.starts_with("rele_differenziale")
+    {
+        "Differenziale".to_string()
+    } else if id.starts_with("spd_") {
+        "Limitatore SPD".to_string()
+    } else if id.starts_with("fusibile_") {
+        "Fusibile".to_string()
+    } else if id.starts_with("sezionatore") || id == "ims" {
+        "Sezionatore".to_string()
+    } else if id.starts_with("contattore") {
+        "Contattore".to_string()
+    } else if id.starts_with("interruttore_mt") {
+        "Interruttore MT".to_string()
+    } else if id.starts_with("magnetotermico")
+        || id.starts_with("mccb_")
+        || id.starts_with("acb_")
+        || id.starts_with("interruttore_")
+        || id.starts_with("protezione_motore")
+        || id.starts_with("interruttore_automatico")
+    {
+        "MagnetoTermico".to_string()
+    } else if let Some(def) = symbols::symbol(id) {
+        def.name.to_string()
+    } else {
+        id.to_string()
+    }
+}
+
+fn derive_in_single(el: &Element) -> Option<String> {
+    if let Some(v) = field_ci(el, &["In", "In max/min/Reg.", "In max/min/Reg", "In [A]", "Corrente nominale", "In max"]) {
+        let raw = strip_unit(v, "A");
+        if raw.contains('/') {
+            return raw.split('/').last().map(|s| s.trim().to_string());
+        }
+        if !raw.is_empty() && raw != DASH {
+            return Some(raw);
+        }
+    }
+    if let Some((num, _)) = token_curve_rating(&el.label) {
+        return Some(num);
+    }
+    scan_unit_number(&el.label, "A").map(|v| strip_unit(&v, "A"))
+}
+
+fn derive_in_value(el: &Element) -> String {
+    if let Some(v) = field_ci(el, &["In", "In max/min/Reg.", "In max/min/Reg", "In [A]", "Corrente nominale", "In max"]) {
+        let raw = strip_unit(v, "A");
+        if raw == DASH || raw.is_empty() {
+            return DASH.to_string();
+        }
+        if raw.contains('/') {
+            return raw;
+        }
+        return format!("{DASH}/{DASH}/{}", raw);
+    }
+    if let Some(v) = derive_in_single(el) {
+        if !v.is_empty() && v != DASH {
+            return format!("{DASH}/{DASH}/{}", v);
+        }
+    }
+    DASH.to_string()
+}
+
+fn derive_curve_value(el: &Element) -> String {
+    if let Some(v) = field_ci(el, &["Curva", "Curva magnetica", "Tipo curva"]) {
+        let t = v.trim();
+        if t.len() == 1 && t.chars().all(|c| c.is_ascii_alphabetic()) {
+            return t.to_ascii_uppercase();
+        }
+        return t.to_string();
+    }
+    curve_from_text(&el.label).unwrap_or_else(|| DASH.to_string())
+}
+
+fn derive_im_value(el: &Element) -> String {
+    if let Some(v) = field_ci(el, &["Im", "Im max/min/Reg.", "Im max/min/Reg", "Im [A]", "Soglia magnetica"]) {
+        let raw = strip_unit(v, "A");
+        if raw == DASH || raw.is_empty() {
+            return DASH.to_string();
+        }
+        if raw.contains('/') {
+            return raw;
+        }
+        return format!("{DASH}/{DASH}/{}", raw);
+    }
+    let curve = derive_curve_value(el);
+    if let (Some(in_single), Some(mult)) = (derive_in_single(el), curve_multiplier(&curve)) {
+        if let Some(n) = parse_number(&in_single) {
+            let val = n * mult;
+            return format!("{DASH}/{DASH}/{}", format_it_number(val));
+        }
+    }
+    DASH.to_string()
+}
+
+fn derive_pdi(el: &Element) -> String {
+    if let Some(v) = field_ci(el, &["P.d.I.", "P.d.I. [kA]", "Icu", "Potere di interruzione", "Potere di interruzione [kA]"]) {
+        let raw = strip_unit(v, "kA");
+        if !raw.is_empty() {
+            return raw;
+        }
+    }
+    if let Some(v) = scan_unit_number(&el.label, "kA") {
+        return strip_unit(&v, "kA");
+    }
+    DASH.to_string()
+}
+
+fn derive_id_classe(el: &Element) -> String {
+    let id_raw = field_ci(el, &["Id / Classe", "Id max/min/Reg./Classe", "Id", "Idn", "IΔn", "Id [mA]", "Sensibilità"])
+        .map(|v| v.to_string())
+        .or_else(|| {
+            scan_unit_number(&el.label, "mA").map(|v| ma_to_a(&v))
+        });
+    let Some(id_raw) = id_raw else {
+        return DASH.to_string();
+    };
+    let id_norm = if id_raw.ends_with("mA") || id_raw.ends_with("ma") {
+        ma_to_a(&id_raw)
+    } else if id_raw.to_lowercase().ends_with('a') && !id_raw.contains('/') && !id_raw.eq_ignore_ascii_case("classe a") {
+        strip_unit(&id_raw, "A")
+    } else {
+        id_raw.clone()
+    };
+    if id_norm == DASH || id_norm.is_empty() {
+        return DASH.to_string();
+    }
+    let has_class = id_norm.to_lowercase().contains("cl.");
+    let id_display = if id_norm.contains('/') {
+        id_norm
+    } else {
+        format!("{DASH}/{DASH}/{}", id_norm)
+    };
+    if has_class {
+        return id_display;
+    }
+    let class = field_ci(el, &["Classe", "Tipo differenziale", "Tipo diff.", "Tipo"])
+        .map(|v| {
+            let s = v.trim();
+            let s = s.strip_prefix("Classe").or_else(|| s.strip_prefix("classe")).unwrap_or(s).trim();
+            s.to_string()
+        })
+        .or_else(|| {
+            let lower = el.label.to_lowercase();
+            let pos = lower.find("tipo ")?;
+            let rest = el.label[pos + 5..].trim_start();
+            let word = rest.split_whitespace().next()?;
+            let w = word.trim_matches(|c: char| !c.is_ascii_alphanumeric()).to_ascii_uppercase();
+            if matches!(w.as_str(), "A" | "AC" | "B" | "F") {
+                Some(w)
+            } else {
+                None
+            }
+        });
+    match class {
+        Some(c) if !c.is_empty() => format!("{id_display} - Cl. {c}"),
+        _ => id_display,
+    }
+}
+
+/// Display value (raw, without the unit shown in the row caption) of a
+/// characteristic cell, from the element fields or derived from its label,
+/// symbol and connected wires.
+pub fn characteristic_value(page: &Page, el: &Element, field: CharField) -> String {
+    match field {
+        CharField::Tag => {
+            if el.tag.trim().is_empty() { DASH.to_string() } else { el.tag.trim().to_string() }
+        }
+        CharField::Label => {
+            if let Some(v) = field_ci(el, &["Descrizione", "Descrizione utenza"]) {
+                return v.replace('\n', " · ");
+            }
+            let s = el.label.replace('\n', " · ");
+            if s.trim().is_empty() { DASH.to_string() } else { s.trim().to_string() }
+        }
+        CharField::Potenza => {
+            if let Some(v) = field_ci(el, &["Potenza", "Potenza contemporanea", "Potenza [kW]", "P"]) {
+                clean_value(&strip_unit(v, "kW"))
+            } else if let Some(v) = scan_unit_number(&el.label, "kW") {
+                clean_value(&strip_unit(&v, "kW"))
+            } else {
+                DASH.to_string()
+            }
+        }
+        CharField::Ib => {
+            if let Some(v) = field_ci(el, &["Ib", "Corrente (Ib)", "Ib [A]", "Corrente", "Corrente (Ib) [A]"]) {
+                clean_value(&strip_unit(v, "A"))
+            } else {
+                DASH.to_string()
+            }
+        }
+        CharField::CosFi => {
+            field_ci(el, &["CosFi", "cosφ", "cos fi", "cosphi", "Cos fi"]).map(|v| v.trim().to_string()).unwrap_or_else(|| DASH.to_string())
+        }
+        CharField::Coeff => {
+            field_ci(el, &["Coeff. contemporaneità", "Coeff. di contemporaneità", "Coeff. contemporaneita", "COEFF. DI CONTEMPORANEITA'", "Coefficiente contemporaneità", "Contemporaneità"])
+                .map(|v| strip_unit(v, "%"))
+                .map(|v| clean_value(&v))
+                .unwrap_or_else(|| DASH.to_string())
+        }
+        CharField::Schema => {
+            field_ci(el, &["Schema funzionale"]).map(|v| v.to_string()).unwrap_or_default()
+        }
+        CharField::Marca => field_ci(el, &["Marca", "Costruttore"]).map(|v| v.to_string()).unwrap_or_else(|| DASH.to_string()),
+        CharField::Modello => field_ci(el, &["Modello", "Codice"]).map(|v| v.to_string()).unwrap_or_else(|| DASH.to_string()),
+        CharField::Esecuzione => field_ci(el, &["Esecuzione", "Montaggio"]).map(|v| v.to_string()).unwrap_or_else(|| DASH.to_string()),
+        CharField::Tipologia => derive_device_type(el),
+        CharField::In => derive_in_value(el),
+        CharField::Im => derive_im_value(el),
+        CharField::PdiCurva => format!("{} / {}", derive_pdi(el), derive_curve_value(el)),
+        CharField::IdClasse => derive_id_classe(el),
+        CharField::Polarita => {
+            if let Some(v) = field_ci(el, &["Polarità", "Polarita", "Tipo linea", "Alimentazione"]) {
+                v.to_string()
+            } else {
+                match parse_poles(el).as_str() {
+                    "1P+N" => "Monofase L1+N".to_string(),
+                    "1P" | "2P" => "Monofase".to_string(),
+                    "3P" => "Trifase".to_string(),
+                    "3P+N" | "4P" => "Quadripolare".to_string(),
+                    _ => DASH.to_string(),
+                }
+            }
+        }
+        CharField::Caduta => field_ci(el, &["Caduta di tensione percentuale", "Caduta di tensione", "Caduta di tensione [%]", "Caduta", "Caduta [%]", "ΔV", "dV"])
+            .map(|v| strip_unit(v, "%"))
+            .map(|v| clean_value(&v))
+            .unwrap_or_else(|| DASH.to_string()),
+        CharField::Misure => field_ci(el, &["Voltmetro/Amperometro", "Voltmetro / Amperometro", "Misure", "Strumenti"]).map(|v| v.to_string()).unwrap_or_default(),
+        CharField::Cavo => {
+            if let Some(v) = field_ci(el, &["Cavo", "Sigla cavo", "Sigla linea"]) {
+                v.to_string()
+            } else {
+                let mut sections = Vec::new();
+                for w in &page.wires {
+                    if (w.from.pin_element() == Some(el.id) || w.to.pin_element() == Some(el.id))
+                        && !w.sections.trim().is_empty()
+                        && !sections.contains(&w.sections)
+                    {
+                        sections.push(w.sections.clone());
+                    }
+                }
+                if sections.is_empty() { DASH.to_string() } else { sections.join(" · ") }
+            }
+        }
+        CharField::Lunghezza => {
+            if let Some(v) = field_ci(el, &["Lunghezza", "Lunghezza [m]", "Lunghezza linea"]) {
+                clean_value(&strip_unit(v, "m"))
+            } else {
+                DASH.to_string()
+            }
+        }
+        CharField::Posa => field_ci(el, &["Posa", "Tipo posa", "Metodo di posa"]).map(|v| v.to_string()).unwrap_or_else(|| DASH.to_string()),
+        CharField::K => field_ci(el, &["K correttivi", "K", "Coefficienti correttivi", "K correttivi (K1,K2,K3,K4)"]).map(|v| v.to_string()).unwrap_or_else(|| DASH.to_string()),
+        CharField::Sezione => {
+            if let Some(v) = field_ci(el, &["Sezione", "Sezione [mm²]", "Sezione [mmq]", "Sezione cavo"]) {
+                let s = strip_unit(v, "mm²");
+                clean_value(&strip_unit(&s, "mmq"))
+            } else {
+                DASH.to_string()
+            }
+        }
+        CharField::Portata => {
+            if let Some(v) = field_ci(el, &["Portata (Iz)", "Portata", "Iz", "Portata [A]", "Portata (Iz) [A]"]) {
+                clean_value(&strip_unit(v, "A"))
+            } else {
+                DASH.to_string()
+            }
+        }
+    }
+}
+
+/// Starting text for inline editing a table cell on the canvas.
+pub fn characteristic_edit_value(page: &Page, el: &Element, field: CharField) -> String {
+    match field {
+        CharField::Tag => el.tag.clone(),
+        CharField::Label => field_ci(el, &["Descrizione", "Descrizione utenza"]).map(|v| v.to_string()).unwrap_or_else(|| el.label.clone()),
+        CharField::PdiCurva => {
+            let pdi = field_ci(el, &["P.d.I.", "P.d.I. [kA]", "Icu"]).map(|v| strip_unit(v, "kA")).unwrap_or_else(|| {
+                let d = derive_pdi(el);
+                if d == DASH { String::new() } else { d }
+            });
+            let curva = field_ci(el, &["Curva", "Curva magnetica"]).map(|v| v.to_string()).unwrap_or_else(|| {
+                let d = derive_curve_value(el);
+                if d == DASH { String::new() } else { d }
+            });
+            if pdi.is_empty() && curva.is_empty() {
+                String::new()
+            } else if curva.is_empty() {
+                pdi
+            } else {
+                format!("{} / {}", pdi, curva)
+            }
+        }
+        _ => {
+            if let Some(key) = field.field_key() {
+                for (k, v) in &el.fields {
+                    if k.eq_ignore_ascii_case(key) {
+                        return v.clone();
+                    }
+                }
+            }
+            let v = characteristic_value(page, el, field);
+            if v == DASH {
+                String::new()
+            } else {
+                let trimmed = v
+                    .trim_start_matches(&format!("{DASH}/{DASH}/"))
+                    .trim_start_matches(&format!("{DASH}/"))
+                    .to_string();
+                trimmed
+            }
+        }
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct TableCell {
+    pub element_id: Id,
+    pub field: CharField,
+    pub rect_mm: [f32; 4],
+    pub display: String,
+}
+
+#[derive(Clone, Debug)]
+pub struct TableLayout {
+    pub rect_mm: [f32; 4],
+    pub title: String,
+    pub group_col_w: f32,
+    pub label_col_w: f32,
+    pub row_h: f32,
+    pub n_cols: usize,
+    pub total_devices: usize,
+    pub truncated: bool,
+    pub cells: Vec<TableCell>,
+    pub groups: Vec<(String, [f32; 4])>,
+}
+
+impl TableLayout {
+    pub fn cell_at(&self, p: Pt) -> Option<&TableCell> {
+        self.cells.iter().find(|c| {
+            p[0] >= c.rect_mm[0] && p[0] <= c.rect_mm[2] && p[1] >= c.rect_mm[1] && p[1] <= c.rect_mm[3]
+        })
+    }
+}
+
+/// Compute the layout of the optional characteristic table of a sheet.
+pub fn characteristics_table_layout(page: &Page, options: &RenderOptions) -> Option<TableLayout> {
+    if !page.show_characteristics || page.kind.is_generated() {
+        return None;
+    }
+    let (w, h) = page.dimensions_mm();
+    let x0 = 10.0f32;
+    let x1 = w - 10.0f32;
+    let y1 = if options.show_title_block {
+        h - 10.0 - 46.0
+    } else {
+        h - 10.0
+    };
+    let group_col_w = 22.0f32;
+    let label_col_w = 50.0f32;
+    let rows = TABLE_ROWS.len();
+    let row_h = 3.35f32;
+    let height = row_h * rows as f32;
+    let y0 = y1 - height;
+    let grid_top = y0;
+    let label_x0 = x0 + group_col_w;
+    let value_x0 = label_x0 + label_col_w;
+    let avail_w = (x1 - value_x0).max(20.0);
+    let min_col_w = 38.0f32;
+    let max_cols = ((avail_w / min_col_w).floor() as usize).max(1);
+    let mut devices_all: Vec<&Element> = page
+        .elements
+        .iter()
+        .filter(|el| table_device_selected(el))
+        .collect();
+    devices_all.sort_by(|a, b| {
+        let ra = (a.y / 20.0).round() as i32;
+        let rb = (b.y / 20.0).round() as i32;
+        ra.cmp(&rb)
+            .then_with(|| a.x.partial_cmp(&b.x).unwrap_or(std::cmp::Ordering::Equal))
+            .then_with(|| a.tag.cmp(&b.tag))
+    });
+    let total_devices = devices_all.len();
+    let truncated = total_devices > max_cols;
+    let devices: Vec<&Element> = devices_all.into_iter().take(max_cols).collect();
+    let n_cols = devices.len();
+    let col_w = if n_cols > 0 { avail_w / n_cols as f32 } else { 0.0 };
+    let title = if n_cols == 0 {
+        format!("Tabella caratteristiche — {}", page.title)
+    } else if truncated {
+        format!("Tabella caratteristiche — {} (prime {n_cols} di {total_devices} utenze)", page.title)
+    } else {
+        format!("Tabella caratteristiche — {}", page.title)
+    };
+    let mut cells = Vec::new();
+    for (c, el) in devices.iter().enumerate() {
+        let cx0 = value_x0 + col_w * c as f32;
+        let cx1 = cx0 + col_w;
+        for (r, row) in TABLE_ROWS.iter().enumerate() {
+            let cy0 = grid_top + row_h * r as f32;
+            let cy1 = cy0 + row_h;
+            cells.push(TableCell {
+                element_id: el.id,
+                field: row.field,
+                rect_mm: [cx0, cy0, cx1, cy1],
+                display: characteristic_value(page, el, row.field),
+            });
+        }
+    }
+    let mut groups: Vec<(String, [f32; 4])> = Vec::new();
+    let mut start = 0usize;
+    while start < rows {
+        let g = TABLE_ROWS[start].group;
+        let mut end = start + 1;
+        while end < rows && TABLE_ROWS[end].group == g {
+            end += 1;
+        }
+        if !g.is_empty() {
+            let gy0 = grid_top + row_h * start as f32;
+            let gy1 = grid_top + row_h * end as f32;
+            groups.push((g.to_string(), [x0, gy0, x0 + group_col_w, gy1]));
+        }
+        start = end;
+    }
+    Some(TableLayout {
+        rect_mm: [x0, y0, x1, y1],
+        title,
+        group_col_w,
+        label_col_w,
+        row_h,
+        n_cols,
+        total_devices,
+        truncated,
+        cells,
+        groups,
+    })
+}
+
+fn render_characteristics_table(page: &Page, options: &RenderOptions, out: &mut Vec<DrawPrim>) {
+    let Some(layout) = characteristics_table_layout(page, options) else {
+        return;
+    };
+    let [x0, y0, x1, y1] = layout.rect_mm;
+    let rows = TABLE_ROWS.len();
+    let row_h = layout.row_h;
+    let grid_top = y0;
+    let label_x0 = x0 + layout.group_col_w;
+    let value_x0 = label_x0 + layout.label_col_w;
+    rect_prims(out, x0, y0, x1, y1, 0.45, Role::Frame);
+    if layout.truncated {
+        let note = format!(
+            "Prime {} di {} utenze: continuare in un'altra tavola con la tabella caratteristiche.",
+            layout.n_cols, layout.total_devices
+        );
+        push_text(
+            out,
+            [x1 - 1.0, y0 - 1.5],
+            note,
+            1.35,
+            TextAlign::End,
+            false,
+            Role::Muted,
+        );
+    }
+    // Horizontal row separators; inside a merged group cell (e.g.
+    // PROTEZIONE) the separator starts at the row-caption column so the
+    // group label is not crossed by a line.
+    for r in 1..rows {
+        let y = grid_top + row_h * r as f32;
+        let start_x = if !TABLE_ROWS[r].group.is_empty()
+            && TABLE_ROWS[r].group == TABLE_ROWS[r - 1].group
+        {
+            label_x0
+        } else {
+            x0
+        };
+        line_prims(out, [start_x, y], [x1, y], 0.18, Role::Frame);
+    }
+    // The group column only exists for PROTECZIONE / DISTRIBUZIONE / LINEA.
+    let first_group_row = TABLE_ROWS.iter().position(|r| !r.group.is_empty()).unwrap_or(0);
+    let group_top = grid_top + row_h * first_group_row as f32;
+    line_prims(out, [label_x0, group_top], [label_x0, y1], 0.22, Role::Frame);
+    line_prims(out, [value_x0, grid_top], [value_x0, y1], 0.30, Role::Frame);
+    let col_w = if layout.n_cols > 0 {
+        (x1 - value_x0) / layout.n_cols as f32
+    } else {
+        0.0
+    };
+    for c in 1..layout.n_cols {
+        let x = value_x0 + col_w * c as f32;
+        line_prims(out, [x, grid_top], [x, y1], 0.18, Role::Frame);
+    }
+    if layout.n_cols == 0 {
+        push_text(
+            out,
+            [x0 + 3.0, grid_top + row_h * 1.5],
+            "Nessun dispositivo con caratteristiche in questa tavola (vedi Dati tecnici degli elementi).",
+            1.7,
+            TextAlign::Start,
+            false,
+            Role::Muted,
+        );
+    }
+    // Group labels, centred horizontally in their merged cells.
+    for (name, rect) in &layout.groups {
+        let cx = (rect[0] + rect[2]) * 0.5;
+        let cy = (rect[1] + rect[3]) * 0.5;
+        push_text(out, [cx, cy], name.clone(), 1.45, TextAlign::Center, false, Role::Muted);
+    }
+    // Row captions: caption on the left, unit right-aligned in the cell.
+    let label_font = 1.62f32;
+    for (r, row) in TABLE_ROWS.iter().enumerate() {
+        let ry = grid_top + row_h * r as f32;
+        let cy = ry + row_h * 0.5;
+        if !row.label.is_empty() {
+            let lx = if row.group.is_empty() { x0 + 1.5 } else { label_x0 + 1.5 };
+            let avail = if row.group.is_empty() {
+                value_x0 - x0 - 3.0
+            } else {
+                layout.label_col_w - 3.0
+            };
+            let max_chars = ((avail - if row.unit.is_empty() { 0.0 } else { 11.0 }) / (label_font * 0.55)).floor().max(6.0) as usize;
+            push_text(
+                out,
+                [lx, cy],
+                truncate_chars(row.label, max_chars),
+                label_font,
+                TextAlign::Start,
+                row.field == CharField::Tag,
+                Role::Ink,
+            );
+        }
+        if !row.unit.is_empty() {
+            let right = if row.group.is_empty() {
+                value_x0 - 1.5
+            } else {
+                label_x0 + layout.label_col_w - 1.5
+            };
+            push_text(out, [right, cy], row.unit, 1.5, TextAlign::End, false, Role::Muted);
+        }
+    }
+    // Values.
+    if layout.n_cols > 0 {
+        let base_font = (col_w / 24.0).clamp(1.45, 1.95).min(row_h * 0.51);
+        for cell in &layout.cells {
+            if cell.display.trim().is_empty() {
+                continue;
+            }
+            let r = TABLE_ROWS
+                .iter()
+                .position(|row| row.field == cell.field)
+                .unwrap_or(0);
+            let cy = grid_top + row_h * r as f32 + row_h * 0.5;
+            let max_chars = (((col_w - 1.6) / (base_font * 0.54)).floor() as usize).max(4);
+            let wrapped = wrap_text(&cell.display, max_chars);
+            let is_tag = cell.field == CharField::Tag;
+            if wrapped.len() <= 1 {
+                let txt = wrapped.first().cloned().unwrap_or_else(|| cell.display.clone());
+                let shown = truncate_chars(&txt, max_chars);
+                push_text(
+                    out,
+                    [cell.rect_mm[0] + 0.8, cy],
+                    shown,
+                    base_font,
+                    TextAlign::Start,
+                    is_tag,
+                    if cell.display.trim() == DASH { Role::Muted } else { Role::Ink },
+                );
+            } else {
+                let small_font = (base_font * 0.78).min(row_h * 0.29);
+                let small_max = (((col_w - 1.6) / (small_font * 0.54)).floor() as usize).max(4);
+                let mut lines = wrap_text(&cell.display, small_max);
+                let exceeded = lines.len() > 2;
+                lines.truncate(2);
+                if exceeded {
+                    if let Some(last) = lines.last_mut() {
+                        *last = format!("{}…", truncate_chars(last, small_max.saturating_sub(1)));
+                    }
+                }
+                let line_h = small_font * 1.06;
+                let start_y = cy - (lines.len() as f32 - 1.0) * line_h * 0.5;
+                for (i, line) in lines.iter().enumerate() {
+                    push_text(
+                        out,
+                        [cell.rect_mm[0] + 0.8, start_y + i as f32 * line_h],
+                        line.clone(),
+                        small_font,
+                        TextAlign::Start,
+                        is_tag,
+                        if cell.display.trim() == DASH { Role::Muted } else { Role::Ink },
+                    );
+                }
+            }
+        }
+    }
+}
+
 fn render_title_block(project: &Project, page: &Page, page_index: usize, out: &mut Vec<DrawPrim>) {
     let (w, h) = page.dimensions_mm();
     let tb_w = 175.0;
@@ -1537,6 +2482,9 @@ pub fn render_page(project: &Project, page_index: usize, options: &RenderOptions
         }
     }
 
+    if page.show_characteristics && !page.kind.is_generated() {
+        render_characteristics_table(page, options, &mut prims);
+    }
     if options.show_title_block {
         render_title_block(project, page, page_index, &mut prims);
     }

@@ -58,6 +58,7 @@ Tutti gli oggetti hanno `#[serde(default)]`: i campi mancanti (per esempio in fi
   "landscape": true,
   "revision": "A",
   "description": "Distribuzione da contatore M1 ...",
+  "show_characteristics": false,
   "elements": [],
   "wires": [],
   "texts": []
@@ -67,6 +68,7 @@ Tutti gli oggetti hanno `#[serde(default)]`: i campi mancanti (per esempio in fi
 - `kind`: `unifilare`, `multifilare`, `funzionale`, `planimetria`, `cabina_mt_bt`, `fotovoltaico`, `legenda`, `distinta`.
   - `multifilare` attiva il modo **multifilare** (poli e conduttori separati); gli altri tipi disegnano in modo unifilare. `legenda` e `distinta` sono tavole generate automaticamente dal progetto.
 - `paper`: `a4`, `a3`, `a2`, `a1`, `a0`. `landscape: true` = orizzontale.
+- `show_characteristics`: `false` (default) o `true`; se vero disegna la tabella caratteristiche per circuito in italiano subito sopra il cartiglio (24 righe: Sigla utenza, Descrizione, Potenza contemporanea [kW], Corrente (Ib) [A], CosFi, Coeff. di contemporaneità [%], Schema funzionale, Marca, Modello, Esecuzione, Tipologia, In max/min/Reg. [A], Im max/min/Reg. [A], P.d.I. / Curva [kA], Id max/min/Reg./Classe [A], Polarità, Caduta di tensione percentuale [%], Voltmetro/Amperometro, Sigla, Lunghezza [m], Posa, K correttivi (K1,K2,K3,K4), Sezione [mmq], Portata (Iz) [A]). Le celle sono modificabili cliccandole sul canvas. Il campo è opzionale e i file precedenti senza questo campo si aprono con `false`.
 - Dimensioni in millimetri: A4 297×210, A3 420×297, A2 594×420, A1 841×594, A0 1189×841 (orizzontale).
 - Le modifiche tra unifilare e multifilare ricalcolano l'indice dei pin dei cavi per mantenere il file valido.
 
@@ -96,7 +98,7 @@ Tutti gli oggetti hanno `#[serde(default)]`: i campi mancanti (per esempio in fi
 - `tag`: sigla del componente (`Q1`, `KM101`, `M1`, `PV1`...). Può ripetersi su simboli diversi dello stesso dispositivo (es. contattore `KM101`, bobina `KM101`, contatto ausiliario `KM101`), come negli schemi reali; è invece errore ripetere la stessa sigla sullo stesso simbolo nella stessa tavola.
 - `label`: descrizione mostrata accanto al simbolo; può contenere `\n`.
 - `label_offset`: `null` = posizione automatica di lato al simbolo (destra, sinistra, alto, basso evitando collisioni); `[dx, dy]` = offset in mm dal centro dell'elemento, impostato trascinando l'etichetta sulla tavola. L'etichetta resta solidale all'elemento quando lo si sposta.
-- `fields`: mappa libera di dati tecnici (`In`, `Icu`, `curva`, `sensibilità`, `tipo`, `potenza`, `sezione`, ...).
+- `fields`: mappa libera di dati tecnici. Per la tabella caratteristiche del cartiglio si usano chiavi italiane canoniche: `Descrizione`, `Potenza`, `Ib`, `CosFi`, `Coeff. contemporaneità`, `Schema funzionale`, `Marca`, `Modello`, `Esecuzione`, `Tipologia`, `In`, `Im`, `P.d.I.`, `Curva`, `Id / Classe`, `Polarità`, `Caduta di tensione`, `Voltmetro/Amperometro`, `Cavo`, `Lunghezza`, `Posa`, `K correttivi`, `Sezione`, `Portata (Iz)`. In `P.d.I.` e `Curva` si inseriscono rispettivamente il potere di interruzione in kA e la curva (es. `C`, `N.C.`, `gG`); `Id / Classe` può contenere la terna completa (es. `0,03 - Cl. A`). Se un campo manca, la cella viene dedotta da etichetta, simbolo, tipo e cavi collegati; `---` indica un valore non disponibile, mentre `Schema funzionale` e `Voltmetro/Amperometro` restano vuoti se non compilati.
 
 ## Cavo (`wires[]`)
 

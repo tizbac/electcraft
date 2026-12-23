@@ -287,6 +287,9 @@ impl ElectApp {
                             ui.radio_value(&mut self.page_dialog_landscape, false, "Verticale");
                         });
                         ui.end_row();
+                        ui.label("Tabella caratteristiche");
+                        ui.checkbox(&mut self.page_dialog_show_characteristics, "Mostra nel cartiglio (modificabile cliccando le celle sulla tavola)");
+                        ui.end_row();
                         ui.label("Revisione");
                         ui.add(egui::TextEdit::singleline(&mut self.page_dialog_revision).desired_width(330.0));
                         ui.end_row();
@@ -317,6 +320,7 @@ impl ElectApp {
                 page.landscape = self.page_dialog_landscape;
                 page.revision = self.page_dialog_revision.clone();
                 page.description = self.page_dialog_description.clone();
+                page.show_characteristics = self.page_dialog_show_characteristics;
                 self.apply_page_edit(page, ctx);
                 self.view.needs_fit = true;
                 self.status = "Impostazioni tavola applicate".to_string();
